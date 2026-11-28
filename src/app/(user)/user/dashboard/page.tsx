@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
@@ -61,7 +61,9 @@ function analysisFailureMessage(repo: RepoRow, job: JobRow | null): string {
   const detail = repo.errorMessage ?? job?.errorLog ?? "";
 
   if (detail.includes("REPO_NOT_FOUND")) {
-    return "GitHub could not find this public repository. Check the URL and repository visibility, then try again.";
+    return repo.githubInstallationId
+      ? "GitHub could not open this repository. Check that the RepoMind installation still has access, then try again."
+      : "GitHub could not find this public repository. Check the URL and repository visibility, then try again.";
   }
   if (detail.includes("BRANCH_NOT_FOUND")) {
     return "That branch no longer exists. Use the repository URL without /tree/… to analyze its default branch.";
@@ -72,16 +74,24 @@ function analysisFailureMessage(repo: RepoRow, job: JobRow | null): string {
   if (detail.includes("CREDITS_EXHAUSTED")) {
     return "This analysis could not finish because the workspace has no credits remaining.";
   }
+  if (detail.includes("too large to analyze safely")) {
+    return "This repository exceeds the analysis size limit. Try a smaller repository.";
+  }
 
-  return "The repository could not be cloned or processed. Confirm that it is public, then submit it again.";
+  return "The repository could not be cloned or processed. Check repository access, then submit it again.";
 }
 
 export default function UserDashboardPage() {
   const searchParams = useSearchParams();
-  const { preferences } = useWorkspacePreferences();
   const repoId = searchParams.get("repoId");
-  const repoSlug = searchParams.get("repo");
+  if (repoId) return <RepositoryDetail key={repoId} repoId={repoId} repoSlug={searchParams.get("repo")} />;
+  const initialUrl = searchParams.get("repoUrl") ?? "";
+  return <RepositoryWorkspace key={initialUrl} initialUrl={initialUrl} />;
+}
 
+function RepositoryDetail({ repoId, repoSlug }: { repoId: string; repoSlug: string | null }) {
+  const { preferences } = useWorkspacePreferences();
+  const request = useRef<AbortController | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [repo, setRepo] = useState<RepoRow | null>(null);
@@ -91,8 +101,9 @@ export default function UserDashboardPage() {
   const repoStatus = repo?.status;
 
   const loadRepoDetails = useCallback(async () => {
-    if (!repoId) return;
-
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     setLoading(true);
     setError(null);
 
@@ -100,8 +111,10 @@ export default function UserDashboardPage() {
       const response = await fetch(`/api/repos/${encodeURIComponent(repoId)}`, {
         method: "GET",
         cache: "no-store",
+        signal: controller.signal,
       });
       const payload = (await response.json()) as RepoDetailsResponse | RepoDetailsError;
+      if (controller.signal.aborted) return;
 
       if (!response.ok || !payload.success) {
         setError(payload.success ? "Unable to load repository analysis" : payload.error.message);
@@ -112,26 +125,27 @@ export default function UserDashboardPage() {
       setAnalysisResult(payload.data.analysisResult);
       setJob(payload.data.job);
     } catch {
-      setError("Unable to fetch repository analysis. Please try again.");
+      if (!controller.signal.aborted) setError("Unable to fetch repository analysis. Please try again.");
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) setLoading(false);
     }
   }, [repoId]);
 
   useEffect(() => {
     void loadRepoDetails();
+    return () => request.current?.abort();
   }, [loadRepoDetails]);
 
   useEffect(() => {
-    if (!repoId || !preferences.autoRefresh) return;
+    if (loading || !preferences.autoRefresh) return;
     const shouldPoll = Boolean(
       repoStatus && !["COMPLETE", "FAILED", "CANCELLED"].includes(repoStatus)
     );
     if (!shouldPoll) return;
 
-    const interval = window.setInterval(() => void loadRepoDetails(), 3500);
-    return () => window.clearInterval(interval);
-  }, [loadRepoDetails, preferences.autoRefresh, repoId, repoStatus]);
+    const timer = window.setTimeout(() => void loadRepoDetails(), 3500);
+    return () => window.clearTimeout(timer);
+  }, [loadRepoDetails, loading, preferences.autoRefresh, repoStatus]);
 
   useEffect(() => {
     if (["COMPLETE", "FAILED", "CANCELLED"].includes(repoStatus ?? "")) {
@@ -167,8 +181,6 @@ export default function UserDashboardPage() {
       setCancelling(false);
     }
   };
-
-  if (!repoId) return <RepositoryWorkspace />;
 
   const progress = Math.max(0, Math.min(100, job?.progress ?? 0));
 
@@ -269,15 +281,16 @@ export default function UserDashboardPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> Return and try again
           </Link>
         </section>
-      ) : error && !repo ? (
+      ) : (error && !repo) || repo?.status === "COMPLETE" ? (
         <section className="border border-[#a33f2b] bg-[#ead8cf] p-6">
-          <p className="text-sm text-[#82331f]">{error}</p>
+          <p className="text-sm text-[#82331f]">{error ?? "The saved report is unavailable."}</p>
           <button type="button" onClick={() => void loadRepoDetails()} className="mt-4 text-xs font-semibold underline decoration-[#a33f2b] underline-offset-4">Try loading again</button>
         </section>
       ) : (
         <section className="border border-[#292721] bg-[#e8dfcf] p-6" aria-live="polite">
           <p className="font-mono text-[8px] uppercase tracking-[.15em] text-[#c94f34]">Analysis in progress</p>
-          <div className="mt-3 flex items-center gap-3 text-sm text-[#5e5952]"><Loader2 className="h-4 w-4 animate-spin text-[#d75c3f]" />Artifacts are being generated. This report refreshes automatically.</div>
+          <div className="mt-3 flex items-center gap-3 text-sm text-[#5e5952]"><Loader2 className="h-4 w-4 animate-spin text-[#d75c3f]" />{preferences.autoRefresh ? "Artifacts are being generated. This report refreshes automatically." : "Automatic refresh is paused. Check for an update when you’re ready."}</div>
+          {!preferences.autoRefresh && <button type="button" disabled={loading} onClick={() => void loadRepoDetails()} className="mt-4 text-xs font-semibold underline decoration-[#d75c3f] underline-offset-4 disabled:opacity-50">Refresh status</button>}
         </section>
       )}
     </div>

@@ -1,89 +1,82 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowRight } from "lucide-react";
-import { HeroIllustration } from "./HeroIllustration";
+import { ArrowRight } from "lucide-react";
+
+const headline = "Understand any codebase before you change a line of it.";
+
+const nodes = [
+  { x: 60, y: 60, label: "page.tsx", kind: "Entry" },
+  { x: 60, y: 240, label: "api/orders", kind: "Entry" },
+  { x: 400, y: 60, label: "catalog.ts", kind: "Service" },
+  { x: 400, y: 240, label: "orders.ts", kind: "Service" },
+];
+
+const edges = [
+  "M220 90H400",
+  "M220 270H400",
+  "M560 90C680 90 640 180 760 180",
+  "M560 270C680 270 640 180 760 180",
+];
 
 export function LandingHero() {
   return (
-    <>
-      <section className="relative overflow-hidden border-b border-[#292721]">
-        <div className="marketing-grid absolute inset-0 opacity-50" />
-        <div className="relative mx-auto grid min-h-[calc(100svh-5rem)] max-w-[90rem] lg:grid-cols-[1.03fr_.97fr]">
-        <div className="flex flex-col justify-between border-[#292721] px-6 pb-12 pt-16 sm:px-10 sm:pt-24 lg:border-r lg:px-16 lg:pb-16 xl:px-20">
-          <div>
-            <p className="reveal font-mono text-[11px] font-medium uppercase tracking-[.18em] text-[#6d675f]">
-              Repository intelligence, made legible
-            </p>
-            <h1 className="reveal mt-8 max-w-[12ch] font-serif text-[clamp(3.6rem,7.4vw,8rem)] font-normal leading-[.88] tracking-[-.055em] text-[#292721] [animation-delay:80ms]">
-              Understand the code before you change it.
-            </h1>
-            <p className="reveal mt-8 max-w-[41rem] text-base leading-7 text-[#5e5952] sm:text-lg sm:leading-8 [animation-delay:160ms]">
-              RepoMind turns a public GitHub repository into an architecture map, dependency graph,
-              contribution score, and practical onboarding route—so your next decision starts with context.
-            </p>
-            <div className="reveal mt-9 flex flex-wrap items-center gap-4 [animation-delay:240ms]">
-              <Link
-                href="#analyze"
-                className="group inline-flex h-13 items-center gap-3 rounded-full bg-[#292721] px-6 text-sm font-medium text-[#f5f0e5] transition hover:bg-[#d75c3f]"
-              >
-                Analyze a repository
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Link>
-              <Link
-                href="#product"
-                className="inline-flex h-13 items-center gap-2 rounded-full border border-[#292721] px-6 text-sm font-medium text-[#292721] transition hover:bg-[#292721] hover:text-[#f5f0e5]"
-              >
-                See what you get
-                <ArrowDownRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="reveal mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[8px] uppercase tracking-[.14em] text-[#6d675f] [animation-delay:300ms]">
-              <span>Public repositories</span>
-              <span>Read-only analysis</span>
-              <span>No card required</span>
-            </div>
-          </div>
+    <section className="am-container am-hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" className="am-display" aria-label={headline}>
+        {headline.split(" ").map((word, i) => (
+          <span
+            key={`${word}-${i}`}
+            className="am-word"
+            aria-hidden="true"
+            style={{ "--am-i": i } as React.CSSProperties}
+          >
+            {word}{" "}
+          </span>
+        ))}
+      </h1>
+      <div className="am-hero-side am-fade-up">
+        <p className="am-lede">
+          RepoMind turns an unfamiliar GitHub repository into a clear map of its
+          architecture, dependencies, and the best place to start reading.
+        </p>
+        <div className="am-actions">
+          <Link href="/login" className="am-btn am-btn-dark">
+            Get started <ArrowRight size={17} />
+          </Link>
+          <Link href="#analyze" className="am-btn am-btn-ghost">
+            Analyze a repository
+          </Link>
+        </div>
+      </div>
 
-          <div className="mt-16 grid max-w-xl grid-cols-3 border-t border-[#292721]/35 pt-5 text-[#5e5952]">
-            {[
-              ["01", "Structure"],
-              ["02", "Dependencies"],
-              ["03", "Guidance"],
-            ].map(([number, label]) => (
-              <div key={number}>
-                <p className="font-mono text-[9px] tracking-[.16em]">{number}</p>
-                <p className="mt-1.5 text-xs sm:text-sm">{label}</p>
-              </div>
+      <div className="am-hero-card am-fade-up-late">
+        <svg viewBox="0 0 960 360" fill="none" role="img" aria-label="Animated dependency map of a sample repository">
+          <g className="am-edges">
+            {edges.map((d, i) => (
+              <path key={d} id={`am-edge-${i}`} d={d} pathLength={1} style={{ "--am-i": i } as React.CSSProperties} />
             ))}
-          </div>
-        </div>
-
-          <div className="relative flex items-center px-6 py-16 sm:px-10 lg:px-12 xl:px-16">
-            <div className="absolute right-10 top-10 font-serif text-[10rem] leading-none text-[#d75c3f]/10" aria-hidden="true">
-              R
-            </div>
-            <HeroIllustration />
-          </div>
-        </div>
-      </section>
-
-      <section aria-label="RepoMind operating principles" className="border-b border-[#292721] bg-[#e8dfcf]">
-        <div className="mx-auto grid max-w-[90rem] sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            ["01", "Public input", "A GitHub repository or branch URL."],
-            ["02", "Structural signals", "Files, metadata, and detected relationships."],
-            ["03", "AI-assisted context", "Explanations grounded in repository signals."],
-            ["04", "Practical output", "A saved report and ordered route in."],
-          ].map(([number, title, body], index) => (
-            <div key={number} className={`px-6 py-5 sm:px-8 ${index < 3 ? "border-b border-[#292721] lg:border-b-0 lg:border-r" : ""} ${index === 0 ? "sm:border-r" : ""} ${index === 2 ? "sm:border-b-0 sm:border-r" : ""}`}>
-              <div className="flex items-center gap-3">
-                <span className="font-mono text-[8px] tracking-[.15em] text-[#c94f34]">{number}</span>
-                <p className="text-sm font-medium">{title}</p>
-              </div>
-              <p className="mt-2 pl-8 text-xs leading-5 text-[#6d675f]">{body}</p>
-            </div>
+          </g>
+          {edges.map((d, i) => (
+            <circle key={`dot-${d}`} r="4" className="am-pulse-dot">
+              <animateMotion dur="3.2s" begin={`${1.6 + i * 0.4}s`} repeatCount="indefinite" path={d} />
+            </circle>
           ))}
+          {nodes.map((n, i) => (
+            <g key={n.label} className="am-node-group" style={{ "--am-i": i } as React.CSSProperties}>
+              <rect x={n.x} y={n.y} width="160" height="60" rx="12" className="am-node" />
+              <text x={n.x + 18} y={n.y + 25} className="am-node-kind">{n.kind}</text>
+              <text x={n.x + 18} y={n.y + 45} className="am-node-label">{n.label}</text>
+            </g>
+          ))}
+          <g className="am-node-group" style={{ "--am-i": 4 } as React.CSSProperties}>
+            <rect x="760" y="150" width="160" height="60" rx="12" className="am-node am-node-accent" />
+            <text x="778" y="175" className="am-node-kind am-on-accent">Data</text>
+            <text x="778" y="195" className="am-node-label am-on-accent">db.ts</text>
+          </g>
+        </svg>
+        <div className="am-hero-card-foot">
+          <span><span className="am-live" /> Mapping northstar-storefront</span>
+          <span>4 layers · 9 connections · 1 suggested starting point</span>
         </div>
-      </section>
-    </>
+      </div>
+    </section>
   );
 }

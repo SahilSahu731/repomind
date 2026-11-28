@@ -1,1 +1,1 @@
-import './assets/worker.ts-CuMHTiRg.js';
+import './assets/worker.ts-CD5PKNKx.js';

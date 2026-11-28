@@ -1,13 +1,12 @@
 import { env } from "@/lib/env";
 import {
   localCheckWorkspaceHealth,
-  localConsumeCreditIfNeeded,
-  localCreateAnalysisResult,
-  localCreateJob,
-  localCreateRepo,
+  localTransitionAnalysisJob,
+  localClaimAnalysisJob,
   localEnsureUserExists,
   localGetAnalysisResultByRepoId,
   localGetJobById,
+  localGetLatestCompletedRepo,
   localGetLatestJobByRepoId,
   localGetLatestJobsByRepoIds,
   localGetRepoByGithubUrlAndBranch,
@@ -15,8 +14,6 @@ import {
   localGetRepoByIdForUser,
   localGetUserById,
   localListReposByUser,
-  localUpdateJob,
-  localUpdateRepo,
 } from "@/lib/localWorkspaceDb";
 import { shouldUseLocalWorkspaceDatabase } from "@/lib/runtimeMode";
 
@@ -244,20 +241,15 @@ export async function listReposByUser(
 
   const filterQuery = filters.join("&");
 
-  const [reposResult, totalResult] = await Promise.all([
-    supabaseRequestWithTableFallback<RepoRow[]>(
-      "Repo",
-      `?select=*&${filterQuery}&order=createdAt.desc&offset=${from}&limit=${limit}`,
-      "GET"
-    ),
-    supabaseRequestWithTableFallback<{ id: string }[]>("Repo", `?select=id&${filterQuery}`, "GET", undefined, {
-      count: "exact",
-    }),
-  ]);
+  const result = await supabaseRequestWithTableFallback<RepoRow[]>(
+    "Repo",
+    `?select=*&${filterQuery}&order=createdAt.desc,id.desc&offset=${from}&limit=${limit}`,
+    "GET", undefined, { count: "exact" }
+  );
 
   return {
-    repos: reposResult.data,
-    total: totalResult.count ?? reposResult.data.length,
+    repos: result.data,
+    total: result.count ?? result.data.length,
   };
 }
 
@@ -280,42 +272,46 @@ export async function getRepoByGithubUrlAndBranch(
   return result.data[0] ?? null;
 }
 
-export async function createRepo(input: {
+export async function getLatestCompletedRepo(userId: string, githubUrl: string, branch?: string): Promise<RepoRow | null> {
+  if (shouldUseLocalWorkspaceDatabase()) {
+    return localGetLatestCompletedRepo(userId, githubUrl, branch);
+  }
+  // Match GitHub's case-insensitive owner/name while treating underscores literally in LIKE.
+  const query = new URLSearchParams({
+    select: "*",
+    userId: `eq.${userId}`,
+    githubUrl: `ilike.${githubUrl.replace(/_/g, "\\_")}`,
+    status: "eq.COMPLETE",
+    order: "createdAt.desc",
+    limit: "1",
+  });
+  if (branch) query.set("branch", `eq.${branch}`);
+  const result = await supabaseRequestWithTableFallback<RepoRow[]>("Repo", `?${query}`, "GET");
+  return result.data[0] ?? null;
+}
+
+export interface NewRepoInput {
   userId: string;
   githubUrl: string;
   githubInstallationId?: number | null;
   githubRepositoryId?: string | null;
-  isPrivate?: boolean;
+  isPrivate: boolean;
   owner: string;
   name: string;
   branch: string;
-  status: RepoStatus;
   shareSlug: string;
-}): Promise<RepoRow> {
-  if (shouldUseLocalWorkspaceDatabase()) {
-    return localCreateRepo(input);
-  }
-
-  const result = await supabaseRequestWithTableFallback<RepoRow[]>("Repo", "", "POST", input, {
-    preferReturnRepresentation: true,
-  });
-  return result.data[0];
 }
 
-export async function createJob(input: {
-  repoId: string;
-  status: JobStatus;
-  progress: number;
-  currentStep: string;
-}): Promise<JobRow> {
-  if (shouldUseLocalWorkspaceDatabase()) {
-    return localCreateJob(input);
-  }
+export type AnalysisClaim = { kind: "cached"; repoId: string } |
+  { kind: "running" | "created"; repoId: string; jobId: string };
 
-  const result = await supabaseRequestWithTableFallback<JobRow[]>("Job", "", "POST", input, {
-    preferReturnRepresentation: true,
+export async function claimAnalysisJob(input: NewRepoInput, timeoutMs: number): Promise<AnalysisClaim> {
+  const freshSince = new Date(Date.now() - timeoutMs).toISOString();
+  if (shouldUseLocalWorkspaceDatabase()) return localClaimAnalysisJob(input, freshSince);
+  const response = await supabaseRequest<AnalysisClaim>("rpc/claim_analysis_job", "POST", {
+    p_repo: input, p_fresh_since: freshSince,
   });
-  return result.data[0];
+  return response.data;
 }
 
 export async function getRepoById(repoId: string): Promise<{ userId: string } | null> {
@@ -359,23 +355,37 @@ export async function getLatestJobByRepoId(repoId: string): Promise<JobRow | nul
   return result.data[0] ?? null;
 }
 
-export async function getLatestJobsByRepoIds(repoIds: string[]): Promise<JobRow[]> {
+type JobTimestamp = Pick<JobRow, "repoId" | "completedAt">;
+
+export function getLatestJobsByRepoIds(repoIds: string[]): Promise<JobRow[]>;
+export function getLatestJobsByRepoIds(repoIds: string[], projection: "timestamp"): Promise<JobTimestamp[]>;
+export async function getLatestJobsByRepoIds(repoIds: string[], projection?: "timestamp"): Promise<JobTimestamp[]> {
   if (repoIds.length === 0) return [];
 
   if (shouldUseLocalWorkspaceDatabase()) {
-    return localGetLatestJobsByRepoIds(repoIds);
+    const jobs = await localGetLatestJobsByRepoIds(repoIds);
+    return projection === "timestamp"
+      ? jobs.map(({ repoId, completedAt }) => ({ repoId, completedAt }))
+      : jobs;
   }
 
-  const ids = repoIds.map((repoId) => encode(repoId)).join(",");
-  const result = await supabaseRequestWithTableFallback<JobRow[]>(
-    "Job",
-    `?select=*&repoId=in.(${ids})&order=createdAt.desc`,
-    "GET"
-  );
-  const latestByRepo = new Map<string, JobRow>();
-  for (const job of result.data) {
-    if (!latestByRepo.has(job.repoId)) {
-      latestByRepo.set(job.repoId, job);
+  const select = projection === "timestamp" ? "repoId,completedAt" : "*";
+  const latestByRepo = new Map<string, JobTimestamp>();
+  const uniqueIds = [...new Set(repoIds)];
+  // Query only unresolved repositories so a long job history cannot crowd out other IDs.
+  for (let index = 0; index < uniqueIds.length; index += 40) {
+    const remaining = new Set(uniqueIds.slice(index, index + 40));
+    while (remaining.size > 0) {
+      const ids = [...remaining].map(encode).join(",");
+      const result = await supabaseRequestWithTableFallback<JobTimestamp[]>(
+        "Job",
+        `?select=${select}&repoId=in.(${ids})&order=createdAt.desc,id.desc&limit=${remaining.size}`,
+        "GET"
+      );
+      if (!result.data.length) break;
+      for (const row of result.data) {
+        if (remaining.delete(row.repoId)) latestByRepo.set(row.repoId, row);
+      }
     }
   }
 
@@ -410,67 +420,27 @@ export async function getAnalysisResultByRepoId(repoId: string): Promise<Analysi
   return result.data[0] ?? null;
 }
 
-export async function createAnalysisResult(input: AnalysisResultInput): Promise<void> {
-  if (shouldUseLocalWorkspaceDatabase()) {
-    return localCreateAnalysisResult(input);
-  }
+type JobChange = Pick<JobRow, "status" | "currentStep"> &
+  Partial<Pick<JobRow, "progress" | "completedAt" | "errorLog">> & { startedAt?: string };
 
-  try {
-    await supabaseRequestWithTableFallback<unknown[]>("AnalysisResult", "", "POST", { ...input }, {
-      preferReturnRepresentation: false,
-    });
-  } catch (error: unknown) {
-    const contributionColumnMissing =
-      error instanceof Error &&
-      error.message.includes("PGRST204") &&
-      error.message.includes("contributionScore");
+type RepoChange = Pick<RepoRow, "status"> &
+  Partial<Pick<RepoRow, "errorMessage" | "totalFiles" | "totalLines" | "defaultLanguage" | "analyzedAt" | "expiresAt">>;
 
-    if (!contributionColumnMissing) {
-      throw error;
-    }
-
-    const compatibleInput: Record<string, unknown> = { ...input };
-    delete compatibleInput.contributionScore;
-    await supabaseRequestWithTableFallback<unknown[]>(
-      "AnalysisResult",
-      "",
-      "POST",
-      compatibleInput,
-      { preferReturnRepresentation: false }
-    );
-  }
-}
-
-export async function updateRepo(
-  repoId: string,
-  updates: Record<string, unknown>
-): Promise<void> {
-  if (shouldUseLocalWorkspaceDatabase()) {
-    return localUpdateRepo(repoId, updates);
-  }
-
-  await supabaseRequestWithTableFallback<unknown[]>(
-    "Repo",
-    `?id=eq.${encode(repoId)}`,
-    "PATCH",
-    updates
-  );
-}
-
-export async function updateJob(
+/** Terminal jobs are immutable. The report, debit and both statuses commit together. */
+export async function transitionAnalysisJob(
   jobId: string,
-  updates: Record<string, unknown>
-): Promise<void> {
+  repoId: string,
+  job: JobChange,
+  repo: RepoChange,
+  result?: AnalysisResultInput
+): Promise<JobStatus> {
   if (shouldUseLocalWorkspaceDatabase()) {
-    return localUpdateJob(jobId, updates);
+    return localTransitionAnalysisJob(jobId, repoId, job, repo, result);
   }
-
-  await supabaseRequestWithTableFallback<unknown[]>(
-    "Job",
-    `?id=eq.${encode(jobId)}`,
-    "PATCH",
-    updates
-  );
+  const response = await supabaseRequest<JobStatus>("rpc/transition_analysis_job", "POST", {
+    p_job_id: jobId, p_repo_id: repoId, p_job: job, p_repo: repo, p_result: result ?? null,
+  });
+  return response.data;
 }
 
 export async function getUserById(userId: string): Promise<UserRow | null> {
@@ -493,30 +463,6 @@ export async function getUserById(userId: string): Promise<UserRow | null> {
 
     throw error;
   }
-}
-
-export async function consumeCreditIfNeeded(userId: string): Promise<void> {
-  if (shouldUseLocalWorkspaceDatabase()) {
-    return localConsumeCreditIfNeeded(userId);
-  }
-
-  const user = await getUserById(userId);
-  if (!user || user.plan !== "FREE") {
-    return;
-  }
-
-  if (user.creditsRemaining <= 0) {
-    throw new Error("CREDITS_EXHAUSTED: No credits remaining for analysis");
-  }
-
-  await supabaseRequestWithTableFallback<unknown[]>(
-    "User",
-    `?id=eq.${encode(userId)}`,
-    "PATCH",
-    {
-      creditsRemaining: user.creditsRemaining - 1,
-    }
-  );
 }
 
 export async function ensureUserExists(input: UserSeedInput): Promise<void> {

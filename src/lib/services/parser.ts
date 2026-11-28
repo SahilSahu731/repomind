@@ -26,6 +26,9 @@ const LANGUAGE_BY_EXT: Record<string, string> = {
   ".js": "JavaScript",
   ".jsx": "JavaScript",
   ".mjs": "JavaScript",
+  ".cjs": "JavaScript",
+  ".mts": "TypeScript",
+  ".cts": "TypeScript",
   ".py": "Python",
   ".go": "Go",
   ".rs": "Rust",
@@ -49,7 +52,7 @@ export async function walkDirectory(
 
   function makeDirNode(currentPath: string): FileNode {
     return {
-      path: path.relative(rootDir, currentPath) || ".",
+      path: path.relative(rootDir, currentPath).split(path.sep).join("/") || ".",
       name: path.basename(currentPath),
       type: "dir",
       extension: "",
@@ -69,6 +72,7 @@ export async function walkDirectory(
     const entries = fs.readdirSync(currentPath, { withFileTypes: true });
 
     for (const entry of entries) {
+      if (files.length >= MAX_FILES) break;
       if (entry.isSymbolicLink()) {
         continue;
       }
@@ -87,11 +91,9 @@ export async function walkDirectory(
         continue;
       }
 
-      if (files.length >= MAX_FILES) {
-        break;
-      }
+      if (!entry.isFile()) continue;
 
-      const ext = path.extname(entry.name);
+      const ext = path.extname(entry.name).toLowerCase();
       if (BINARY_EXTENSIONS.has(ext)) {
         continue;
       }
@@ -102,12 +104,13 @@ export async function walkDirectory(
       }
 
       const content = fs.readFileSync(fullPath, "utf8");
-      const lines = content.split("\n").length;
+      if (content.includes("\0")) continue;
+      const lines = content ? content.split("\n").length - Number(content.endsWith("\n")) : 0;
       const language = LANGUAGE_BY_EXT[ext] ?? "Other";
       languageCount.set(language, (languageCount.get(language) ?? 0) + 1);
 
       const fileNode: FileNode = {
-        path: path.relative(rootDir, fullPath),
+        path: path.relative(rootDir, fullPath).split(path.sep).join("/"),
         name: entry.name,
         type: "file",
         extension: ext,

@@ -36,10 +36,6 @@ interface CompareData {
   comparison: ComparisonResult;
 }
 
-interface CachedRepoResponse {
-  repo?: RepoReference | null;
-}
-
 interface CompareMessageResponse {
   ok?: boolean;
   data?: unknown;
@@ -163,7 +159,7 @@ function ScoreBar({ label, value }: { label: string; value: number }) {
   );
 }
 
-export function CompareView() {
+export function CompareView({ repoA }: { repoA: RepoReference & { reportId: string } }) {
   const [repoUrl, setRepoUrl] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<CompareData | null>(null);
@@ -180,25 +176,6 @@ export function CompareView() {
     setError(null);
 
     try {
-      const repoA = await new Promise<RepoReference>((resolve, reject) => {
-        chrome.runtime.sendMessage(
-          { type: "GET_CACHED_ANALYSIS", payload: null },
-          (cached: CachedRepoResponse | undefined) => {
-            if (chrome.runtime.lastError) {
-              reject(new Error(chrome.runtime.lastError.message));
-              return;
-            }
-
-            if (!isRepoReference(cached?.repo)) {
-              reject(new Error("No current repository was detected."));
-              return;
-            }
-
-            resolve(cached.repo);
-          }
-        );
-      });
-
       if (
         repoA.owner.toLowerCase() === repoB.owner.toLowerCase() &&
         repoA.repo.toLowerCase() === repoB.repo.toLowerCase()

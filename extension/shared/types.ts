@@ -38,7 +38,7 @@ export interface RepoInfo {
 export interface AnalysisProgress {
   jobId: string;
   repoId: string;
-  status: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED" | "TIMEOUT";
+  status: "QUEUED" | "PROCESSING" | "COMPLETED" | "FAILED" | "TIMEOUT" | "CANCELLED";
   progress: number;
   currentStep: string;
   estimatedTimeRemaining?: number;
@@ -179,13 +179,13 @@ export const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export const ANALYSIS_STEPS: Record<string, { label: string }> = {
   queued: { label: "Queued" },
-  cloning: { label: "Cloning repository..." },
-  parsing: { label: "Parsing file structure..." },
+  fetching_repository: { label: "Fetching repository..." },
+  parsing_source: { label: "Parsing file structure..." },
   detecting_stack: { label: "Detecting tech stack..." },
   building_graph: { label: "Building dependency graph..." },
-  detecting_entries: { label: "Finding entry points..." },
-  ai_analysis: { label: "AI is analyzing..." },
-  storing_results: { label: "Saving results..." },
+  detecting_entry_points: { label: "Finding entry points..." },
+  generating_analysis: { label: "Generating report..." },
+  persisting_results: { label: "Saving results..." },
   complete: { label: "Analysis complete" },
   failed: { label: "Analysis failed" },
 };

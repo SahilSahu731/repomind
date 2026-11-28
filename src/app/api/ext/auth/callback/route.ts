@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
 
   if (!session?.user?.id) {
     const loginUrl = new URL("/login", env.NEXTAUTH_URL);
-    loginUrl.searchParams.set("callbackUrl", req.nextUrl.toString());
+    loginUrl.searchParams.set("callbackUrl", req.nextUrl.pathname + req.nextUrl.search);
     return Response.redirect(loginUrl, 302);
   }
 

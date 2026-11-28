@@ -31,48 +31,25 @@ let inlineQueue:
 function getQueue():
   Queue<AnalyzeRepoJobData> {
   if (!queue) {
-    queue =
-      new Queue<AnalyzeRepoJobData>(
-        ANALYSIS_QUEUE_NAME,
-        {
-          connection:
-            getBullMqConnectionOptions(),
-
-          defaultJobOptions: {
-            attempts:
-              env.ANALYSIS_JOB_ATTEMPTS,
-
-            backoff: {
-              type:
-                "exponential",
-
-              delay:
-                5_000,
-            },
-
-            removeOnComplete: {
-              age:
-                24 *
-                60 *
-                60,
-
-              count:
-                500,
-            },
-
-            removeOnFail: {
-              age:
-                7 *
-                24 *
-                60 *
-                60,
-
-              count:
-                2_000,
-            },
-          },
-        },
-      );
+    const producer = new Queue<AnalyzeRepoJobData>(ANALYSIS_QUEUE_NAME, {
+      connection: {
+        ...getBullMqConnectionOptions(),
+        connectTimeout: 3_000,
+        retryStrategy: () => null,
+        maxRetriesPerRequest: 0,
+      },
+      defaultJobOptions: {
+        attempts: env.ANALYSIS_JOB_ATTEMPTS,
+        backoff: { type: "exponential", delay: 5_000 },
+        removeOnComplete: { age: 24 * 60 * 60, count: 500 },
+        removeOnFail: { age: 7 * 24 * 60 * 60, count: 2_000 },
+      },
+    });
+    queue = producer;
+    // A request must finish when Redis is offline. Reconnect on the next request.
+    producer.once("ioredis:close", () => {
+      if (queue === producer) queue = null;
+    });
   }
 
   return queue;

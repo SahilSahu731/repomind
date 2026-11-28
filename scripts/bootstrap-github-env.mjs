@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { chmod, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { parseEnv } from "node:util";
 
 const envPath = path.join(process.cwd(), ".env.local");
 
@@ -49,13 +50,13 @@ if (additions.length > 0) {
   await chmod(envPath, 0o600);
 }
 
-const finalKeys = parseKeys(contents);
+const settings = parseEnv(contents);
 const externalKeys = [
   "GITHUB_APP_ID",
   "GITHUB_APP_SLUG",
   "GITHUB_APP_PRIVATE_KEY",
 ];
-const missingExternal = externalKeys.filter((key) => !finalKeys.has(key));
+const missingExternal = externalKeys.filter((key) => !settings[key]?.trim());
 
 console.log(
   additions.length > 0

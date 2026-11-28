@@ -25,7 +25,7 @@ function detectBranchFromPage(): string | null {
   const element = document.querySelector<HTMLElement>(DEFAULT_BRANCH_SELECTOR);
   const currentBranch = element?.textContent?.trim();
   const value = currentBranch || (
-    window.location.pathname.includes("/tree/") ? null : defaultBranch
+    /^\/[^/]+\/[^/]+\/(?:tree|blob)\//.test(window.location.pathname) ? null : defaultBranch
   );
   return value && value.length <= 255 ? value : null;
 }
@@ -180,7 +180,8 @@ function injectAnalysisBadge(result: {
   const detail = result.contributionScore !== undefined
     ? `${result.contributionScore}/100 ready`
     : result.techStack?.slice(0, 2).join(" · ");
-  badge.innerHTML = `${brandMark()}<b>RepoMind</b> ${detail}`;
+  badge.innerHTML = `${brandMark()}<b>RepoMind</b>`;
+  badge.append(document.createTextNode(` ${detail}`));
   shadow.append(style, badge);
   target.append(host);
 }
@@ -221,10 +222,12 @@ function scheduleDetection(): void {
 
 chrome.runtime.onMessage.addListener((message: Message) => {
   if (message.type === "INJECT_BADGES" && message.payload && currentInfo) {
-    injectAnalysisBadge(message.payload as {
+    const badge = message.payload as {
+      repositoryKey: string;
       contributionScore?: number;
       techStack?: string[];
-    });
+    };
+    if (badge.repositoryKey === repoIdentityKey(currentInfo)) injectAnalysisBadge(badge);
   }
 });
 
@@ -233,6 +236,10 @@ updateDetection();
 document.addEventListener("turbo:load", scheduleDetection);
 document.addEventListener("pjax:end", scheduleDetection);
 window.addEventListener("popstate", scheduleDetection);
+window.addEventListener("pageshow", () => {
+  lastReportedIdentity = undefined;
+  scheduleDetection();
+});
 window.addEventListener("pagehide", () => {
   chrome.runtime.sendMessage({ type: "CLEAR_REPO", payload: null } satisfies Message<null>);
 });

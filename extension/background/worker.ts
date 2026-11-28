@@ -132,7 +132,7 @@ async function handleMessage(
       const repo = await cache.getRepoForTab(tabId);
       const analysis = repo ? await cache.getAnalysis(repo) : null;
       const pending = await cache.getPendingAnalysis();
-      const progress = pending && repo && pending.tabId === tabId
+      const progress = pending && repo
         && repoIdentityKey(pending.repo) === repoIdentityKey(repo)
         ? pending.progress
         : null;
@@ -160,14 +160,16 @@ async function handleMessage(
 
       const cached = await cache.getAnalysis(repo);
       if (cached) {
-        broadcast({ type: "ANALYSIS_COMPLETE", payload: cached });
+        if (await isRepositoryActive(repo)) {
+          broadcast({ type: "ANALYSIS_COMPLETE", payload: cached });
+        }
         return { ok: true, cached: true };
       }
 
       const pending = await cache.getPendingAnalysis();
       if (pending) {
         if (repoIdentityKey(pending.repo) === repoIdentityKey(repo)) {
-          if (await isPendingContextActive(pending)) {
+          if (await isRepositoryActive(pending.repo)) {
             broadcast({ type: "ANALYSIS_PROGRESS", payload: pending.progress });
           }
           void pollPendingAnalysis();
@@ -188,7 +190,9 @@ async function handleMessage(
         if (result.cached) {
           const analysis = await apiClient.getResults(result.repoId, token);
           await cache.setAnalysis(repo, analysis);
-          broadcast({ type: "ANALYSIS_COMPLETE", payload: analysis });
+          if (await isRepositoryActive(repo)) {
+            broadcast({ type: "ANALYSIS_COMPLETE", payload: analysis });
+          }
           return { ok: true, cached: true };
         }
 
@@ -207,7 +211,9 @@ async function handleMessage(
           progress,
         });
         await ensurePollAlarm();
-        broadcast({ type: "ANALYSIS_PROGRESS", payload: progress });
+        if (await isRepositoryActive(repo)) {
+          broadcast({ type: "ANALYSIS_PROGRESS", payload: progress });
+        }
         void pollPendingAnalysis();
         return { ok: true };
       } catch (error) {
@@ -414,7 +420,7 @@ async function runPendingAnalysisPoll(): Promise<void> {
     const progress = await apiClient.getStatus(pending.jobId, token);
     const updated: PendingAnalysis = { ...pending, progress };
     await cache.setPendingAnalysis(updated);
-    if (await isPendingContextActive(updated)) {
+    if (await isRepositoryActive(pending.repo)) {
       broadcast({ type: "ANALYSIS_PROGRESS", payload: progress });
     }
 
@@ -423,7 +429,7 @@ async function runPendingAnalysisPoll(): Promise<void> {
       await cache.setAnalysis(pending.repo, analysis);
       await cache.clearPendingAnalysis();
       await stopPollAlarm();
-      if (await isPendingContextActive(updated)) {
+      if (await isRepositoryActive(pending.repo)) {
         broadcast({ type: "ANALYSIS_COMPLETE", payload: analysis });
       }
 
@@ -431,6 +437,7 @@ async function runPendingAnalysisPoll(): Promise<void> {
         await chrome.tabs.sendMessage(pending.tabId, {
           type: "INJECT_BADGES",
           payload: {
+            repositoryKey: repoIdentityKey(pending.repo),
             contributionScore: analysis.contributionScore?.total,
             techStack: analysis.techStack.frameworks,
           },
@@ -439,27 +446,33 @@ async function runPendingAnalysisPoll(): Promise<void> {
       return;
     }
 
-    if (progress.status === "FAILED" || progress.status === "TIMEOUT") {
+    const terminalMessages = {
+      FAILED: "Analysis could not be completed. Please try again.",
+      TIMEOUT: "Analysis timed out. Please try again.",
+      CANCELLED: "This analysis was cancelled. You can start it again.",
+    };
+    if (progress.status === "FAILED" || progress.status === "TIMEOUT" || progress.status === "CANCELLED") {
       await cache.clearPendingAnalysis();
       await stopPollAlarm();
-      if (await isPendingContextActive(updated)) {
+      if (await isRepositoryActive(pending.repo)) {
         broadcast({
           type: "ANALYSIS_ERROR",
           payload: {
-            error: progress.status === "TIMEOUT"
-              ? "Analysis timed out. Please try again."
-              : "Analysis could not be completed. Please try again.",
+            error: terminalMessages[progress.status],
           },
         });
       }
     }
   } catch (error) {
     await handleApiAuthFailure(error);
-    if (error instanceof ApiError && error.status === 401) {
+    if (error instanceof ApiError && (error.status === 401 || error.status === 404)) {
       await cache.clearPendingAnalysis();
       await stopPollAlarm();
-      if (await isPendingContextActive(pending)) {
-        broadcast({ type: "ANALYSIS_ERROR", payload: { error: "Your session expired. Sign in again to continue." } });
+      if (await isRepositoryActive(pending.repo)) {
+        const message = error.status === 401
+          ? "Your session expired. Sign in again to continue."
+          : "This analysis is no longer available. You can start it again.";
+        broadcast({ type: "ANALYSIS_ERROR", payload: { error: message } });
       }
     }
   }
@@ -469,17 +482,18 @@ async function broadcastContextForTab(tabId: number): Promise<void> {
   const repo = await cache.getRepoForTab(tabId);
   const analysis = repo ? await cache.getAnalysis(repo) : null;
   const pending = await cache.getPendingAnalysis();
-  const progress = pending && repo && pending.tabId === tabId
+  const progress = pending && repo
     && repoIdentityKey(pending.repo) === repoIdentityKey(repo)
     ? pending.progress
     : null;
   broadcast({ type: "CONTEXT_UPDATED", payload: { tabId, repo, analysis, progress } });
 }
 
-async function isPendingContextActive(pending: PendingAnalysis): Promise<boolean> {
-  if (pending.tabId === null || pending.tabId !== await resolveActiveTabId()) return false;
-  const repo = await cache.getRepoForTab(pending.tabId);
-  return Boolean(repo && repoIdentityKey(repo) === repoIdentityKey(pending.repo));
+async function isRepositoryActive(repo: RepoInfo): Promise<boolean> {
+  const tabId = await resolveActiveTabId();
+  if (tabId === null) return false;
+  const activeRepo = await cache.getRepoForTab(tabId);
+  return Boolean(activeRepo && repoIdentityKey(activeRepo) === repoIdentityKey(repo));
 }
 
 async function resolveActiveTabId(): Promise<number | null> {

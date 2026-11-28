@@ -1,5 +1,5 @@
 import type {
-  ConnectionOptions,
+  RedisOptions,
 } from "bullmq";
 
 import {
@@ -16,7 +16,7 @@ export function getBullMqConnectionOptions(
   options: {
     worker?: boolean;
   } = {},
-): ConnectionOptions {
+): RedisOptions {
   if (env.REDIS_URL) {
     const url =
       new URL(

@@ -2,105 +2,88 @@ import fs from "node:fs";
 import path from "node:path";
 import type { DependencyGraph, FileNode, GraphEdge, GraphNode } from "@/types";
 
-const JS_IMPORT_PATTERNS = [
-  /import\s+.*?\s+from\s+["'](.+?)["']/g,
-  /import\s*\(\s*["'](.+?)["']\s*\)/g,
-  /require\s*\(\s*["'](.+?)["']\s*\)/g,
-  /export\s+.*?\s+from\s+["'](.+?)["']/g,
+const IMPORT_PATTERNS: Array<[GraphEdge["type"], RegExp]> = [
+  ["import", /\b(?:import|export)\s+(?:type\s+)?(?:[\w$]+\s*,?\s*)?(?:\{[^}]*\}|\*\s*(?:as\s+[\w$]+)?)?\s*from\s*["']([^"'\n]+)["']/g],
+  ["import", /\bimport\s*["']([^"'\n]+)["']/g],
+  ["dynamic", /\bimport\s*\(\s*["']([^"'\n]+)["']\s*\)/g],
+  ["require", /\brequire\s*\(\s*["']([^"'\n]+)["']\s*\)/g],
 ];
 
-export async function buildDependencyGraph(
-  flatFiles: FileNode[],
-  rootDir: string
-): Promise<DependencyGraph> {
-  const nodes: GraphNode[] = flatFiles.map((f) => ({
-    id: f.path,
-    path: f.path,
-    name: f.name,
-    extension: f.extension,
-    lines: f.lines,
+const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mts", ".cts", ".mjs", ".cjs"];
+
+export async function buildDependencyGraph(flatFiles: FileNode[], rootDir: string): Promise<DependencyGraph> {
+  const nodes: GraphNode[] = flatFiles.map((file) => ({
+    id: file.path,
+    path: file.path,
+    name: file.name,
+    extension: file.extension,
+    lines: file.lines,
     inDegree: 0,
     outDegree: 0,
-    directory: f.path.split("/")[0] ?? "root",
+    directory: file.path.includes("/") ? file.path.split("/")[0] : "root",
   }));
-
-  const nodeSet = new Set(nodes.map((n) => n.path));
+  const nodeMap = new Map(nodes.map((node) => [node.path, node]));
   const edges: GraphEdge[] = [];
+  const neighbors = new Map(nodes.map((node) => [node.path, new Set<string>()]));
 
-  for (const file of flatFiles) {
-    if (![".ts", ".tsx", ".js", ".jsx", ".mjs"].includes(file.extension)) {
-      continue;
-    }
-
-    const content = fs.readFileSync(path.join(rootDir, file.path), "utf8");
-
-    for (const pattern of JS_IMPORT_PATTERNS) {
+  for (const source of nodes) {
+    if (!SOURCE_EXTENSIONS.includes(source.extension)) continue;
+    const content = fs.readFileSync(path.join(rootDir, source.path), "utf8");
+    for (const [type, pattern] of IMPORT_PATTERNS) {
+      const seen = new Set<string>();
       for (const match of content.matchAll(pattern)) {
-        const raw = match[1];
-        const resolved = resolveImportPath(raw, file.path, rootDir, nodeSet);
-        if (resolved) {
-          edges.push({ source: file.path, target: resolved, type: "import" });
-        }
+        const target = resolveImportPath(match[1], source.path, nodeMap);
+        if (!target || seen.has(target.path)) continue;
+        seen.add(target.path);
+        edges.push({ source: source.path, target: target.path, type });
+        source.outDegree++;
+        target.inDegree++;
+        neighbors.get(source.path)!.add(target.path);
+        neighbors.get(target.path)!.add(source.path);
       }
     }
   }
 
-  const nodeMap = new Map(nodes.map((n) => [n.path, n]));
-  for (const edge of edges) {
-    const source = nodeMap.get(edge.source);
-    const target = nodeMap.get(edge.target);
-    if (source) {
-      source.outDegree += 1;
-    }
-    if (target) {
-      target.inDegree += 1;
+  const remaining = new Set(nodeMap.keys());
+  let components = 0;
+  for (const node of nodes) {
+    if (!remaining.delete(node.path)) continue;
+    components++;
+    const stack = [node.path];
+    while (stack.length) {
+      for (const neighbor of neighbors.get(stack.pop()!)!) {
+        if (remaining.delete(neighbor)) stack.push(neighbor);
+      }
     }
   }
 
   return {
-    nodes,
-    edges,
+    nodes, edges,
     stats: {
-      totalNodes: nodes.length,
-      totalEdges: edges.length,
-      avgDegree: nodes.length ? (edges.length * 2) / nodes.length : 0,
-      components: 1,
+      totalNodes: nodes.length, totalEdges: edges.length,
+      avgDegree: nodes.length ? (edges.length * 2) / nodes.length : 0, components,
     },
   };
 }
 
-function resolveImportPath(
-  raw: string,
-  currentFile: string,
-  rootDir: string,
-  nodeSet: Set<string>
-): string | null {
-  if (!raw.startsWith(".") && !raw.startsWith("@/") && !raw.startsWith("~/")) {
-    return null;
+function resolveImportPath(raw: string, currentFile: string, nodes: Map<string, GraphNode>) {
+  let bases: string[];
+  if (raw.startsWith("./") || raw.startsWith("../")) {
+    bases = [path.posix.join(path.posix.dirname(currentFile), raw)];
+  } else if (raw.startsWith("@/") || raw.startsWith("~/")) {
+    const suffix = raw.slice(2);
+    bases = [path.posix.join("src", suffix), path.posix.normalize(suffix)];
+  } else {
+    return undefined;
   }
 
-  let candidate = raw;
-  if (raw.startsWith("@/")) {
-    candidate = raw.replace("@/", "src/");
-  }
-
-  const currentDir = path.dirname(path.join(rootDir, currentFile));
-  const absolutePath = path.resolve(currentDir, candidate);
-
-  const extensions = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".json", ""];
-  for (const ext of extensions) {
-    const rel = path.relative(rootDir, `${absolutePath}${ext}`);
-    if (nodeSet.has(rel)) {
-      return rel;
+  for (const base of bases) {
+    const exact = nodes.get(base);
+    if (exact) return exact;
+    for (const ext of [...SOURCE_EXTENSIONS, ".json"]) {
+      const resolved = nodes.get(base + ext) ?? nodes.get(path.posix.join(base, "index" + ext));
+      if (resolved) return resolved;
     }
   }
-
-  for (const ext of ["/index.ts", "/index.tsx", "/index.js", "/index.jsx"]) {
-    const rel = path.relative(rootDir, `${absolutePath}${ext}`);
-    if (nodeSet.has(rel)) {
-      return rel;
-    }
-  }
-
-  return null;
+  return undefined;
 }

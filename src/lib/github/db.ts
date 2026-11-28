@@ -3,15 +3,17 @@ import {
 } from "node:crypto";
 
 import {
-  mkdir,
   readFile,
   rename,
+  unlink,
   writeFile,
 } from "node:fs/promises";
 
 import path from "node:path";
 
+import { withLocalFileLock } from "@/lib/localFileLock";
 import { env } from "@/lib/env";
+import { localMoveLegacyGitHubReports } from "@/lib/localWorkspaceDb";
 
 import {
   shouldUseLocalWorkspaceDatabase,
@@ -19,6 +21,7 @@ import {
 
 import {
   ensureUserExists,
+  getUserById,
   type Plan,
 } from "@/lib/supabaseDb";
 
@@ -241,49 +244,21 @@ async function mutateLocal<T>(
     data: GitHubLocalData,
   ) => Promise<T> | T,
 ): Promise<T> {
-  const operation =
-    localMutation.then(
-      async () => {
-        const data =
-          await readLocalData();
-
-        const value =
-          await fn(data);
-
-        await mkdir(
-          path.dirname(
-            localFile,
-          ),
-          {
-            recursive: true,
-          },
-        );
-
-        const temp =
-          `${localFile}.` +
-          `${process.pid}.` +
-          `${randomUUID()}.tmp`;
-
-        await writeFile(
-          temp,
-          JSON.stringify(
-            data,
-            null,
-            2,
-          ),
-          {
-            mode: 0o600,
-          },
-        );
-
-        await rename(
-          temp,
-          localFile,
-        );
-
-        return value;
-      },
-    );
+  const operation = localMutation.then(() =>
+    withLocalFileLock(path.join(path.dirname(localFile), "github.lock"), async () => {
+      const data = await readLocalData();
+      const value = await fn(data);
+      const temp = `${localFile}.${process.pid}.${randomUUID()}.tmp`;
+      try {
+        await writeFile(temp, JSON.stringify(data, null, 2), { mode: 0o600 });
+        await rename(temp, localFile);
+      } catch (error) {
+        await unlink(temp).catch(() => undefined);
+        throw error;
+      }
+      return value;
+    })
+  );
 
   localMutation =
     operation.then(
@@ -296,7 +271,7 @@ async function mutateLocal<T>(
 
 function getSupabaseConfig() {
   if (
-    !env.SUPABASE_SERVICE_ROLE_KEY
+    !env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY
   ) {
     throw new Error(
       "SUPABASE_SERVICE_ROLE_KEY is required for GitHub account persistence",
@@ -420,9 +395,11 @@ export async function upsertGitHubUserIdentity(
               input.githubUserId,
           );
 
-        const userId =
-          existing?.userId ??
-          randomUUID();
+        // The earlier GitHub provider used the verified GitHub ID as the workspace ID.
+        const canReuseLegacyId = /^\d+$/.test(input.githubUserId) &&
+          !data.identities.some((identity) => identity.userId === input.githubUserId);
+        const legacy = canReuseLegacyId ? await getUserById(input.githubUserId) : null;
+        const userId = existing?.userId ?? legacy?.id ?? randomUUID();
 
         const identity:
           GitHubIdentityRow = {
@@ -501,6 +478,12 @@ export async function upsertGitHubUserIdentity(
             3,
         });
 
+        const user = await getUserById(userId);
+        if (!user) throw new Error("GitHub account could not be loaded");
+        if (legacy && userId !== legacy.id) {
+          await localMoveLegacyGitHubReports(legacy.id, userId);
+        }
+
         return {
           id:
             userId,
@@ -521,10 +504,10 @@ export async function upsertGitHubUserIdentity(
             input.githubUserId,
 
           plan:
-            "FREE" as const,
+            user.plan,
 
           creditsRemaining:
-            3,
+            user.creditsRemaining,
         };
       },
     );
@@ -1308,41 +1291,16 @@ export async function claimGitHubWebhookDelivery(
       throw error;
     }
 
-    const rows =
-      await dbRequest<
-        Array<{
-          status: string;
-        }>
-      >(
-        `GitHubWebhookDelivery?select=status&deliveryId=eq.${encodeURIComponent(
-          deliveryId,
-        )}&limit=1`,
-      );
-
-    if (
-      rows[0]?.status !==
-      "FAILED"
-    ) {
-      return false;
-    }
-
-    await dbRequest(
-      `GitHubWebhookDelivery?deliveryId=eq.${encodeURIComponent(
-        deliveryId,
-      )}`,
+    // Only one retry can claim a previously failed delivery.
+    const rows = await dbRequest<Array<{ deliveryId: string }>>(
+      `GitHubWebhookDelivery?deliveryId=eq.${encodeURIComponent(deliveryId)}&status=eq.FAILED&select=deliveryId`,
       {
-        method:
-          "PATCH",
-
-        body: {
-          event,
-          status:
-            "PROCESSING",
-        },
+        method: "PATCH",
+        body: { event, status: "PROCESSING" },
+        prefer: "return=representation",
       },
     );
-
-    return true;
+    return rows.length === 1;
   }
 }
 

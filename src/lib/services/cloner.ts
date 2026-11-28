@@ -11,6 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 
 import path from "node:path";
+import { pipeline } from "node:stream/promises";
 
 import {
   promisify,
@@ -130,6 +131,9 @@ export async function cloneRepo(
       },
     );
   } catch (error) {
+    if (error instanceof Error && /^(REPO_NOT_FOUND|BRANCH_NOT_FOUND|CLONE_FAILED|CLONE_TIMEOUT):/.test(error.message)) {
+      throw error;
+    }
     if (
       isCloneTimeout(
         error,
@@ -293,93 +297,26 @@ async function downloadGitHubArchive(
       );
     }
 
-    const reader =
-      response.body.getReader();
-
-    const archive =
-      fs.createWriteStream(
-        archivePath,
-        {
-          flags: "wx",
-          mode: 0o600,
-        },
-      );
-
-    let downloadedBytes =
-      0;
-
-    try {
-      while (true) {
-        const {
-          done,
-          value,
-        } =
-          await reader.read();
-
-        if (done) {
-          break;
+    const reader = response.body.getReader();
+    await pipeline(
+      async function* () {
+        let downloaded = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            downloaded += value.byteLength;
+            if (downloaded > MAX_ARCHIVE_BYTES) {
+              throw new Error("CLONE_FAILED: Repository archive is too large to analyze safely");
+            }
+            yield value;
+          }
+        } finally {
+          await reader.cancel().catch(() => undefined);
         }
-
-        downloadedBytes +=
-          value.byteLength;
-
-        if (
-          downloadedBytes >
-          MAX_ARCHIVE_BYTES
-        ) {
-          await reader.cancel();
-
-          throw new Error(
-            "CLONE_FAILED: Repository archive is too large to analyze safely",
-          );
-        }
-
-        if (
-          !archive.write(
-            Buffer.from(
-              value,
-            ),
-          )
-        ) {
-          await new Promise<void>(
-            (
-              resolve,
-              reject,
-            ) => {
-              archive.once(
-                "drain",
-                resolve,
-              );
-
-              archive.once(
-                "error",
-                reject,
-              );
-            },
-          );
-        }
-      }
-
-      await new Promise<void>(
-        (
-          resolve,
-          reject,
-        ) => {
-          archive.end(
-            resolve,
-          );
-
-          archive.once(
-            "error",
-            reject,
-          );
-        },
-      );
-    } catch (error) {
-      archive.destroy();
-
-      throw error;
-    }
+      },
+      fs.createWriteStream(archivePath, { flags: "wx", mode: 0o600 }),
+    );
 
     fs.mkdirSync(
       targetDir,

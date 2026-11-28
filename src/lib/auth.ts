@@ -1,3 +1,4 @@
+import { getCallbackPath } from "@/lib/authCallback";
 import type {
   NextAuthOptions,
 } from "next-auth";
@@ -221,55 +222,8 @@ export const authOptions:
       return session;
     },
 
-    async redirect({
-      url,
-      baseUrl,
-    }) {
-      const dashboardUrl =
-        `${baseUrl}/user/dashboard`;
-
-      let resolvedUrl =
-        dashboardUrl;
-
-      if (
-        url.startsWith("/")
-      ) {
-        resolvedUrl =
-          `${baseUrl}${url}`;
-      } else {
-        try {
-          const parsedUrl =
-            new URL(url);
-
-          if (
-            parsedUrl.origin !==
-            baseUrl
-          ) {
-            return dashboardUrl;
-          }
-
-          resolvedUrl =
-            parsedUrl.toString();
-        } catch {
-          return dashboardUrl;
-        }
-      }
-
-      const pathname =
-        new URL(
-          resolvedUrl,
-        ).pathname;
-
-      if (
-        pathname === "/" ||
-        pathname.startsWith(
-          "/login",
-        )
-      ) {
-        return dashboardUrl;
-      }
-
-      return resolvedUrl;
+    async redirect({ url, baseUrl }) {
+      return new URL(getCallbackPath(url, baseUrl), baseUrl).href;
     },
   },
 

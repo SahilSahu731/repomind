@@ -16,6 +16,7 @@ function isPlaceholder(value: string | undefined): boolean {
 
 export function hasConfiguredSupabaseDatabase(): boolean {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!env.SUPABASE_URL) return false;
 
   try {
     const hostname = new URL(env.SUPABASE_URL).hostname.toLowerCase();

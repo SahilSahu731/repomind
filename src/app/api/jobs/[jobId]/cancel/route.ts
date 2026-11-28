@@ -22,24 +22,13 @@ import {
 import {
   getJobById,
   getRepoByIdForUser,
-  updateJob,
-  updateRepo,
+  transitionAnalysisJob,
 } from "@/lib/supabaseDb";
 
 export async function POST(
   _req: Request,
 
-  {
-    params,
-  }: {
-    params:
-      | Promise<{
-          jobId: string;
-        }>
-      | {
-          jobId: string;
-        };
-  },
+  { params }: { params: Promise<{ jobId: string }> },
 ) {
   const session =
     await getServerSession(
@@ -61,12 +50,7 @@ export async function POST(
     );
   }
 
-  const {
-    jobId,
-  } =
-    await Promise.resolve(
-      params,
-    );
+  const { jobId } = await params;
 
   const job =
     await getJobById(
@@ -134,38 +118,14 @@ export async function POST(
     });
   }
 
-  const completedAt =
-    new Date()
-      .toISOString();
-
-  await Promise.all([
-    updateJob(
-      jobId,
-      {
-        status:
-          "CANCELLED",
-
-        currentStep:
-          "cancelled",
-
-        errorLog:
-          null,
-
-        completedAt,
-      },
-    ),
-
-    updateRepo(
-      repo.id,
-      {
-        status:
-          "CANCELLED",
-
-        errorMessage:
-          "Analysis cancelled by the user",
-      },
-    ),
-  ]);
+  const status = await transitionAnalysisJob(
+    jobId, repo.id,
+    { status: "CANCELLED", currentStep: "cancelled", completedAt: new Date().toISOString(), errorLog: null },
+    { status: "CANCELLED", errorMessage: "Analysis cancelled by the user" },
+  );
+  if (status !== "CANCELLED") {
+    return ok({ jobId, repoId: repo.id, status, alreadyFinished: true });
+  }
 
   const removedFromQueue =
     await removeQueuedAnalyzeJob(

@@ -63,7 +63,8 @@ export function parseGitHubRepositoryUrl(
       return null;
     }
 
-    const fallbackBranch = parts[2] === "tree" && parts[3] ? parts[3] : "HEAD";
+    const isRefPage = parts[2] === "tree" || parts[2] === "blob";
+    const fallbackBranch = isRefPage && parts[3] ? parts[3] : "HEAD";
     const branch = normalizeBranch(detectedBranch ?? fallbackBranch);
 
     return {

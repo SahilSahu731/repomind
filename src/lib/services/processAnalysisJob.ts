@@ -1,725 +1,127 @@
 import fs from "node:fs";
-
 import os from "node:os";
-
 import path from "node:path";
-
-import {
-  createGitHubInstallationToken,
-} from "@/lib/github/app";
-
-import {
-  consumeCreditIfNeeded,
-  createAnalysisResult,
-  getJobById,
-  getRepoById,
-  updateJob as updateJobRecord,
-  updateRepo as updateRepoRecord,
-} from "@/lib/supabaseDb";
-
-import {
-  analyzeWithAI,
-} from "@/lib/services/analyzer";
-
-import {
-  cleanupRepo,
-  cloneRepo,
-} from "@/lib/services/cloner";
-
-import {
-  calculateContributionScore,
-} from "@/lib/services/contributionScore";
-
-import {
-  detectEntryPoints,
-} from "@/lib/services/entryDetector";
-
-import {
-  buildDependencyGraph,
-} from "@/lib/services/graphBuilder";
-
-import {
-  walkDirectory,
-} from "@/lib/services/parser";
-
-import {
-  detectTechStack,
-} from "@/lib/services/techDetector";
+import { MAX_FILE_SIZE } from "@/lib/constants";
+import { createGitHubInstallationToken } from "@/lib/github/app";
+import { transitionAnalysisJob, type RepoStatus } from "@/lib/supabaseDb";
+import { analyzeWithAI } from "@/lib/services/analyzer";
+import { cleanupRepo, cloneRepo } from "@/lib/services/cloner";
+import { calculateContributionScore } from "@/lib/services/contributionScore";
+import { detectEntryPoints } from "@/lib/services/entryDetector";
+import { buildDependencyGraph } from "@/lib/services/graphBuilder";
+import { walkDirectory } from "@/lib/services/parser";
+import { detectTechStack } from "@/lib/services/techDetector";
 
 export interface AnalyzeRepoJobData {
   repoId: string;
-
   jobId: string;
-
   githubUrl: string;
-
-  /*
-   * We queue IDs, NEVER credentials.
-   */
-  githubInstallationId:
-    | number
-    | null;
-
-  githubRepositoryId:
-    | string
-    | null;
-
+  // Credentials are minted by the worker and never stored in the queue.
+  githubInstallationId: number | null;
+  githubRepositoryId: string | null;
   isPrivate: boolean;
-
   owner: string;
-
   repo: string;
-
   branch: string;
 }
 
 interface ProcessJobOptions {
-  attemptsMade:
-    number;
-
-  maxAttempts:
-    number;
+  attemptsMade: number;
+  maxAttempts: number;
 }
 
-type JobStatus =
-  | "QUEUED"
-  | "PROCESSING"
-  | "COMPLETED"
-  | "FAILED"
-  | "TIMEOUT"
-  | "CANCELLED";
-
-type RepoStatus =
-  | "QUEUED"
-  | "CLONING"
-  | "PARSING"
-  | "ANALYZING"
-  | "COMPLETE"
-  | "FAILED"
-  | "CANCELLED";
-
-export function isRecoverableAnalysisError(
-  error: unknown,
-): boolean {
-  const message =
-    error instanceof
-      Error
-      ? error.message
-      : String(error);
-
-  /*
-   * Permanent user/input/access errors.
-   */
-  if (
-    /REPO_NOT_FOUND|BRANCH_NOT_FOUND|INVALID_|too large to analyze safely|permission to read/i.test(
-      message,
-    )
-  ) {
-    return false;
-  }
-
-  /*
-   * Temporary infrastructure/provider failures.
-   */
-  return (
-    /timeout|timed out|network|fetch failed|ECONN|EAI_AGAIN|429|5\d\d|rate limit|temporar/i.test(
-      message,
-    ) ||
-    !/REPO_NOT_FOUND|BRANCH_NOT_FOUND|INVALID_/i.test(
-      message,
-    )
-  );
+export function isRecoverableAnalysisError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return !/REPO_NOT_FOUND|BRANCH_NOT_FOUND|INVALID_|CREDITS_EXHAUSTED|too large to analyze safely|permission to read/i.test(message);
 }
 
 export async function processAnalyzeRepoJob(
-  data:
-    AnalyzeRepoJobData,
-
-  options:
-    ProcessJobOptions,
+  data: AnalyzeRepoJobData,
+  options: ProcessJobOptions,
 ): Promise<void> {
-  const {
-    repoId,
-    jobId,
-    githubUrl,
-    githubInstallationId,
-    githubRepositoryId,
-    owner,
-    repo,
-    branch,
-  } = data;
+  const { repoId, jobId, githubUrl, githubInstallationId, githubRepositoryId, owner, repo, branch } = data;
+  let workDir: string | undefined;
 
-  const targetDir =
-    getJobTargetDirectory(
-      jobId,
+  async function progress(percent: number, step: string, status: RepoStatus, startedAt?: string) {
+    const actual = await transitionAnalysisJob(
+      jobId, repoId,
+      { status: "PROCESSING", currentStep: step, progress: percent, startedAt, errorLog: null },
+      { status, errorMessage: null },
     );
+    return actual === "PROCESSING";
+  }
 
   try {
-    const repoRecord =
-      await getRepoById(
-        repoId,
-      );
+    if (!await progress(8, "fetching_repository", "CLONING", new Date().toISOString())) return;
+    // Each delivery has its own checkout, including concurrent redeliveries.
+    workDir = fs.mkdtempSync(path.join(os.tmpdir(), "repomind-"));
+    const targetDir = path.join(workDir, "repository");
+    const installationToken = githubInstallationId
+      ? await createGitHubInstallationToken(githubInstallationId, githubRepositoryId ?? undefined)
+      : null;
+    await cloneRepo(githubUrl, branch, targetDir, { accessToken: installationToken?.token });
 
-    if (!repoRecord) {
-      throw new Error(
-        `REPO_NOT_FOUND: Missing repo for job ${jobId}`,
-      );
-    }
+    if (!await progress(28, "parsing_source", "PARSING")) return;
+    const { tree, flatFiles, stats } = await walkDirectory(targetDir, targetDir);
+    tree.name = repo;
 
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
+    if (!await progress(45, "detecting_stack", "PARSING")) return;
+    const techStack = await detectTechStack(targetDir, flatFiles);
 
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      8,
-      "fetching_repository",
-      {
-        markStarted:
-          true,
-      },
-    );
+    if (!await progress(60, "building_graph", "ANALYZING")) return;
+    const depGraph = await buildDependencyGraph(flatFiles, targetDir);
 
-    await updateRepo(
-      repoId,
-      "CLONING",
-    );
+    if (!await progress(72, "detecting_entry_points", "ANALYZING")) return;
+    const entryPoints = await detectEntryPoints(flatFiles, depGraph);
+    const readmeFile = flatFiles.find((file) => /^readme(?:\.md)?$/i.test(file.path));
+    const readme = readmeFile ? readFileIfExists(path.join(targetDir, readmeFile.path)) : undefined;
+    const packageJson = readFileIfExists(path.join(targetDir, "package.json"));
 
-    /*
-     * Private repository credentials are generated here,
-     * inside the trusted worker.
-     *
-     * They never enter BullMQ payload data.
-     */
-    const installationToken =
-      githubInstallationId
-        ? await createGitHubInstallationToken(
-            githubInstallationId,
-
-            githubRepositoryId ??
-              undefined,
-          )
-        : null;
-
-    await cloneRepo(
-      githubUrl,
-      branch,
-      targetDir,
-      {
-        accessToken:
-          installationToken
-            ?.token,
-      },
-    );
-
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      28,
-      "parsing_source",
-    );
-
-    await updateRepo(
-      repoId,
-      "PARSING",
-    );
-
-    const {
-      tree,
-      flatFiles,
-      stats,
-    } =
-      await walkDirectory(
-        targetDir,
-        targetDir,
-      );
-
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      45,
-      "detecting_stack",
-    );
-
-    const techStack =
-      await detectTechStack(
-        targetDir,
-        flatFiles,
-      );
-
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      60,
-      "building_graph",
-    );
-
-    await updateRepo(
-      repoId,
-      "ANALYZING",
-    );
-
-    const depGraph =
-      await buildDependencyGraph(
-        flatFiles,
-        targetDir,
-      );
-
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      72,
-      "detecting_entry_points",
-    );
-
-    const entryPoints =
-      await detectEntryPoints(
-        flatFiles,
-        depGraph,
-      );
-
-    const readme =
-      readFileIfExists(
-        path.join(
-          targetDir,
-          "README.md",
-        ),
-      );
-
-    const packageJson =
-      readFileIfExists(
-        path.join(
-          targetDir,
-          "package.json",
-        ),
-      );
-
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      86,
-      "generating_analysis",
-    );
-
-    const aiResult =
-      await analyzeWithAI({
-        fileTree:
-          tree,
-
-        flatFiles,
-
-        depGraph,
-
-        techStack,
-
-        entryPoints,
-
-        readme,
-
-        packageJson,
-
-        owner,
-
-        repo,
-      });
-
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    await updateJob(
-      jobId,
-      "PROCESSING",
-      95,
-      "persisting_results",
-    );
-
-    const contributionScore =
-      calculateContributionScore({
-        fileTree:
-          flatFiles.map(
-            (file) =>
-              file.path,
-          ),
-
-        readmeContent:
-          readme,
-
-        languages:
-          techStack.languages,
-
-        frameworks:
-          techStack.frameworks,
-      });
-
-    await createAnalysisResult({
-      repoId,
-
-      summary:
-        aiResult.summary,
-
-      architecture:
-        aiResult.architecture,
-
-      fileTree:
-        tree,
-
-      dependencyGraph:
-        depGraph,
-
-      entryPoints,
-
-      startGuide:
-        aiResult.startGuide,
-
-      fileSummaries:
-        aiResult.fileSummaries,
-
-      techStack,
-
-      contributionScore,
+    if (!await progress(86, "generating_analysis", "ANALYZING")) return;
+    const aiResult = await analyzeWithAI({
+      fileTree: tree, flatFiles, depGraph, techStack, entryPoints, readme, packageJson, owner, repo,
     });
 
-    if (
-      await stopIfCancelled(
-        jobId,
-        repoId,
-      )
-    ) {
-      return;
-    }
-
-    /*
-     * Legacy credit model retained only so Phase 1-3 does not
-     * break existing free-account behavior.
-     */
-    await consumeCreditIfNeeded(
-      repoRecord.userId,
-    );
-
-    await updateRepoRecord(
-      repoId,
+    if (!await progress(95, "persisting_results", "ANALYZING")) return;
+    const contributionScore = calculateContributionScore({
+      fileTree: flatFiles.map((file) => file.path), readmeContent: readme,
+    });
+    const completedAt = new Date();
+    await transitionAnalysisJob(
+      jobId, repoId,
+      { status: "COMPLETED", currentStep: "complete", progress: 100, completedAt: completedAt.toISOString(), errorLog: null },
       {
-        status:
-          "COMPLETE",
-
-        totalFiles:
-          stats.totalFiles,
-
-        totalLines:
-          stats.totalLines,
-
-        defaultLanguage:
-          stats.primaryLanguage,
-
-        analyzedAt:
-          new Date()
-            .toISOString(),
-
-        expiresAt:
-          new Date(
-            Date.now() +
-              24 *
-                60 *
-                60 *
-                1000,
-          ).toISOString(),
-
-        errorMessage:
-          null,
+        status: "COMPLETE", totalFiles: stats.totalFiles, totalLines: stats.totalLines,
+        defaultLanguage: stats.primaryLanguage, analyzedAt: completedAt.toISOString(),
+        expiresAt: new Date(completedAt.getTime() + 24 * 60 * 60 * 1000).toISOString(), errorMessage: null,
       },
-    );
-
-    await updateJob(
-      jobId,
-      "COMPLETED",
-      100,
-      "complete",
+      { repoId, ...aiResult, fileTree: tree, dependencyGraph: depGraph, entryPoints, techStack, contributionScore },
     );
   } catch (error) {
-    const message =
-      error instanceof
-        Error
-        ? error.message
-        : "Unknown analysis error";
-
-    const recoverable =
-      isRecoverableAnalysisError(
-        error,
-      );
-
-    const hasRetryRemaining =
-      recoverable &&
-      options.attemptsMade +
-        1 <
-        options.maxAttempts;
-
-    if (
-      hasRetryRemaining
-    ) {
-      await Promise.allSettled([
-        updateJobRecord(
-          jobId,
-          {
-            status:
-              "QUEUED",
-
-            currentStep:
-              `retrying_${
-                options.attemptsMade +
-                1
-              }`,
-
-            errorLog:
-              message,
-          },
-        ),
-
-        updateRepoRecord(
-          repoId,
-          {
-            status:
-              "QUEUED",
-
-            errorMessage:
-              "A temporary failure occurred. RepoMind will retry automatically.",
-          },
-        ),
-      ]);
-    } else {
-      await Promise.allSettled([
-        updateJob(
-          jobId,
-          "FAILED",
-          0,
-          "failed",
-          {
-            error:
-              message,
-          },
-        ),
-
-        updateRepo(
-          repoId,
-          "FAILED",
-          message,
-        ),
-      ]);
-    }
-
+    const message = error instanceof Error ? error.message : "Unknown analysis error";
+    const retry = isRecoverableAnalysisError(error) && options.attemptsMade + 1 < options.maxAttempts;
+    const actual = await transitionAnalysisJob(
+      jobId, repoId,
+      retry
+        ? { status: "QUEUED", currentStep: `retrying_${options.attemptsMade + 1}`, errorLog: message }
+        : { status: "FAILED", currentStep: "failed", progress: 0, errorLog: message, completedAt: new Date().toISOString() },
+      retry
+        ? { status: "QUEUED", errorMessage: "A temporary failure occurred. RepoMind will retry automatically." }
+        : { status: "FAILED", errorMessage: message },
+    );
+    if (actual === "CANCELLED" || actual === "COMPLETED") return;
     throw error;
   } finally {
-    await cleanupRepo(
-      targetDir,
-    );
+    if (workDir) await cleanupRepo(workDir);
   }
 }
 
-async function stopIfCancelled(
-  jobId: string,
-  repoId: string,
-): Promise<boolean> {
-  const job =
-    await getJobById(
-      jobId,
-    );
-
-  if (
-    job?.status !==
-    "CANCELLED"
-  ) {
-    return false;
-  }
-
-  await updateRepoRecord(
-    repoId,
-    {
-      status:
-        "CANCELLED",
-
-      errorMessage:
-        "Analysis cancelled by the user",
-    },
-  ).catch(
-    () => undefined,
-  );
-
-  return true;
-}
-
-function getJobTargetDirectory(
-  jobId: string,
-): string {
-  if (
-    !/^[A-Za-z0-9_-]+$/.test(
-      jobId,
-    )
-  ) {
-    throw new Error(
-      "INVALID_JOB_ID: Job identifier contains unsupported characters",
-    );
-  }
-
-  return path.join(
-    os.tmpdir(),
-    "repomind-repos",
-    jobId,
-  );
-}
-
-function readFileIfExists(
-  filePath: string,
-): string | undefined {
+function readFileIfExists(filePath: string): string | undefined {
   try {
-    const stat =
-      fs.lstatSync(
-        filePath,
-      );
-
-    if (
-      !stat.isFile() ||
-      stat.isSymbolicLink()
-    ) {
-      return undefined;
-    }
-
-    return fs.readFileSync(
-      filePath,
-      "utf8",
-    );
+    const stat = fs.lstatSync(filePath);
+    if (!stat.isFile() || stat.size > MAX_FILE_SIZE) return undefined;
+    return fs.readFileSync(filePath, "utf8");
   } catch {
     return undefined;
   }
-}
-
-async function updateJob(
-  jobId: string,
-  status: JobStatus,
-  progress: number,
-  step: string,
-  options: {
-    error?: string;
-    markStarted?: boolean;
-  } = {},
-): Promise<void> {
-  const isFinished =
-    [
-      "COMPLETED",
-      "FAILED",
-      "TIMEOUT",
-      "CANCELLED",
-    ].includes(
-      status,
-    );
-
-  await updateJobRecord(
-    jobId,
-    {
-      status,
-
-      progress,
-
-      currentStep:
-        step,
-
-      ...(options.markStarted
-        ? {
-            startedAt:
-              new Date()
-                .toISOString(),
-          }
-        : {}),
-
-      ...(isFinished
-        ? {
-            completedAt:
-              new Date()
-                .toISOString(),
-          }
-        : {}),
-
-      ...(options.error
-        ? {
-            errorLog:
-              options.error,
-          }
-        : {}),
-    },
-  );
-}
-
-async function updateRepo(
-  repoId: string,
-  status: RepoStatus,
-  error?: string,
-): Promise<void> {
-  await updateRepoRecord(
-    repoId,
-    {
-      status,
-
-      ...(error
-        ? {
-            errorMessage:
-              error,
-          }
-        : {}),
-    },
-  );
 }

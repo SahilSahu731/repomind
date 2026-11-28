@@ -1,18 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
+import { Inter, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Anthropic Sans / Anthropic Serif are proprietary and not distributed.
+// They are used first if installed locally; these open fonts are the shipped fallback.
+const brandSans = Inter({ subsets: ["latin"], variable: "--font-brand-sans", display: "swap" });
+const brandSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-brand-serif", display: "swap", axes: ["opsz"] });
 
 export const metadata: Metadata = {
   title: {
@@ -57,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f0e5",
+  themeColor: "#faf9f5",
   colorScheme: "light",
 };
 
@@ -69,7 +66,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} ${brandSans.variable} ${brandSerif.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-background text-foreground">
         <Providers>{children}</Providers>

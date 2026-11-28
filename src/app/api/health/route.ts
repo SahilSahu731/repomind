@@ -41,8 +41,8 @@ async function inspectService(
   }
 }
 
-async function checkAnalysisQueue(isLocalWorkspace: boolean): Promise<ServiceHealth> {
-  if (isLocalWorkspace || env.ANALYSIS_EXECUTION_MODE === "inline") {
+async function checkAnalysisQueue(): Promise<ServiceHealth> {
+  if (env.ANALYSIS_EXECUTION_MODE === "inline") {
     return {
       name: "Analysis engine",
       state: "operational",
@@ -103,7 +103,7 @@ export async function GET() {
         : "The primary workspace database",
       checkSupabaseDatabaseHealth
     ),
-    checkAnalysisQueue(isLocalWorkspace),
+    checkAnalysisQueue(),
     checkRateLimiter(),
   ]);
   const services = [storage, analysis, rateLimit];
@@ -119,8 +119,7 @@ export async function GET() {
     environment: env.NODE_ENV,
     runtime: {
       storage: isLocalWorkspace ? "local-file" : "supabase",
-      analysis:
-        isLocalWorkspace || env.ANALYSIS_EXECUTION_MODE === "inline" ? "inline" : "bullmq",
+      analysis: env.ANALYSIS_EXECUTION_MODE,
       rateLimit: getRedisClient() ? "upstash" : "memory",
     },
     services,

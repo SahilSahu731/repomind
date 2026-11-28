@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -21,6 +21,7 @@ import type { RepoRow } from "@/lib/supabaseDb";
 import { RepoAnalyzeBar } from "@/components/landing/RepoAnalyzeBar";
 import { GitHubRepositoryPicker } from "@/components/workspace/GitHubRepositoryPicker";
 import { announceCreditsChanged } from "@/lib/creditBalance";
+import { parseGitHubRepository, repositoryLoginUrl } from "@/lib/github/repositoryUrl";
 import { useWorkspacePreferences } from "@/lib/workspacePreferences";
 
 type WorkspaceFilter = "all" | "complete" | "in-progress" | "failed";
@@ -101,7 +102,7 @@ function countForFilter(repos: RepoRow[], filter: WorkspaceFilter): number {
   return repos.filter((repo) => matchesFilter(repo, filter)).length;
 }
 
-function EmptyWorkspace() {
+function EmptyWorkspace({ initialUrl }: { initialUrl: string }) {
   return (
     <section className="grid min-h-[calc(100svh-13rem)] items-center gap-12 py-6 lg:grid-cols-[1.05fr_.95fr] lg:gap-20 lg:py-10">
       <div>
@@ -143,7 +144,7 @@ function EmptyWorkspace() {
           <span className="font-mono text-[8px] uppercase tracking-[.14em] text-[#8a8378]">or public URL</span>
           <div className="h-px flex-1 bg-[#292721]/20" />
         </div>
-        <RepoAnalyzeBar />
+        <RepoAnalyzeBar initialUrl={initialUrl} />
       </div>
     </section>
   );
@@ -167,31 +168,39 @@ function WorkspaceSkeleton() {
   );
 }
 
-export function RepositoryWorkspace() {
+export function RepositoryWorkspace({ initialUrl = "" }: { initialUrl?: string }) {
   const router = useRouter();
   const { preferences } = useWorkspacePreferences();
   const [repos, setRepos] = useState<RepoRow[]>([]);
   const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const request = useRef<AbortController | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [listError, setListError] = useState<string | null>(null);
   const [filter, setFilter] = useState<WorkspaceFilter>("all");
   const [query, setQuery] = useState("");
-  const [githubUrl, setGithubUrl] = useState("");
+  const [githubUrl, setGithubUrl] = useState(initialUrl);
   const [analyzeError, setAnalyzeError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loadRepositories = useCallback(async (background = false) => {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
     if (background) setIsRefreshing(true);
     else setIsLoading(true);
     setListError(null);
 
     try {
-      const response = await fetch("/api/repos?page=1&limit=50&status=all", {
+      const response = await fetch(`/api/repos?page=${page}&limit=50&status=all`, {
         method: "GET",
         cache: "no-store",
+        signal: controller.signal,
       });
       const payload = (await response.json()) as RepositoriesResponse | ApiErrorResponse;
+      if (controller.signal.aborted) return;
 
       if (!response.ok || !payload.success) {
         setListError(payload.success ? "Unable to load your repositories." : payload.error.message);
@@ -200,29 +209,34 @@ export function RepositoryWorkspace() {
 
       setRepos(payload.data.repos);
       setTotal(payload.data.total);
+      setTotalPages(payload.data.totalPages);
+      if (page > payload.data.totalPages) setPage(payload.data.totalPages);
     } catch {
-      setListError("Unable to load your repository workspace. Please try again.");
+      if (!controller.signal.aborted) setListError("Unable to load your repository workspace. Please try again.");
     } finally {
-      setIsLoading(false);
-      setIsRefreshing(false);
+      if (!controller.signal.aborted) {
+        setIsLoading(false);
+        setIsRefreshing(false);
+      }
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
     void loadRepositories();
+    return () => request.current?.abort();
   }, [loadRepositories]);
 
   const hasActiveRepos = repos.some((repo) => ACTIVE_STATUSES.has(repo.status));
 
   useEffect(() => {
-    if (!hasActiveRepos || !preferences.autoRefresh) return;
+    if (!hasActiveRepos || !preferences.autoRefresh || isRefreshing || isLoading) return;
 
-    const interval = window.setInterval(() => {
+    const timer = window.setTimeout(() => {
       void loadRepositories(true);
     }, 5000);
 
-    return () => window.clearInterval(interval);
-  }, [hasActiveRepos, loadRepositories, preferences.autoRefresh]);
+    return () => window.clearTimeout(timer);
+  }, [hasActiveRepos, isLoading, isRefreshing, loadRepositories, preferences.autoRefresh]);
 
   const visibleRepos = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -240,10 +254,10 @@ export function RepositoryWorkspace() {
 
   async function startAnalysis(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const normalizedUrl = githubUrl.trim().replace(/\/$/, "");
+    const repository = parseGitHubRepository(githubUrl);
 
-    if (!/^https:\/\/github\.com\/[\w.-]+\/[\w.-]+(?:\/tree\/[\w./-]+)?$/.test(normalizedUrl)) {
-      setAnalyzeError("Enter a full public GitHub repository URL.");
+    if (!repository) {
+      setAnalyzeError("Enter a GitHub repository URL or owner/repository.");
       return;
     }
 
@@ -254,13 +268,17 @@ export function RepositoryWorkspace() {
       const response = await fetch("/api/repos/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ githubUrl: normalizedUrl }),
+        body: JSON.stringify({ githubUrl: repository.url }),
       });
       const payload = (await response.json()) as
         | { success: true; data: { repoId?: string } }
         | ApiErrorResponse;
 
       if (!response.ok || !payload.success || !payload.data.repoId) {
+        if (response.status === 401) {
+          router.push(repositoryLoginUrl(repository.url));
+          return;
+        }
         if (response.status === 402) announceCreditsChanged();
         setAnalyzeError(
           payload.success ? "The analysis could not be started. Please try again." : payload.error.message
@@ -268,8 +286,8 @@ export function RepositoryWorkspace() {
         return;
       }
 
-      const match = normalizedUrl.match(/^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)/);
-      const repoLabel = match ? `${match[1]}/${match[2]}` : "repository";
+      announceCreditsChanged();
+      const repoLabel = `${repository.owner}/${repository.repo}`;
       router.push(
         `/user/dashboard?repoId=${encodeURIComponent(payload.data.repoId)}&repo=${encodeURIComponent(repoLabel)}`
       );
@@ -281,7 +299,7 @@ export function RepositoryWorkspace() {
   }
 
   if (isLoading) return <WorkspaceSkeleton />;
-  if (!listError && repos.length === 0) return <EmptyWorkspace />;
+  if (!listError && repos.length === 0) return <EmptyWorkspace initialUrl={initialUrl} />;
 
   return (
     <div className="space-y-8 py-2">
@@ -322,7 +340,7 @@ export function RepositoryWorkspace() {
                 <Github className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6d675f]" />
                 <input
                   id="workspace-github-url"
-                  type="url"
+                  type="text"
                   inputMode="url"
                   autoComplete="url"
                   value={githubUrl}
@@ -369,6 +387,7 @@ export function RepositoryWorkspace() {
             </h3>
             <p className="mt-2 text-xs text-[#6d675f]">
               {total} {total === 1 ? "repository" : "repositories"} saved to this account
+              {totalPages > 1 && ` · Page ${page} of ${totalPages}. Search and filters apply to this page.`}
             </p>
           </div>
 
@@ -491,6 +510,13 @@ export function RepositoryWorkspace() {
                   Clear filters
                 </button>
               </div>
+            )}
+            {totalPages > 1 && (
+              <nav aria-label="Repository pages" className="mt-4 flex items-center justify-between text-sm">
+                <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)} className="border border-[#292721] px-4 py-2 disabled:opacity-40">Previous page</button>
+                <span>Page {page} of {totalPages}</span>
+                <button type="button" disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="border border-[#292721] px-4 py-2 disabled:opacity-40">Next page</button>
+              </nav>
             )}
           </>
         )}

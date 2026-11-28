@@ -32,8 +32,5 @@ export async function GET(req: NextRequest) {
     callbackUrl.searchParams.set("redirect_uri", redirectUri.toString());
   }
 
-  const loginUrl = new URL("/login", env.NEXTAUTH_URL);
-  loginUrl.searchParams.set("callbackUrl", callbackUrl.toString());
-
-  return Response.redirect(loginUrl, 302);
+  return Response.redirect(callbackUrl, 302);
 }

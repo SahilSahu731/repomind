@@ -1,8 +1,16 @@
 import type { NextRequest } from "next/server";
+import { z } from "zod";
 import { corsOk, rejectDisallowedCorsOrigin, withCors } from "@/lib/cors";
 import { getExtensionPrincipal } from "@/lib/extensionAuth";
-import { getAnalysisResultByRepoId, listReposByUser } from "@/lib/supabaseDb";
+import { getAnalysisResultByRepoId, getLatestCompletedRepo, getRepoByIdForUser } from "@/lib/supabaseDb";
 import { generateWithGemini, hasGeminiKey } from "@/lib/ai";
+
+const repoPart = z.string().regex(/^[\w.-]+$/);
+const repository = z.object({ owner: repoPart, repo: repoPart, branch: z.string().min(1).max(255).optional() });
+const comparisonInput = z.object({
+  repoA: repository.extend({ reportId: z.string().min(1).optional() }),
+  repoB: repository,
+});
 
 export async function OPTIONS(req: NextRequest) {
   return corsOk(req.headers.get("origin"));
@@ -31,13 +39,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
-    const { repoA, repoB } = body as {
-      repoA: { owner: string; repo: string };
-      repoB: { owner: string; repo: string };
-    };
-
-    if (!repoA?.owner || !repoA?.repo || !repoB?.owner || !repoB?.repo) {
+    const body = comparisonInput.safeParse(await req.json().catch(() => null));
+    if (!body.success) {
       return withCors(
         { success: false, error: { code: "INVALID_INPUT", message: "Missing repo info for comparison" } },
         origin,
@@ -45,15 +48,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Find the newest completed analyses regardless of which default branch
-    // each repository uses.
+    const { repoA, repoB } = body.data;
     const urlA = `https://github.com/${repoA.owner}/${repoA.repo}`;
     const urlB = `https://github.com/${repoB.owner}/${repoB.repo}`;
-    const { repos } = await listReposByUser(principal.id, 1, 100, "COMPLETE");
-    const rowA = repos.find((row) => row.githubUrl === urlA && row.status === "COMPLETE");
-    const rowB = repos.find((row) => row.githubUrl === urlB && row.status === "COMPLETE");
+    const [rowA, rowB] = await Promise.all([
+      repoA.reportId
+        ? getRepoByIdForUser(repoA.reportId, principal.id)
+        : getLatestCompletedRepo(principal.id, urlA, repoA.branch),
+      getLatestCompletedRepo(principal.id, urlB, repoB.branch),
+    ]);
 
-    if (!rowA || !rowB) {
+    if (!rowA || rowA.status !== "COMPLETE" || rowA.githubUrl.toLowerCase() !== urlA.toLowerCase() || !rowB) {
       return withCors(
         { success: false, error: { code: "NOT_FOUND", message: "Both repos must be analyzed first" } },
         origin,

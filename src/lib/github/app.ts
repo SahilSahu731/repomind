@@ -249,11 +249,7 @@ export async function listGitHubInstallationRepositories(
   const repositories:
     GitHubRepository[] = [];
 
-  for (
-    let page = 1;
-    page <= 20;
-    page += 1
-  ) {
+  for (let page = 1; ; page += 1) {
     const result =
       await githubRequest<GitHubInstallationRepositoriesResponse>(
         `/installation/repositories?per_page=100&page=${page}`,
@@ -285,11 +281,7 @@ export async function listGitHubUserInstallations(
   const installations:
     GitHubInstallation[] = [];
 
-  for (
-    let page = 1;
-    page <= 20;
-    page += 1
-  ) {
+  for (let page = 1; ; page += 1) {
     const result =
       await githubRequest<GitHubUserInstallationsResponse>(
         `/user/installations?per_page=100&page=${page}`,
@@ -323,11 +315,7 @@ export async function listGitHubUserInstallationRepositories(
   const repositories:
     GitHubRepository[] = [];
 
-  for (
-    let page = 1;
-    page <= 20;
-    page += 1
-  ) {
+  for (let page = 1; ; page += 1) {
     const result =
       await githubRequest<GitHubInstallationRepositoriesResponse>(
         `/user/installations/${installationId}/repositories?per_page=100&page=${page}`,

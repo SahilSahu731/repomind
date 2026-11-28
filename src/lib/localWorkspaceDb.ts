@@ -1,22 +1,22 @@
 import { randomUUID } from "node:crypto";
 import {
   mkdir,
-  open,
   readFile,
   rename,
-  stat,
   unlink,
   writeFile,
 } from "node:fs/promises";
 import path from "node:path";
+import { withLocalFileLock } from "@/lib/localFileLock";
 import type {
+  AnalysisClaim,
+  NewRepoInput,
   AnalysisResultInput,
   AnalysisResultRow,
   JobRow,
   JobStatus,
   Plan,
   RepoRow,
-  RepoStatus,
   UserSeedInput,
 } from "@/lib/supabaseDb";
 
@@ -48,9 +48,6 @@ interface RepoListResult {
 const workspaceDirectory = path.join(process.cwd(), ".repomind");
 const workspaceFile = path.join(workspaceDirectory, "workspace.json");
 const workspaceLockFile = path.join(workspaceDirectory, "workspace.lock");
-const lockRetryMs = 25;
-const lockTimeoutMs = 10_000;
-const staleLockMs = 30_000;
 let mutationQueue: Promise<void> = Promise.resolve();
 
 function emptyWorkspace(): LocalWorkspaceData {
@@ -113,52 +110,6 @@ async function writeWorkspace(workspace: LocalWorkspaceData): Promise<void> {
   }
 }
 
-async function wait(delayMs: number): Promise<void> {
-  await new Promise((resolve) => setTimeout(resolve, delayMs));
-}
-
-async function removeStaleLock(): Promise<void> {
-  try {
-    const lockStat = await stat(workspaceLockFile);
-    if (Date.now() - lockStat.mtimeMs > staleLockMs) {
-      await unlink(workspaceLockFile).catch(() => undefined);
-    }
-  } catch (error) {
-    if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
-      throw error;
-    }
-  }
-}
-
-async function withFileLock<T>(operation: () => Promise<T>): Promise<T> {
-  await mkdir(workspaceDirectory, { recursive: true });
-  const startedAt = Date.now();
-
-  while (true) {
-    try {
-      const handle = await open(workspaceLockFile, "wx", 0o600);
-      await handle.close();
-      break;
-    } catch (error) {
-      if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) {
-        throw error;
-      }
-
-      await removeStaleLock();
-      if (Date.now() - startedAt >= lockTimeoutMs) {
-        throw new Error("Timed out waiting for the local workspace database lock");
-      }
-      await wait(lockRetryMs);
-    }
-  }
-
-  try {
-    return await operation();
-  } finally {
-    await unlink(workspaceLockFile).catch(() => undefined);
-  }
-}
-
 async function readConsistentWorkspace(): Promise<LocalWorkspaceData> {
   await mutationQueue;
   return readWorkspace();
@@ -168,7 +119,7 @@ async function mutateWorkspace<T>(
   mutate: (workspace: LocalWorkspaceData) => T | Promise<T>
 ): Promise<T> {
   const operation = mutationQueue.then(() =>
-    withFileLock(async () => {
+    withLocalFileLock(workspaceLockFile, async () => {
       const workspace = await readWorkspace();
       const result = await mutate(workspace);
       await writeWorkspace(workspace);
@@ -192,7 +143,7 @@ export async function localListReposByUser(
   const workspace = await readConsistentWorkspace();
   const matching = workspace.repos
     .filter((repo) => repo.userId === userId && (!status || status === "all" || repo.status === status))
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id));
   const offset = (page - 1) * limit;
 
   return {
@@ -219,49 +170,46 @@ export async function localGetRepoByGithubUrlAndBranch(
   );
 }
 
-export async function localCreateRepo(input: {
-  userId: string;
-  githubUrl: string;
-  githubInstallationId?: number | null;
-  githubRepositoryId?: string | null;
-  isPrivate?: boolean;
-  owner: string;
-  name: string;
-  branch: string;
-  status: RepoStatus;
-  shareSlug: string;
-}): Promise<RepoRow> {
-  return mutateWorkspace((workspace) => {
-    const now = new Date().toISOString();
-    const repo: RepoRow = {
-      ...input,
-      id: randomUUID(),
-      expiresAt: null,
-      createdAt: now,
-    };
-    workspace.repos.push(repo);
-    return repo;
-  });
+export async function localGetLatestCompletedRepo(userId: string, githubUrl: string, branch?: string): Promise<RepoRow | null> {
+  const workspace = await readConsistentWorkspace();
+  const matches = workspace.repos.filter((repo) =>
+    repo.userId === userId && repo.status === "COMPLETE" &&
+    repo.githubUrl.toLowerCase() === githubUrl.toLowerCase() &&
+    (!branch || repo.branch === branch)
+  );
+  return matches.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ?? null;
 }
 
-export async function localCreateJob(input: {
-  repoId: string;
-  status: JobStatus;
-  progress: number;
-  currentStep: string;
-}): Promise<JobRow> {
+export async function localClaimAnalysisJob(input: NewRepoInput, freshSince: string): Promise<AnalysisClaim> {
   return mutateWorkspace((workspace) => {
-    if (!workspace.repos.some((repo) => repo.id === input.repoId)) {
-      throw new Error(`REPO_NOT_FOUND: Missing repo ${input.repoId}`);
+    const now = new Date().toISOString();
+    const previous = workspace.repos.filter((repo) =>
+      repo.userId === input.userId && repo.githubUrl === input.githubUrl && repo.branch === input.branch
+    ).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+    if (previous?.status === "COMPLETE" && previous.expiresAt && Date.parse(previous.expiresAt) > Date.now()) {
+      return { kind: "cached", repoId: previous.id };
+    }
+    if (previous && !["COMPLETE", "FAILED", "CANCELLED"].includes(previous.status)) {
+      const job = workspace.jobs.filter((item) => item.repoId === previous.id)
+        .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0];
+      const active = job?.status === "QUEUED" || job?.status === "PROCESSING";
+      if (active && Date.parse(job.updatedAt ?? job.createdAt) >= Date.parse(freshSince)) {
+        return { kind: "running", repoId: previous.id, jobId: job.id };
+      }
+      const message = "Previous analysis stopped before completion and was replaced.";
+      if (active) Object.assign(job, {
+        status: "FAILED", progress: 0, currentStep: "failed", errorLog: message, completedAt: now, updatedAt: now,
+      });
+      Object.assign(previous, { status: "FAILED", errorMessage: message });
     }
 
-    const job: JobRow = {
-      ...input,
-      id: randomUUID(),
-      createdAt: new Date().toISOString(),
-    };
-    workspace.jobs.push(job);
-    return job;
+    const repoId = randomUUID();
+    const jobId = randomUUID();
+    workspace.repos.push({ ...input, id: repoId, status: "QUEUED", createdAt: now, expiresAt: null });
+    workspace.jobs.push({
+      id: jobId, repoId, status: "QUEUED", progress: 0, currentStep: "queued", createdAt: now, updatedAt: now,
+    });
+    return { kind: "created", repoId, jobId };
   });
 }
 
@@ -296,7 +244,7 @@ export async function localGetLatestJobsByRepoIds(repoIds: string[]): Promise<Jo
   const latestByRepo = new Map<string, JobRow>();
 
   for (const job of [...workspace.jobs].sort(
-    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)
+    (a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt) || b.id.localeCompare(a.id)
   )) {
     if (requested.has(job.repoId) && !latestByRepo.has(job.repoId)) {
       latestByRepo.set(job.repoId, job);
@@ -318,49 +266,39 @@ export async function localGetAnalysisResultByRepoId(
   return workspace.analysisResults.find((result) => result.repoId === repoId) ?? null;
 }
 
-export async function localCreateAnalysisResult(input: AnalysisResultInput): Promise<void> {
-  await mutateWorkspace((workspace) => {
-    const now = new Date().toISOString();
-    const result: AnalysisResultRow = {
-      ...input,
-      id: randomUUID(),
-      createdAt: now,
-    };
-    const existingIndex = workspace.analysisResults.findIndex(
-      (candidate) => candidate.repoId === input.repoId
-    );
-
-    if (existingIndex >= 0) {
-      workspace.analysisResults[existingIndex] = result;
-    } else {
-      workspace.analysisResults.push(result);
-    }
-  });
-}
-
-export async function localUpdateRepo(
-  repoId: string,
-  updates: Partial<RepoRow>
-): Promise<void> {
-  await mutateWorkspace((workspace) => {
-    const index = workspace.repos.findIndex((repo) => repo.id === repoId);
-    if (index < 0) {
-      throw new Error(`REPO_NOT_FOUND: Missing repo ${repoId}`);
-    }
-    workspace.repos[index] = { ...workspace.repos[index], ...updates, id: repoId };
-  });
-}
-
-export async function localUpdateJob(
+export async function localTransitionAnalysisJob(
   jobId: string,
-  updates: Partial<JobRow>
-): Promise<void> {
-  await mutateWorkspace((workspace) => {
-    const index = workspace.jobs.findIndex((job) => job.id === jobId);
-    if (index < 0) {
-      throw new Error(`JOB_NOT_FOUND: Missing job ${jobId}`);
+  repoId: string,
+  jobChanges: Partial<JobRow> & { status: JobStatus },
+  repoChanges: Partial<RepoRow>,
+  result?: AnalysisResultInput
+): Promise<JobStatus> {
+  return mutateWorkspace((workspace) => {
+    const job = workspace.jobs.find((item) => item.id === jobId && item.repoId === repoId);
+    const repo = workspace.repos.find((item) => item.id === repoId);
+    if (!job || !repo) throw new Error("REPO_NOT_FOUND: Missing analysis job or repository");
+    if (job.status !== "QUEUED" && job.status !== "PROCESSING") return job.status;
+
+    const now = new Date().toISOString();
+    if (jobChanges.status === "COMPLETED") {
+      if (!result || result.repoId !== repoId) throw new Error("Missing analysis result");
+      const user = workspace.users.find((item) => item.id === repo.userId);
+      if (!user) throw new Error("REPO_NOT_FOUND: Missing repository owner");
+      if (user.plan === "FREE") {
+        if (user.creditsRemaining <= 0) throw new Error("CREDITS_EXHAUSTED: No credits remaining for analysis");
+        user.creditsRemaining -= 1;
+        user.updatedAt = now;
+      }
+
+      // A retry can encounter a result written by a previous worker version.
+      const existing = workspace.analysisResults.find((item) => item.repoId === repoId);
+      if (existing) Object.assign(existing, result);
+      else workspace.analysisResults.push({ ...result, id: randomUUID(), createdAt: now });
     }
-    workspace.jobs[index] = { ...workspace.jobs[index], ...updates, id: jobId };
+
+    Object.assign(job, jobChanges, { updatedAt: now });
+    Object.assign(repo, repoChanges);
+    return job.status;
   });
 }
 
@@ -372,24 +310,6 @@ export async function localGetUserById(
   return user
     ? { id: user.id, plan: user.plan, creditsRemaining: user.creditsRemaining }
     : null;
-}
-
-export async function localConsumeCreditIfNeeded(userId: string): Promise<void> {
-  await mutateWorkspace((workspace) => {
-    const index = workspace.users.findIndex((user) => user.id === userId);
-    if (index < 0 || workspace.users[index].plan !== "FREE") {
-      return;
-    }
-    if (workspace.users[index].creditsRemaining <= 0) {
-      throw new Error("CREDITS_EXHAUSTED: No credits remaining for analysis");
-    }
-
-    workspace.users[index] = {
-      ...workspace.users[index],
-      creditsRemaining: workspace.users[index].creditsRemaining - 1,
-      updatedAt: new Date().toISOString(),
-    };
-  });
 }
 
 export async function localEnsureUserExists(input: UserSeedInput): Promise<void> {
@@ -426,4 +346,12 @@ export async function localEnsureUserExists(input: UserSeedInput): Promise<void>
 
 export async function localCheckWorkspaceHealth(): Promise<void> {
   await readConsistentWorkspace();
+}
+
+export async function localMoveLegacyGitHubReports(legacyId: string, userId: string): Promise<void> {
+  await mutateWorkspace((workspace) => {
+    for (const repo of workspace.repos) {
+      if (repo.userId === legacyId) repo.userId = userId;
+    }
+  });
 }

@@ -23,6 +23,7 @@ import {
 import {
   syncAccessibleGitHubInstallationsForUser,
 } from "@/lib/github/sync";
+import { isGitHubAppConfigured } from "@/lib/github/app";
 
 export async function GET() {
   const session =
@@ -46,6 +47,8 @@ export async function GET() {
   }
 
   try {
+    if (!isGitHubAppConfigured()) return ok({ installations: [] });
+    let accessibleIds: Set<number> | undefined;
     const userToken =
       await getValidGitHubUserAccessToken(
         session.user.id,
@@ -60,10 +63,10 @@ export async function GET() {
      */
     if (userToken) {
       try {
-        await syncAccessibleGitHubInstallationsForUser(
+        accessibleIds = new Set(await syncAccessibleGitHubInstallationsForUser(
           session.user.id,
           userToken,
-        );
+        ));
       } catch (error) {
         console.warn(
           "Could not refresh user-visible GitHub installations",
@@ -78,7 +81,9 @@ export async function GET() {
       );
 
     return ok({
-      installations,
+      installations: installations.filter(
+        (installation) => !installation.suspendedAt && (!accessibleIds || accessibleIds.has(installation.id)),
+      ),
     });
   } catch (error) {
     console.error(

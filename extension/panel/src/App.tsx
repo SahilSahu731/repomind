@@ -222,9 +222,9 @@ export default function App() {
           </section>
 
           <section className="ready-action">
-            <button className="button button-primary button-large" type="button" onClick={analyze} disabled={authPending}>
+            <button className="button button-primary button-large" type="button" onClick={analyze} disabled={authPending || isAnalyzing}>
               {isLoggedIn ? <Search size={17} /> : <LockKeyhole size={17} />}
-              {authPending ? "Opening sign in…" : isLoggedIn ? "Analyze repository" : "Sign in to analyze"}
+              {authPending ? "Opening sign in…" : isAnalyzing ? "Starting analysis…" : isLoggedIn ? "Analyze repository" : "Sign in to analyze"}
             </button>
             <p><ShieldCheck size={13} /> Public repositories · Read-only analysis</p>
           </section>
@@ -256,7 +256,7 @@ export default function App() {
             {activeTab === "guide" && <OnboardingGuide guide={analysis.startGuide} />}
             {activeTab === "chat" && <ChatInterface repoId={analysis.repoId} />}
             {activeTab === "files" && <FileExplorer analysis={analysis} />}
-            {activeTab === "compare" && <CompareView />}
+            {activeTab === "compare" && <CompareView repoA={{ owner: currentRepo.owner, repo: currentRepo.repo, reportId: analysis.repoId }} />}
           </section>
         </main>
       )}

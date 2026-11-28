@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 const optionalString = (minimumLength = 1) =>
   z.preprocess(
@@ -35,8 +36,7 @@ const envSchema = z
     EXTENSION_TOKEN_SECRET: z.string().min(32).optional(),
 
     // Supabase
-    SUPABASE_URL: z.string().url(),
-    SUPABASE_ANON_KEY: z.string().min(1),
+    SUPABASE_URL: z.string().url().optional(),
     SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
 
     WORKSPACE_DATABASE_MODE: z
@@ -102,9 +102,21 @@ const envSchema = z
     RESEND_API_KEY: z.string().optional(),
   })
   .superRefine((values, context) => {
-    if (values.NODE_ENV !== "production") {
-      return;
+    if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return;
+
+    if (values.NODE_ENV === "production" || values.WORKSPACE_DATABASE_MODE === "supabase") {
+      for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"] as const) {
+        if (!values[key]) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: [key],
+            message: "Required when using Supabase storage",
+          });
+        }
+      }
     }
+
+    if (values.NODE_ENV !== "production") return;
 
     if (!values.SERVER_ENCRYPTION_KEY) {
       context.addIssue({
@@ -114,20 +126,14 @@ const envSchema = z
       });
     }
 
-    if (!values.SUPABASE_SERVICE_ROLE_KEY) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["SUPABASE_SERVICE_ROLE_KEY"],
-        message: "The Supabase service role key is required in production",
-      });
-    }
-
+    // URL fields already carry a validation issue when malformed.
+    if (!URL.canParse(values.NEXTAUTH_URL)) return;
     const authUrl = new URL(values.NEXTAUTH_URL);
 
     const isLoopbackOrigin = [
       "localhost",
       "127.0.0.1",
-      "::1",
+      "[::1]",
     ].includes(authUrl.hostname);
 
     const isHostedDeployment = process.env.VERCEL === "1";
@@ -144,7 +150,7 @@ const envSchema = z
       });
     }
 
-    if (values.NEXT_PUBLIC_SITE_URL) {
+    if (values.NEXT_PUBLIC_SITE_URL && URL.canParse(values.NEXT_PUBLIC_SITE_URL)) {
       const siteUrl = new URL(values.NEXT_PUBLIC_SITE_URL);
 
       if (siteUrl.origin !== authUrl.origin) {
@@ -169,7 +175,11 @@ const envSchema = z
     }
   });
 
-const parsed = envSchema.safeParse(process.env);
+// dotenv represents an unset optional entry (KEY=) as an empty string.
+const configured = Object.fromEntries(
+  Object.entries(process.env).filter(([, value]) => value !== ""),
+);
+const parsed = envSchema.safeParse(configured);
 
 if (!parsed.success) {
   const issues = parsed.error.issues

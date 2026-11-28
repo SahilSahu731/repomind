@@ -10,7 +10,7 @@ import {
 } from "@/lib/supabaseDb";
 
 interface RepoRouteContext {
-  params: Promise<{ repoId: string }> | { repoId: string };
+  params: Promise<{ repoId: string }>;
 }
 
 export async function GET(_req: NextRequest, ctx: RepoRouteContext) {
@@ -21,7 +21,7 @@ export async function GET(_req: NextRequest, ctx: RepoRouteContext) {
     return fail(error.code, error.message, error.status);
   }
 
-  const { repoId } = await Promise.resolve(ctx.params);
+  const { repoId } = await ctx.params;
 
   const repo = await getRepoByIdForUser(repoId, session.user.id);
   if (!repo) {

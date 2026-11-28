@@ -4,11 +4,13 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
 import {
   useRouter,
+  useSearchParams,
 } from "next/navigation";
 
 import {
@@ -43,9 +45,32 @@ interface Failure {
   };
 }
 
+const connectionMessages: Record<string, string> = {
+  connected: "GitHub connected. Choose a repository to analyze.",
+  invalid_installation: "GitHub did not return an installation. Start the connection again.",
+  invalid_state: "The installation link expired or belongs to another session. Start the connection again.",
+  github_reauthorization_required: "Sign in with GitHub again to finish connecting your repositories.",
+  installation_not_authorized: "Your GitHub account does not have access to this installation.",
+  connection_failed: "RepoMind could not finish connecting to GitHub. Try connecting again.",
+};
+
 export function GitHubRepositoryPicker() {
+  const params = useSearchParams();
+  const connectionStatus = params.get("github") ?? "";
+  const connectionMessage = Object.hasOwn(connectionMessages, connectionStatus)
+    ? connectionMessages[connectionStatus]
+    : null;
+  const feedback = connectionMessage && (
+    <div role={connectionStatus === "connected" ? "status" : "alert"} className="mb-3 text-sm">
+      {connectionMessage}
+      {connectionStatus === "github_reauthorization_required" && (
+        <button type="button" className="ml-2 font-semibold underline" onClick={() => void signIn("github", { callbackUrl: "/user/dashboard" })}>Reauthorize GitHub</button>
+      )}
+    </div>
+  );
   const router =
     useRouter();
+  const repositoryRequest = useRef<AbortController | null>(null);
 
   const [
     installations,
@@ -59,7 +84,7 @@ export function GitHubRepositoryPicker() {
     setInstallationId,
   ] = useState<
     number | null
-  >(null);
+  >(() => connectionStatus === "connected" ? Number(params.get("installationId")) || null : null);
 
   const [
     repositories,
@@ -208,6 +233,9 @@ export function GitHubRepositoryPicker() {
         id: number,
         refresh = false,
       ) => {
+        repositoryRequest.current?.abort();
+        const controller = new AbortController();
+        repositoryRequest.current = controller;
         setLoadingRepos(true);
 
         setError(null);
@@ -225,6 +253,7 @@ export function GitHubRepositoryPicker() {
                   : ""
               }`,
               {
+                signal: controller.signal,
                 cache:
                   "no-store",
               },
@@ -238,10 +267,13 @@ export function GitHubRepositoryPicker() {
                 }>
               | Failure;
 
+          if (controller.signal.aborted) return;
           if (
             !response.ok ||
             !payload.success
           ) {
+            setRepositories([]);
+            setRepositoryId("");
             if (
               response.status ===
               401
@@ -289,13 +321,14 @@ export function GitHubRepositoryPicker() {
             },
           );
         } catch {
+          if (controller.signal.aborted) return;
+          setRepositories([]);
+          setRepositoryId("");
           setError(
             "Could not load repositories from GitHub.",
           );
         } finally {
-          setLoadingRepos(
-            false,
-          );
+          if (!controller.signal.aborted) setLoadingRepos(false);
         }
       },
       [],
@@ -317,6 +350,7 @@ export function GitHubRepositoryPicker() {
     void loadRepositories(
       installationId,
     );
+    return () => repositoryRequest.current?.abort();
   }, [
     installationId,
     loadRepositories,
@@ -479,6 +513,7 @@ export function GitHubRepositoryPicker() {
   ) {
     return (
       <div className="border border-[#292721] bg-[#f7f2e7] p-5">
+        {feedback}
         <div className="flex items-start gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center bg-[#292721] text-[#f7f2e7]">
             <Github className="h-4 w-4" />
@@ -535,6 +570,7 @@ export function GitHubRepositoryPicker() {
 
   return (
     <div className="space-y-3">
+      {feedback}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block">
           <span className="mb-1.5 block font-mono text-[8px] uppercase tracking-[.14em] text-[#6d675f]">
@@ -546,16 +582,11 @@ export function GitHubRepositoryPicker() {
               installationId ??
               ""
             }
-            onChange={(
-              event,
-            ) =>
-              setInstallationId(
-                Number(
-                  event.target
-                    .value,
-                ),
-              )
-            }
+            onChange={(event) => {
+              setRepositories([]);
+              setRepositoryId("");
+              setInstallationId(Number(event.target.value));
+            }}
             className="h-11 w-full border border-[#292721]/40 bg-[#f7f2e7] px-3 text-sm outline-none focus:border-[#292721]"
           >
             {installations.map(
@@ -687,6 +718,7 @@ export function GitHubRepositoryPicker() {
           }
           disabled={
             !selectedRepository ||
+            loadingRepos ||
             submitting
           }
           className="inline-flex h-11 flex-1 items-center justify-center gap-2 bg-[#292721] px-4 text-sm font-medium text-[#f7f2e7] transition hover:bg-[#d75c3f] disabled:cursor-not-allowed disabled:opacity-50"

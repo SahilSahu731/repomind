@@ -32,6 +32,13 @@ test("rejects GitHub pages that are not repositories", () => {
   assert.equal(parseGitHubRepositoryUrl("https://example.com/acme/widget"), null);
 });
 
+test("keeps the selected ref on a file page without a branch picker", () => {
+  assert.equal(
+    parseGitHubRepositoryUrl("https://github.com/acme/widget/blob/release/src/index.ts")?.branch,
+    "release"
+  );
+});
+
 test("repository identity includes branch and normalizes owner/name casing", () => {
   const repo = parseGitHubRepositoryUrl("https://github.com/Acme/Widget", "release/v2");
   assert.ok(repo);

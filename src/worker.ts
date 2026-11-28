@@ -1,3 +1,5 @@
+import "@/lib/workerEnv";
+
 import * as Sentry
   from "@sentry/nextjs";
 

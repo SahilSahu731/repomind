@@ -32,14 +32,20 @@ export async function detectTechStack(
 
     if (file.path === "prisma/schema.prisma") {
       tools.add("Prisma");
-      databases.add("PostgreSQL");
+      const schema = fs.readFileSync(path.join(rootDir, file.path), "utf8");
+      const provider = schema.match(/\bdatasource\s+\w+\s*\{[^}]*?\bprovider\s*=\s*"([^"]+)"/)?.[1];
+      const providers: Record<string, string> = {
+        postgresql: "PostgreSQL", sqlite: "SQLite", mysql: "MySQL",
+        mongodb: "MongoDB", sqlserver: "SQL Server", cockroachdb: "CockroachDB",
+      };
+      if (provider && providers[provider]) databases.add(providers[provider]);
     }
 
-    if (file.path === "next.config.ts" || file.path === "next.config.js") {
+    if (/^next\.config\.(js|mjs|ts)$/.test(file.path)) {
       frameworks.add("Next.js");
     }
 
-    if (file.path.endsWith(".github/workflows")) {
+    if (/^\.github\/workflows\/[^/]+\.ya?ml$/i.test(file.path)) {
       cicd.add("GitHub Actions");
     }
   }
@@ -47,10 +53,12 @@ export async function detectTechStack(
   const packageFile = flatFiles.find((f) => f.path === "package.json");
   if (packageFile) {
     const fullPath = path.join(rootDir, packageFile.path);
-    const packageJson = JSON.parse(fs.readFileSync(fullPath, "utf8")) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
-    };
+    let packageJson: { dependencies?: Record<string, string>; devDependencies?: Record<string, string> } = {};
+    try {
+      packageJson = JSON.parse(fs.readFileSync(fullPath, "utf8")) ?? {};
+    } catch {
+      // Other source files can still be analyzed when a manifest is incomplete.
+    }
 
     for (const [dep, version] of Object.entries(packageJson.dependencies ?? {})) {
       dependencies[dep] = version;
@@ -61,6 +69,7 @@ export async function detectTechStack(
     }
 
     for (const dep of Object.keys(packageJson.devDependencies ?? {})) {
+      if (FRAMEWORK_DEPS[dep]) frameworks.add(FRAMEWORK_DEPS[dep]);
       if (dep.includes("jest") || dep.includes("vitest")) {
         testing.add(dep.includes("jest") ? "Jest" : "Vitest");
       }

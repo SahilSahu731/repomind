@@ -6,14 +6,12 @@ import { enqueueAnalyzeRepoJob } from "@/lib/queue";
 import { limitAnalyze } from "@/lib/ratelimit";
 import { corsOk, rejectDisallowedCorsOrigin, withCors } from "@/lib/cors";
 import {
-  createJob,
-  createRepo,
+  claimAnalysisJob,
   ensureUserExists,
   getLatestJobByRepoId,
   getRepoByGithubUrlAndBranch,
   getUserById,
-  updateJob,
-  updateRepo,
+  transitionAnalysisJob,
 } from "@/lib/supabaseDb";
 
 export const maxDuration = 300;
@@ -47,7 +45,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const owner = typeof body?.owner === "string" ? body.owner.trim() : "";
     const repo = typeof body?.repo === "string"
       ? body.repo.trim().replace(/\.git$/i, "")
@@ -59,6 +57,7 @@ export async function POST(req: NextRequest) {
     if (
       !REPO_PART_PATTERN.test(owner) ||
       !REPO_PART_PATTERN.test(repo) ||
+      [".", ".."].includes(owner) || [".", ".."].includes(repo) ||
       !BRANCH_PATTERN.test(branch) ||
       branch.length > 255
     ) {
@@ -102,7 +101,7 @@ export async function POST(req: NextRequest) {
     if (cached && !["COMPLETE", "FAILED", "CANCELLED"].includes(cached.status)) {
       const existingJob = await getLatestJobByRepoId(cached.id);
 
-      if (existingJob && isActiveJobFresh(existingJob.updatedAt, existingJob.createdAt)) {
+      if (existingJob && ["QUEUED", "PROCESSING"].includes(existingJob.status) && isActiveJobFresh(existingJob.updatedAt, existingJob.createdAt)) {
         return withCors(
           {
             success: true,
@@ -117,20 +116,6 @@ export async function POST(req: NextRequest) {
           202
         );
       }
-
-      const staleMessage = "Previous analysis stopped before completion and was replaced.";
-      await Promise.all([
-        updateRepo(cached.id, { status: "FAILED", errorMessage: staleMessage }),
-        existingJob
-          ? updateJob(existingJob.id, {
-              status: "FAILED",
-              progress: 0,
-              currentStep: "failed",
-              errorLog: staleMessage,
-              completedAt: new Date().toISOString(),
-            })
-          : Promise.resolve(),
-      ]);
     }
 
     const storedUser = await getUserById(principal.id);
@@ -154,30 +139,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const repoRow = await createRepo({
-      userId: principal.id,
-      githubUrl: normalizedUrl,
-      githubInstallationId: null,
-      githubRepositoryId: null,
-      isPrivate: false,
-      owner,
-      name: repo,
-      branch,
-      status: "QUEUED",
-      shareSlug: nanoid(10),
-    });
-
-    const jobRow = await createJob({
-      repoId: repoRow.id,
-      status: "QUEUED",
-      progress: 0,
-      currentStep: "queued",
-    });
+    const claim = await claimAnalysisJob({
+      userId: principal.id, githubUrl: normalizedUrl, isPrivate: false, owner, name: repo,
+      branch, shareSlug: nanoid(10),
+    }, ACTIVE_JOB_TIMEOUT_MS);
+    if (claim.kind === "cached") {
+      return withCors({ success: true, data: { cached: true, repoId: claim.repoId, jobId: "" } }, origin);
+    }
+    const { jobId, repoId } = claim;
+    if (claim.kind === "running") {
+      return withCors({ success: true, data: { alreadyRunning: true, cached: false, jobId, repoId } }, origin, 202);
+    }
 
     try {
       await enqueueAnalyzeRepoJob({
-        repoId: repoRow.id,
-        jobId: jobRow.id,
+        repoId,
+        jobId,
         githubUrl: normalizedUrl,
         githubInstallationId: null,
         githubRepositoryId: null,
@@ -191,21 +168,16 @@ export async function POST(req: NextRequest) {
         ? queueError.message
         : "The analysis worker could not accept this job";
 
-      await Promise.all([
-        updateRepo(repoRow.id, { status: "FAILED", errorMessage: message }),
-        updateJob(jobRow.id, {
-          status: "FAILED",
-          progress: 0,
-          currentStep: "failed",
-          errorLog: message,
-          completedAt: new Date().toISOString(),
-        }),
-      ]);
+      await transitionAnalysisJob(
+        jobId, repoId,
+        { status: "FAILED", currentStep: "failed", progress: 0, errorLog: message, completedAt: new Date().toISOString() },
+        { status: "FAILED", errorMessage: message },
+      );
       throw queueError;
     }
 
     return withCors(
-      { success: true, data: { jobId: jobRow.id, repoId: repoRow.id, cached: false } },
+      { success: true, data: { jobId, repoId, cached: false } },
       origin,
       202
     );

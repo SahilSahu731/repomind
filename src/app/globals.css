@@ -126,7 +126,7 @@ button:disabled,
   --secondary: #667a60;
   --secondary-strong: #52664d;
   color-scheme: light;
-  width: 100vw;
+  width: 100%;
 }
 
 .marketing-grid {

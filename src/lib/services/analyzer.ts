@@ -309,19 +309,30 @@ function createFallbackAnalysis(input: AnalyzeInput): AnalyzeOutput {
     `- Dependency graph includes ${input.depGraph.stats.totalNodes} nodes and ${input.depGraph.stats.totalEdges} edges.`,
   ].join("\n");
 
+  const filesByDirectory = new Map<string, FileNode[]>();
+  for (const file of input.flatFiles) {
+    const directory = file.path.includes("/") ? file.path.split("/")[0] : ".";
+    const group = filesByDirectory.get(directory);
+    if (group) group.push(file);
+    else filesByDirectory.set(directory, [file]);
+  }
+  const modules = [...filesByDirectory.entries()]
+    .sort((a, b) => b[1].length - a[1].length)
+    .slice(0, 12)
+    .map(([directory, files]) => ({
+      name: directory === "." ? "Repository root" : directory,
+      path: directory,
+      responsibility: `Contains ${files.length} analyzed file${files.length === 1 ? "" : "s"}.`,
+      keyFiles: files.slice(0, 4).map((file) => file.path),
+    }));
+  const firstEdge = input.depGraph.edges[0];
   const architecture: ArchitectureAnalysis = {
-    pattern: "Modular Monolith",
-    modules: [
-      {
-        name: "Application Surface",
-        path: "src/app",
-        responsibility: "Contains the UI routes, API handlers, and top-level app flow",
-        keyFiles: topFiles.slice(0, 4).map((file) => file.path),
-      },
-    ],
-    dataFlow:
-      "Repository ingestion triggers parsing, dependency graphing, and AI synthesis before serving persisted analysis to the user dashboard.",
-    layers: ["UI", "Domain Services", "Storage"],
+    pattern: "Repository structure",
+    modules,
+    dataFlow: firstEdge
+      ? `${firstEdge.source} imports ${firstEdge.target}. The dependency graph lists the other detected relationships.`
+      : "No internal imports were detected in the supported source files.",
+    layers: [],
     issues: [],
   };
 

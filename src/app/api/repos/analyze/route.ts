@@ -28,6 +28,8 @@ import {
   getValidGitHubUserAccessToken,
 } from "@/lib/github/db";
 
+import { parseGitHubRepository } from "@/lib/github/repositoryUrl";
+
 import {
   syncGitHubInstallationRepositories,
 } from "@/lib/github/sync";
@@ -41,13 +43,11 @@ import {
 } from "@/lib/ratelimit";
 
 import {
-  createJob,
-  createRepo,
+  claimAnalysisJob,
   getLatestJobByRepoId,
   getRepoByGithubUrlAndBranch,
   getUserById,
-  updateJob,
-  updateRepo,
+  transitionAnalysisJob,
 } from "@/lib/supabaseDb";
 
 import {
@@ -81,50 +81,6 @@ function isActiveJobFresh(
   );
 }
 
-function parseGitHubUrl(
-  url: string,
-): {
-  owner: string;
-
-  repo: string;
-
-  branch: string;
-
-  cloneUrl: string;
-} {
-  const regex =
-    /^https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)(?:\/tree\/([\w./-]+))?$/;
-
-  const match =
-    url.match(regex);
-
-  if (!match) {
-    throw new Error(
-      "INVALID_URL",
-    );
-  }
-
-  const repo =
-    match[2].replace(
-      /\.git$/i,
-      "",
-    );
-
-  return {
-    owner:
-      match[1],
-
-    repo,
-
-    branch:
-      match[3] ??
-      "HEAD",
-
-    cloneUrl:
-      `https://github.com/${match[1]}/${repo}`,
-  };
-}
-
 export async function POST(
   req: Request,
 ) {
@@ -150,7 +106,7 @@ export async function POST(
     }
 
     const body =
-      await req.json();
+      await req.json().catch(() => null);
 
     const parsed =
       analyzeSchema.safeParse(
@@ -330,22 +286,13 @@ export async function POST(
       isPrivate =
         connectedRepo.isPrivate;
     } else {
-      const publicRepo =
-        parseGitHubUrl(
-          parsed.data.githubUrl!,
-        );
-
-      owner =
-        publicRepo.owner;
-
-      repo =
-        publicRepo.repo;
-
-      branch =
-        publicRepo.branch;
-
-      cloneUrl =
-        publicRepo.cloneUrl;
+      const publicRepo = parseGitHubRepository(parsed.data.githubUrl!);
+      if (!publicRepo) {
+        const error = getApiError("INVALID_URL");
+        return fail(error.code, error.message, error.status);
+      }
+      ({ owner, repo, branch } = publicRepo);
+      cloneUrl = `https://github.com/${owner}/${repo}`;
     }
 
     const cached =
@@ -394,6 +341,7 @@ export async function POST(
 
       if (
         existingJob &&
+        ["QUEUED", "PROCESSING"].includes(existingJob.status) &&
         isActiveJobFresh(
           existingJob.updatedAt,
           existingJob.createdAt,
@@ -413,45 +361,6 @@ export async function POST(
           202,
         );
       }
-
-      const staleMessage =
-        "Previous analysis stopped before completion and was replaced.";
-
-      await Promise.all([
-        updateRepo(
-          cached.id,
-          {
-            status:
-              "FAILED",
-
-            errorMessage:
-              staleMessage,
-          },
-        ),
-
-        existingJob
-          ? updateJob(
-              existingJob.id,
-              {
-                status:
-                  "FAILED",
-
-                progress:
-                  0,
-
-                currentStep:
-                  "failed",
-
-                errorLog:
-                  staleMessage,
-
-                completedAt:
-                  new Date()
-                    .toISOString(),
-              },
-            )
-          : Promise.resolve(),
-      ]);
     }
 
     const user =
@@ -517,48 +426,13 @@ export async function POST(
       );
     }
 
-    const repoRow =
-      await createRepo({
-        userId:
-          user.id,
-
-        githubUrl:
-          cloneUrl,
-
-        githubInstallationId,
-
-        githubRepositoryId,
-
-        isPrivate,
-
-        owner,
-
-        name:
-          repo,
-
-        branch,
-
-        status:
-          "QUEUED",
-
-        shareSlug:
-          nanoid(10),
-      });
-
-    const jobRow =
-      await createJob({
-        repoId:
-          repoRow.id,
-
-        status:
-          "QUEUED",
-
-        progress:
-          0,
-
-        currentStep:
-          "queued",
-      });
+    const claim = await claimAnalysisJob({
+      userId: user.id, githubUrl: cloneUrl, githubInstallationId, githubRepositoryId,
+      isPrivate, owner, name: repo, branch, shareSlug: nanoid(10),
+    }, ACTIVE_JOB_TIMEOUT_MS);
+    if (claim.kind === "cached") return ok({ cached: true, repoId: claim.repoId });
+    const { jobId, repoId } = claim;
+    if (claim.kind === "running") return ok({ alreadyRunning: true, jobId, repoId }, 202);
 
     try {
       /*
@@ -567,11 +441,9 @@ export async function POST(
        * Worker mints its own short-lived installation token.
        */
       await enqueueAnalyzeRepoJob({
-        repoId:
-          repoRow.id,
+        repoId,
 
-        jobId:
-          jobRow.id,
+        jobId,
 
         githubUrl:
           cloneUrl,
@@ -595,75 +467,24 @@ export async function POST(
           ? queueError.message
           : "The analysis worker could not accept this job";
 
-      await Promise.all([
-        updateRepo(
-          repoRow.id,
-          {
-            status:
-              "FAILED",
-
-            errorMessage:
-              message,
-          },
-        ),
-
-        updateJob(
-          jobRow.id,
-          {
-            status:
-              "FAILED",
-
-            progress:
-              0,
-
-            currentStep:
-              "failed",
-
-            errorLog:
-              message,
-
-            completedAt:
-              new Date()
-                .toISOString(),
-          },
-        ),
-      ]);
-
+      await transitionAnalysisJob(
+        jobId, repoId,
+        { status: "FAILED", currentStep: "failed", progress: 0, errorLog: message, completedAt: new Date().toISOString() },
+        { status: "FAILED", errorMessage: message },
+      );
       throw queueError;
     }
 
     return ok(
       {
-        jobId:
-          jobRow.id,
+        jobId,
 
-        repoId:
-          repoRow.id,
+        repoId,
       },
       202,
     );
-  } catch (error) {
-    const message =
-      error instanceof
-        Error &&
-      error.message ===
-        "INVALID_URL"
-        ? "Enter a valid GitHub repository URL"
-        : undefined;
-
-    const analysisError =
-      getApiError(
-        message
-          ? "INVALID_URL"
-          : "ANALYSIS_FAILED",
-
-        message,
-      );
-
-    return fail(
-      analysisError.code,
-      analysisError.message,
-      analysisError.status,
-    );
+  } catch {
+    const error = getApiError("ANALYSIS_FAILED");
+    return fail(error.code, error.message, error.status);
   }
 }

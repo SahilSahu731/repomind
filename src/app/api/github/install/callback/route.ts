@@ -14,6 +14,8 @@ import {
   authOptions,
 } from "@/lib/auth";
 
+import { env } from "@/lib/env";
+
 import {
   userCanAccessGitHubInstallation,
 } from "@/lib/github/app";
@@ -31,14 +33,13 @@ import {
 } from "@/lib/github/sync";
 
 function dashboardUrl(
-  req: NextRequest,
   params:
     Record<string, string>,
 ): URL {
   const url =
     new URL(
       "/user/dashboard",
-      req.url,
+      env.NEXTAUTH_URL,
     );
 
   for (
@@ -70,12 +71,12 @@ export async function GET(
     const login =
       new URL(
         "/login",
-        req.url,
+        env.NEXTAUTH_URL,
       );
 
     login.searchParams.set(
       "callbackUrl",
-      "/user/dashboard",
+      req.nextUrl.pathname + req.nextUrl.search,
     );
 
     return NextResponse.redirect(
@@ -103,7 +104,6 @@ export async function GET(
   ) {
     return NextResponse.redirect(
       dashboardUrl(
-        req,
         {
           github:
             "invalid_installation",
@@ -120,7 +120,6 @@ export async function GET(
   ) {
     return NextResponse.redirect(
       dashboardUrl(
-        req,
         {
           github:
             "invalid_state",
@@ -142,7 +141,6 @@ export async function GET(
     if (!userToken) {
       return NextResponse.redirect(
         dashboardUrl(
-          req,
           {
             github:
               "github_reauthorization_required",
@@ -160,7 +158,6 @@ export async function GET(
     if (!verified) {
       return NextResponse.redirect(
         dashboardUrl(
-          req,
           {
             github:
               "installation_not_authorized",
@@ -176,7 +173,6 @@ export async function GET(
 
     return NextResponse.redirect(
       dashboardUrl(
-        req,
         {
           github:
             "connected",
@@ -196,7 +192,6 @@ export async function GET(
 
     return NextResponse.redirect(
       dashboardUrl(
-        req,
         {
           github:
             "connection_failed",

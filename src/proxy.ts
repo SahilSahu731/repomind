@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { env } from "@/lib/env";
 import { limitGlobal } from "@/lib/ratelimit";
+import { getCallbackPath } from "@/lib/authCallback";
 
 const AUTH_PAGES = new Set(["/login"]);
 const NEXTAUTH_API_ACTIONS = [
@@ -79,6 +80,7 @@ export async function proxy(req: NextRequest) {
   const isProtectedUserPage = isUserPage(pathname);
 
   if (isAuthPage || isProtectedUserPage) {
+    const siteOrigin = new URL(env.NEXTAUTH_URL).origin;
     const token = await getToken({
       req,
       secret: env.NEXTAUTH_SECRET,
@@ -87,18 +89,19 @@ export async function proxy(req: NextRequest) {
     const hasLegacySession = Boolean(token && !isAuthenticated);
 
     if (isAuthPage && isAuthenticated) {
-      return noStore(NextResponse.redirect(new URL("/user/dashboard", req.url)));
+      const destination = getCallbackPath(req.nextUrl.searchParams.get("callbackUrl"), siteOrigin);
+      return noStore(NextResponse.redirect(new URL(destination, siteOrigin)));
     }
 
     if (isProtectedUserPage && !isAuthenticated) {
-      const loginUrl = new URL("/login", req.url);
+      const loginUrl = new URL("/login", siteOrigin);
       loginUrl.searchParams.set("callbackUrl", `${pathname}${search}`);
       const response = noStore(NextResponse.redirect(loginUrl));
       return hasLegacySession ? clearLegacyAuthCookies(response) : response;
     }
 
     if (pathname === "/user") {
-      return noStore(NextResponse.redirect(new URL("/user/dashboard", req.url)));
+      return noStore(NextResponse.redirect(new URL("/user/dashboard", siteOrigin)));
     }
 
     const response = noStore(NextResponse.next());

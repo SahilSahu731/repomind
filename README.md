@@ -4,28 +4,32 @@ RepoMind analyzes public GitHub repositories and turns their structure, dependen
 
 ## Local development
 
-1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env.local` and replace the development values you need.
-3. Run the web application with `npm run dev`.
+1. Use Node.js 22 and install the locked dependencies with `npm ci`.
+2. Copy `.env.example` to `.env.local` on a fresh checkout. For sign-in, set your GitHub credentials and generate independent random values for `NEXTAUTH_SECRET` and `SERVER_ENCRYPTION_KEY`.
+3. Run `npm run dev` and open `http://localhost:3000`. The default development settings store data in `.repomind/` and process analysis jobs inline. The public demo also works with the example settings.
+
+## Try the public demo
+
+Open `/demo` to explore RepoMind without signing in or spending credits. Choose Northstar Storefront or Fieldnotes, inspect the dependency map, search and read source snippets, follow the reading checklist, and download a Markdown report. The demo uses curated fictional fixtures in `src/lib/demo/projects.ts`; it does not clone repositories, call the analysis API, or create an account. `/demo?project=fieldnotes` opens the second example directly.
+
+## GitHub sign-in setup
+
+Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` from the same GitHub OAuth App or GitHub App. Configure its authorization callback as `<NEXTAUTH_URL>/api/auth/callback/github` (for local development: `http://localhost:3000/api/auth/callback/github`). Open the app using the configured origin so its OAuth state cookie is available on the callback. GitHub App installation credentials are needed separately for connected repository access; they are not required to explore the demo. See [GitHub’s callback URL documentation](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-user-authorization-callback-url).
 
 ## Browser extension
 
-RepoMind includes a Manifest V3 Chrome extension in `extension/`. Build a production package with `npm run extension:build`, or run `npm run extension:dev` alongside the local website for watch-mode development. Load `extension/dist` for production or `extension/dist-dev` for localhost testing from Chrome's **Load unpacked** screen.
+RepoMind includes a Manifest V3 Chrome extension in `extension/`. Install its dependencies with `npm ci --prefix extension`. Build it with `npm run extension:build`, or run `npm run extension:dev` alongside the local website for watch-mode development. Load `extension/dist` for production or `extension/dist-dev` for localhost testing from Chrome's **Load unpacked** screen.
 
 The extension uses a short-lived encrypted bearer token issued after website sign-in. Set a dedicated `EXTENSION_TOKEN_SECRET` and add the exact published extension origin to `EXTENSION_ALLOWED_ORIGINS` before deploying. See `extension/README.md` for the complete build, load, and smoke-test workflow.
 
-When Supabase is intentionally left at the example URL outside production, account and workspace data use the ignored `.repomind/` development store and analysis runs inline. Production fails closed instead of using that fallback.
-
 ## Production architecture
 
-RepoMind is not a static export. A production deployment needs:
+Deploy the following together.
 
-- the Next.js web process (`npm run build`, then `npm run start`);
-- Supabase Auth and the schema in `supabase/schema.sql` using a server-only service-role key;
-- Git, outbound network access, and writable temporary storage on the process running analysis;
-- optionally, a Gemini API key for richer AI-generated report explanations.
-
-The first-release default, `ANALYSIS_EXECUTION_MODE=inline`, serializes jobs inside one long-running web process and needs no Redis. This mode is not reliable on serverless hosting because the host may stop work after the API response. For later scaling, set the mode to `bullmq`, configure TCP Redis, and run `npm run worker` as a separate long-running process.
+- Build the Next.js web application with `npm run build` and run it with `npm start`.
+- Apply `supabase/schema.sql` to the Supabase project before starting the web and worker processes. Existing deployments need the updated schema for job creation, cancellation, report storage, and credit deductions.
+- Run `NODE_ENV=production npm run worker` as a separate long-running process. Set `ANALYSIS_EXECUTION_MODE=bullmq` and point both processes at the same TCP Redis instance and Supabase database. They also need the same GitHub App credentials and server encryption key for connected repositories.
+- Give the worker Git, outbound network access, and writable temporary storage. Set `GEMINI_API_KEY` to enable AI-generated explanations. Repository analysis can also generate a report from the source structure alone.
 
 Upstash is also optional for the first release. Without it, RepoMind applies a bounded in-memory rate limiter suitable for one application instance. Configure Upstash before adding multiple web instances because memory limits are not shared across processes.
 
@@ -43,9 +47,11 @@ Upstash is also optional for the first release. Without it, RepoMind applies a b
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
+npm run extension:build
 npm run extension:verify
 npm audit --omit=dev
 ```
 
-After deployment, test email and GitHub authentication, a complete repository analysis, credit deduction, report persistence, invalid-repository handling, extension CORS, rate-limit responses, error reporting, and all legal/support routes.
+After deployment, open `/status` to check database connectivity and the worker heartbeat. Test GitHub sign-in, a complete repository analysis, credit deduction, report persistence, invalid-repository handling, and the published extension against your deployment.

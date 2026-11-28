@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "next typegen && tsc --noEmit",
     "supabase:migrate-local": "tsx scripts/migrate-local-workspace-to-supabase.ts",
     "setup:github-env": "node scripts/bootstrap-github-env.mjs",
     "worker": "tsx src/worker.ts",
@@ -21,14 +22,17 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
+    "@next/env": "16.2.1",
     "@sentry/nextjs": "^10.46.0",
     "@tanstack/react-query": "^5.95.2",
     "@upstash/ratelimit": "^1.2.1",
     "@upstash/redis": "^1.36.2",
+    "bcryptjs": "^3.0.3",
     "bullmq": "^5.71.1",
     "clsx": "^2.1.1",
     "d3": "^7.9.0",
     "date-fns": "^3.6.0",
+    "geist": "1.4.2",
     "ioredis": "^5.4.1",
     "lucide-react": "^0.456.0",
     "nanoid": "^4.0.2",
@@ -44,6 +48,7 @@
     "resend": "^4.0.0",
     "tailwind-merge": "^2.5.2",
     "tar": "^7.5.22",
+    "tsx": "^4.19.2",
     "zod": "^3.24.1",
     "zustand": "^4.5.1"
   },
@@ -56,7 +61,6 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
     "tailwindcss": "^4",
-    "tsx": "^4.19.2",
     "typescript": "^5"
   }
 }
