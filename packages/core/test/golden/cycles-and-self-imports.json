@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "files": 6,
+    "sourceFiles": 6,
+    "edges": 6,
+    "packages": 0,
+    "cycles": 2,
+    "entryPoints": 1,
+    "loc": 12,
+    "languages": {
+      "ts": 6
+    },
+    "frameworks": [],
+    "truncated": false
+  },
+  "files": [
+    "src/a.ts (source, ts, flags 1)",
+    "src/b.ts (source, ts, flags 0)",
+    "src/c.ts (source, ts, flags 0)",
+    "src/self.ts (source, ts, flags 0)",
+    "src/types-a.ts (source, ts, flags 0)",
+    "src/types-b.ts (source, ts, flags 0)"
+  ],
+  "edges": [
+    "src/a.ts -> src/b.ts [STATIC]",
+    "src/b.ts -> src/c.ts [STATIC]",
+    "src/c.ts -> src/a.ts [STATIC]",
+    "src/self.ts -> src/self.ts [STATIC]",
+    "src/types-a.ts -> src/types-b.ts [STATIC|TYPE_ONLY]",
+    "src/types-b.ts -> src/types-a.ts [STATIC|TYPE_ONLY]"
+  ],
+  "packageEdges": [],
+  "workspaces": [],
+  "entryPoints": [
+    "src/a.ts: package-main"
+  ],
+  "cycles": [
+    [
+      "src/a.ts",
+      "src/b.ts",
+      "src/c.ts"
+    ],
+    [
+      "src/self.ts"
+    ]
+  ],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

@@ -1,0 +1,557 @@
+{
+  "$id": "https://repomind.dev/schema/graph-v1.json",
+  "title": "RepoMind graph format v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "repomind-graph"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "engine": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "const": "@repomind/core"
+        },
+        "version": {
+          "type": "string"
+        },
+        "compat": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "name",
+        "version",
+        "compat"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "github",
+            "local"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "githubRepoId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "commitSha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "analyzedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "analyzedAt"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sourceFiles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "edges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "packages": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "cycles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "entryPoints": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "loc": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "languages": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "ts",
+              "tsx",
+              "js",
+              "jsx",
+              "json",
+              "css",
+              "asset",
+              "py",
+              "other"
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "files",
+        "sourceFiles",
+        "edges",
+        "packages",
+        "cycles",
+        "entryPoints",
+        "loc",
+        "languages",
+        "frameworks",
+        "truncated"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ts",
+              "tsx",
+              "js",
+              "jsx",
+              "json",
+              "css",
+              "asset",
+              "py",
+              "other"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "source",
+              "test",
+              "story",
+              "config",
+              "types",
+              "generated",
+              "asset"
+            ]
+          },
+          "loc": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "workspace": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "flags": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 31
+          }
+        },
+        "required": [
+          "path",
+          "lang",
+          "kind",
+          "loc",
+          "bytes",
+          "flags"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "npm",
+              "builtin",
+              "url",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "packageEdges": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      }
+    },
+    "workspaces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dir": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "dir"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "entryPoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "reasons": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "package-main",
+                "package-bin",
+                "package-exports",
+                "next-app",
+                "next-pages",
+                "next-middleware",
+                "next-instrumentation",
+                "vite-html",
+                "react-router-route",
+                "astro-page",
+                "expo-route",
+                "config-entry",
+                "no-dependents"
+              ]
+            }
+          }
+        },
+        "required": [
+          "file",
+          "reasons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "cycles": {
+      "type": "array",
+      "items": {
+        "minItems": 1,
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "diagnostics": {
+      "type": "object",
+      "properties": {
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "file": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "specifier": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "PARSE_ERROR",
+                  "FILE_TOO_LARGE",
+                  "BINARY",
+                  "VENDORED",
+                  "UNRESOLVED_RELATIVE",
+                  "UNRESOLVED_ALIAS",
+                  "UNRESOLVED_WORKSPACE",
+                  "DYNAMIC_EXPRESSION",
+                  "UNSUPPORTED_PATTERN",
+                  "TSCONFIG_EXTENDS_MISSING",
+                  "CONFIG_INVALID",
+                  "LIMIT_FILES",
+                  "LIMIT_SOURCE_FILES",
+                  "LIMIT_IMPORTS"
+                ]
+              }
+            },
+            "required": [
+              "file",
+              "specifier",
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string",
+                "enum": [
+                  "PARSE_ERROR",
+                  "FILE_TOO_LARGE",
+                  "BINARY",
+                  "VENDORED",
+                  "UNRESOLVED_RELATIVE",
+                  "UNRESOLVED_ALIAS",
+                  "UNRESOLVED_WORKSPACE",
+                  "DYNAMIC_EXPRESSION",
+                  "UNSUPPORTED_PATTERN",
+                  "TSCONFIG_EXTENDS_MISSING",
+                  "CONFIG_INVALID",
+                  "LIMIT_FILES",
+                  "LIMIT_SOURCE_FILES",
+                  "LIMIT_IMPORTS"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "totals": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "enum": [
+              "PARSE_ERROR",
+              "FILE_TOO_LARGE",
+              "BINARY",
+              "VENDORED",
+              "UNRESOLVED_RELATIVE",
+              "UNRESOLVED_ALIAS",
+              "UNRESOLVED_WORKSPACE",
+              "DYNAMIC_EXPRESSION",
+              "UNSUPPORTED_PATTERN",
+              "TSCONFIG_EXTENDS_MISSING",
+              "CONFIG_INVALID",
+              "LIMIT_FILES",
+              "LIMIT_SOURCE_FILES",
+              "LIMIT_IMPORTS"
+            ]
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      },
+      "required": [
+        "unresolved",
+        "skipped",
+        "totals"
+      ],
+      "additionalProperties": false
+    },
+    "importSites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "line": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "column": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "specifier": {
+            "type": "string"
+          },
+          "flags": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 63
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "pkg": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "file",
+          "line",
+          "column",
+          "specifier",
+          "flags"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "engine",
+    "source",
+    "summary",
+    "files",
+    "packages",
+    "edges",
+    "packageEdges",
+    "workspaces",
+    "entryPoints",
+    "cycles",
+    "diagnostics"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,7 @@
+{
+  "name": "rr-app",
+  "dependencies": {
+    "react-router": "7.0.0",
+    "react": "19.0.0"
+  }
+}

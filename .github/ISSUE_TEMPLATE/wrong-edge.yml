@@ -1,0 +1,41 @@
+name: Wrong or missing edge (accuracy)
+description: The map shows an import that doesn't exist, or misses one that does.
+labels: [accuracy]
+body:
+  - type: input
+    id: repo
+    attributes:
+      label: Repository and commit
+      placeholder: owner/repo@sha
+    validations:
+      required: true
+  - type: input
+    id: from
+    attributes:
+      label: Importing file
+      placeholder: src/app/page.tsx
+    validations:
+      required: true
+  - type: input
+    id: specifier
+    attributes:
+      label: Import specifier
+      placeholder: "@/lib/db"
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: Expected target file
+      placeholder: src/lib/db.ts
+  - type: input
+    id: actual
+    attributes:
+      label: What RepoMind shows
+      placeholder: "unresolved / points to …"
+  - type: textarea
+    id: config
+    attributes:
+      label: Relevant config
+      description: tsconfig paths, package.json exports, bundler aliases.
+      render: jsonc

@@ -1,0 +1,47 @@
+{
+  "summary": {
+    "files": 7,
+    "sourceFiles": 7,
+    "edges": 8,
+    "packages": 0,
+    "cycles": 0,
+    "entryPoints": 2,
+    "loc": 13,
+    "languages": {
+      "ts": 7
+    },
+    "frameworks": [],
+    "truncated": false
+  },
+  "files": [
+    "src/a.ts (source, ts, flags 0)",
+    "src/b.ts (source, ts, flags 0)",
+    "src/index.ts (source, ts, flags 3)",
+    "src/legacy.mts (source, ts, flags 0)",
+    "src/types.ts (source, ts, flags 0)",
+    "src/utils/clamp.ts (source, ts, flags 0)",
+    "src/utils/index.ts (source, ts, flags 3)"
+  ],
+  "edges": [
+    "src/a.ts -> src/types.ts [STATIC|TYPE_ONLY]",
+    "src/b.ts -> src/a.ts [STATIC]",
+    "src/b.ts -> src/types.ts [STATIC|TYPE_ONLY]",
+    "src/index.ts -> src/a.ts [STATIC|REEXPORT]",
+    "src/index.ts -> src/b.ts [STATIC|REEXPORT]",
+    "src/index.ts -> src/types.ts [TYPE_ONLY|REEXPORT]",
+    "src/legacy.mts -> src/b.ts [STATIC]",
+    "src/utils/index.ts -> src/utils/clamp.ts [STATIC|REEXPORT]"
+  ],
+  "packageEdges": [],
+  "workspaces": [],
+  "entryPoints": [
+    "src/index.ts: package-exports",
+    "src/utils/index.ts: package-exports"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

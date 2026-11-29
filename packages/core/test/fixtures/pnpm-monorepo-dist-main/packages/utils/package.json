@@ -1,0 +1,14 @@
+{
+  "name": "@acme/utils",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./format": {
+      "types": "./dist/format.d.ts",
+      "import": "./dist/format.js"
+    },
+    "./internal/*": "./src/internal/*.ts"
+  }
+}

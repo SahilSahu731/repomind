@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommitsDisabled"],
+  "schedule": ["before 6am on monday"],
+  "timezone": "UTC",
+  "rangeStrategy": "bump",
+  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on monday"] },
+  "packageRules": [
+    { "matchUpdateTypes": ["patch"], "groupName": "patch updates", "automerge": true },
+    { "matchUpdateTypes": ["minor"], "groupName": "minor updates" },
+    { "matchUpdateTypes": ["major"], "dependencyDashboardApproval": true },
+    { "matchPackageNames": ["next", "eslint-config-next", "@next/**"], "groupName": "next.js" },
+    { "matchPackageNames": ["oxc-parser", "oxc-resolver"], "groupName": "oxc", "automerge": false }
+  ]
+}

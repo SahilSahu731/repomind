@@ -1,0 +1,50 @@
+{
+  "summary": {
+    "files": 6,
+    "sourceFiles": 6,
+    "edges": 4,
+    "packages": 2,
+    "cycles": 0,
+    "entryPoints": 2,
+    "loc": 13,
+    "languages": {
+      "ts": 6
+    },
+    "frameworks": [],
+    "truncated": false
+  },
+  "files": [
+    "config/index.ts (source, ts, flags 0)",
+    "packages/app/src/main.ts (source, ts, flags 1)",
+    "packages/tool/src/index.ts (source, ts, flags 1)",
+    "packages/tool/src/util/thing.ts (source, ts, flags 0)",
+    "shared/legacy/old.ts (source, ts, flags 0)",
+    "shared/src/helper.ts (source, ts, flags 0)"
+  ],
+  "edges": [
+    "packages/app/src/main.ts -> config/index.ts [STATIC]",
+    "packages/app/src/main.ts -> shared/legacy/old.ts [STATIC]",
+    "packages/app/src/main.ts -> shared/src/helper.ts [STATIC]",
+    "packages/tool/src/index.ts -> packages/tool/src/util/thing.ts [STATIC]"
+  ],
+  "packageEdges": [
+    "packages/app/src/main.ts -> external-dep [STATIC]",
+    "packages/tool/src/index.ts -> node:fs [STATIC]"
+  ],
+  "workspaces": [],
+  "entryPoints": [
+    "packages/app/src/main.ts: no-dependents",
+    "packages/tool/src/index.ts: no-dependents"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [
+      "packages/app/src/main.ts: @shared/missing (UNRESOLVED_ALIAS)"
+    ],
+    "skipped": [],
+    "totals": {
+      "TSCONFIG_EXTENDS_MISSING": 1,
+      "UNRESOLVED_ALIAS": 1
+    }
+  }
+}

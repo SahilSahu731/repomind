@@ -1,0 +1,46 @@
+{
+  "name": "web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "setup:github-env": "node ../../scripts/bootstrap-github-env.mjs"
+  },
+  "dependencies": {
+    "@repomind/github": "workspace:*",
+    "@sentry/nextjs": "^10.46.0",
+    "@tanstack/react-query": "^5.95.2",
+    "@upstash/ratelimit": "^1.2.1",
+    "@upstash/redis": "^1.36.2",
+    "geist": "1.4.2",
+    "lucide-react": "^0.456.0",
+    "next": "16.2.1",
+    "next-auth": "^4.24.13",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-hot-toast": "^2.4.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@repomind/config": "workspace:*",
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9.39.1",
+    "eslint-config-next": "16.2.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

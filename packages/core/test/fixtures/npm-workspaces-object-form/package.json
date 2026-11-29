@@ -1,0 +1,9 @@
+{
+  "name": "npm-ws",
+  "private": true,
+  "workspaces": {
+    "packages": [
+      "packages/*"
+    ]
+  }
+}

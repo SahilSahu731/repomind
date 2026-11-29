@@ -1,0 +1,165 @@
+{
+  "compat": 1,
+  "repos": {
+    "vercel/commerce": {
+      "files": 67,
+      "sourceFiles": 64,
+      "edges": 121,
+      "packages": 10,
+      "cycles": 0,
+      "entryPoints": 16
+    },
+    "shadcn-ui/taxonomy": {
+      "files": 134,
+      "sourceFiles": 124,
+      "edges": 276,
+      "packages": 67,
+      "cycles": 0,
+      "entryPoints": 36
+    },
+    "alan2207/bulletproof-react": {
+      "files": 451,
+      "sourceFiles": 358,
+      "edges": 993,
+      "packages": 53,
+      "cycles": 0,
+      "entryPoints": 50
+    },
+    "excalidraw/excalidraw": {
+      "files": 1055,
+      "sourceFiles": 550,
+      "edges": 4170,
+      "packages": 89,
+      "cycles": 7,
+      "entryPoints": 38
+    },
+    "trpc/trpc": {
+      "files": 1445,
+      "sourceFiles": 699,
+      "edges": 3590,
+      "packages": 133,
+      "cycles": 0,
+      "entryPoints": 180
+    },
+    "vitest-dev/vitest": {
+      "files": 2556,
+      "sourceFiles": 573,
+      "edges": 4797,
+      "packages": 207,
+      "cycles": 11,
+      "entryPoints": 77
+    },
+    "TanStack/query": {
+      "files": 2471,
+      "sourceFiles": 1486,
+      "edges": 3861,
+      "packages": 149,
+      "cycles": 0,
+      "entryPoints": 371
+    },
+    "jaredpalmer/formik": {
+      "files": 136,
+      "sourceFiles": 104,
+      "edges": 211,
+      "packages": 52,
+      "cycles": 1,
+      "entryPoints": 38
+    },
+    "npm/cli": {
+      "files": 742,
+      "sourceFiles": 279,
+      "edges": 1043,
+      "packages": 119,
+      "cycles": 1,
+      "entryPoints": 19
+    },
+    "tj/commander.js": {
+      "files": 171,
+      "sourceFiles": 46,
+      "edges": 177,
+      "packages": 18,
+      "cycles": 0,
+      "entryPoints": 1
+    },
+    "expressjs/express": {
+      "files": 142,
+      "sourceFiles": 50,
+      "edges": 154,
+      "packages": 53,
+      "cycles": 0,
+      "entryPoints": 15
+    },
+    "sindresorhus/ky": {
+      "files": 98,
+      "sourceFiles": 52,
+      "edges": 182,
+      "packages": 18,
+      "cycles": 0,
+      "entryPoints": 21
+    },
+    "colinhacks/zod": {
+      "files": 528,
+      "sourceFiles": 312,
+      "edges": 968,
+      "packages": 60,
+      "cycles": 1,
+      "entryPoints": 129
+    },
+    "honojs/hono": {
+      "files": 457,
+      "sourceFiles": 279,
+      "edges": 1043,
+      "packages": 52,
+      "cycles": 4,
+      "entryPoints": 84
+    },
+    "t3-oss/create-t3-app": {
+      "files": 183,
+      "sourceFiles": 171,
+      "edges": 120,
+      "packages": 61,
+      "cycles": 0,
+      "entryPoints": 6
+    },
+    "shadcn-ui/ui": {
+      "files": 4476,
+      "sourceFiles": 3979,
+      "edges": 10444,
+      "packages": 170,
+      "cycles": 6,
+      "entryPoints": 133
+    },
+    "axios/axios": {
+      "files": 291,
+      "sourceFiles": 95,
+      "edges": 463,
+      "packages": 56,
+      "cycles": 0,
+      "entryPoints": 8
+    },
+    "nodejs/undici": {
+      "files": 755,
+      "sourceFiles": 176,
+      "edges": 1379,
+      "packages": 58,
+      "cycles": 2,
+      "entryPoints": 50
+    },
+    "microsoft/vscode": {
+      "files": 16991,
+      "sourceFiles": 10834,
+      "edges": 176359,
+      "packages": 288,
+      "cycles": 138,
+      "entryPoints": 181
+    },
+    "vercel/next.js": {
+      "files": 27185,
+      "sourceFiles": 9244,
+      "edges": 25339,
+      "packages": 1089,
+      "cycles": 74,
+      "entryPoints": 194
+    }
+  }
+}

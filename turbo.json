@@ -1,0 +1,58 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [".nvmrc", "packages/config/tsconfig/*.json"],
+  "globalEnv": ["NODE_ENV", "CI"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.{ts,tsx}",
+        "!**/e2e/**",
+        "!**/test/**",
+        "!**/bench/**",
+        "!README.md"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "schema/**"],
+      "env": ["NEXT_PUBLIC_*", "NEXTAUTH_URL", "SENTRY_*", "VERCEL", "VERCEL_ENV"],
+      "passThroughEnv": [
+        "NEXTAUTH_SECRET",
+        "SERVER_ENCRYPTION_KEY",
+        "GITHUB_*",
+        "SUPABASE_*",
+        "UPSTASH_*",
+        "DATABASE_URL",
+        "WORKSPACE_DATABASE_MODE"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "passThroughEnv": ["REPOMIND_PERF_STRICT", "REPOMIND_BENCH_CACHE"]
+    },
+    "e2e": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "passThroughEnv": [
+        "PLAYWRIGHT_CHANNEL",
+        "NEXTAUTH_*",
+        "NEXT_PUBLIC_*",
+        "GITHUB_*",
+        "SUPABASE_*",
+        "SERVER_ENCRYPTION_KEY",
+        "PORT"
+      ]
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "summary": {
+    "files": 4,
+    "sourceFiles": 3,
+    "edges": 2,
+    "packages": 0,
+    "cycles": 0,
+    "entryPoints": 3,
+    "loc": 5,
+    "languages": {
+      "js": 3,
+      "json": 1
+    },
+    "frameworks": [],
+    "truncated": false
+  },
+  "files": [
+    "packages/cli/cli.js (source, js, flags 1, ws 0)",
+    "packages/cli/package.json (asset, json, flags 0, ws 0)",
+    "packages/core/index.js (source, js, flags 1, ws 1)",
+    "packages/nameless/x.js (source, js, flags 1)"
+  ],
+  "edges": [
+    "packages/cli/cli.js -> packages/cli/package.json [REQUIRE]",
+    "packages/cli/cli.js -> packages/core/index.js [REQUIRE]"
+  ],
+  "packageEdges": [],
+  "workspaces": [
+    {
+      "name": "ws-cli",
+      "dir": "packages/cli"
+    },
+    {
+      "name": "ws-core",
+      "dir": "packages/core"
+    }
+  ],
+  "entryPoints": [
+    "packages/cli/cli.js: package-bin",
+    "packages/core/index.js: package-main",
+    "packages/nameless/x.js: no-dependents"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

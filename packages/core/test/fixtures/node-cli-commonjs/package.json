@@ -1,0 +1,9 @@
+{
+  "name": "tool-cli",
+  "version": "1.0.0",
+  "bin": {
+    "tool": "bin/cli.js",
+    "tool-dev": "./bin/dev.js"
+  },
+  "main": "lib/index.js"
+}

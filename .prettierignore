@@ -1,0 +1,12 @@
+pnpm-lock.yaml
+**/dist/
+**/dist-dev/
+**/.next/
+**/coverage/
+**/.turbo/
+**/test/fixtures/
+**/schema/*.json
+supabase/
+roadmap/
+**/test/golden/
+**/bench/reports/

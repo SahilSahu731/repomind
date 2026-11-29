@@ -1,0 +1,27 @@
+{
+  "name": "@repomind/github",
+  "version": "0.0.0",
+  "description": "GitHub URL parsing (isomorphic) and, under /server, GitHub App access (server-only).",
+  "type": "module",
+  "sideEffects": false,
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@repomind/config": "workspace:*",
+    "@types/node": "^22.19.0",
+    "eslint": "^9.39.1",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
