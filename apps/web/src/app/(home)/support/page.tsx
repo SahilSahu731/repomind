@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Bug, Database, LifeBuoy, ShieldCheck } from "lucide-react";
+import { ArrowRight, Bug, Database, LifeBuoy, ShieldCheck } from "lucide-react";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
@@ -32,7 +32,7 @@ export default function SupportPage() {
               </a>
             ) : (
               <a href={`${siteConfig.links.github}/issues/new`} target="_blank" rel="noreferrer" className="group mt-3 inline-flex items-center gap-2 font-serif text-3xl tracking-[-.04em] underline decoration-[#d75c3f] underline-offset-8">
-                Open a GitHub issue <ArrowUpRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                Open a GitHub issue <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
               </a>
             )}
             <p className="mt-6 text-xs leading-5 text-[#6d675f]">

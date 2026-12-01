@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { siteConfig } from "@/config/site";
 
@@ -47,7 +47,7 @@ export function Footer() {
               rel="noreferrer"
               className="footer-github"
             >
-              Follow the project on GitHub <ArrowUpRight size={15} />
+              Follow the project on GitHub <ArrowRight size={15} />
             </a>
           </div>
           <div className="footer-link-groups">
@@ -74,7 +74,7 @@ export function Footer() {
           <p>
             Built by{" "}
             <a href={siteConfig.links.creator} target="_blank" rel="noreferrer">
-              Sahil Sahu <ArrowUpRight size={12} />
+              Sahil Sahu <ArrowRight size={12} />
             </a>
           </p>
         </div>

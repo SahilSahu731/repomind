@@ -5,7 +5,6 @@ import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  ArrowUpRight,
   ChevronDown,
   LogOut,
   Menu,
@@ -122,7 +121,7 @@ export function Navbar() {
           ) : (
             <>
               <Link href="/login" className="nav-sign-in">
-                Sign in <ArrowUpRight size={13} />
+                Sign in <ArrowRight size={13} />
               </Link>
               <Link href="/login" className="editorial-button nav-try">
                 Get started <ArrowRight size={15} />
@@ -157,7 +156,7 @@ export function Navbar() {
                     onClick={() => setIsMobileOpen(false)}
                   >
                     {link.label}
-                    <ArrowUpRight size={16} />
+                    <ArrowRight size={16} />
                   </Link>
                 ))}
                 <a
@@ -167,7 +166,7 @@ export function Navbar() {
                   onClick={() => setIsMobileOpen(false)}
                 >
                   Find us on GitHub
-                  <ArrowUpRight size={16} />
+                  <ArrowRight size={16} />
                 </a>
                 {!session?.user && (
                   <div className="mobile-nav-actions">

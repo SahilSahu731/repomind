@@ -13,7 +13,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.ingest.sentry.io",
+  "connect-src 'self' https://api.github.com https://*.ingest.sentry.io",
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",

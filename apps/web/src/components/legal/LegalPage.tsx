@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 export interface LegalSection {
   title: string;
@@ -79,7 +79,7 @@ export function LegalPage({
         </Link>
         <Link href="/support" className="group inline-flex items-center gap-2 text-sm font-semibold">
           Need help? Contact support
-          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
         </Link>
       </div>
     </div>
