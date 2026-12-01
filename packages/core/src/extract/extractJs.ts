@@ -105,6 +105,8 @@ export function extractSource(
   const imports: RawImport[] = [];
   const problems: ExtractProblem[] = [];
   const add = (specifier: string, flags: number, offset: number): void => {
+    // Error recovery can produce an empty specifier (e.g. oxc on Flow files); it is never a real module.
+    if (specifier === "") return;
     imports.push({ specifier, flags, ...position(starts, offset) });
   };
   const problem = (code: ExtractProblem["code"], node: Node): void => {

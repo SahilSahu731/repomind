@@ -1,0 +1,1002 @@
+[
+ {
+  "owner": "facebook",
+  "repo": "react",
+  "rank": 1
+ },
+ {
+  "owner": "vercel",
+  "repo": "next.js",
+  "rank": 2
+ },
+ {
+  "owner": "vuejs",
+  "repo": "core",
+  "rank": 3
+ },
+ {
+  "owner": "sveltejs",
+  "repo": "svelte",
+  "rank": 4
+ },
+ {
+  "owner": "angular",
+  "repo": "angular",
+  "rank": 5
+ },
+ {
+  "owner": "solidjs",
+  "repo": "solid",
+  "rank": 6
+ },
+ {
+  "owner": "preactjs",
+  "repo": "preact",
+  "rank": 7
+ },
+ {
+  "owner": "withastro",
+  "repo": "astro",
+  "rank": 8
+ },
+ {
+  "owner": "remix-run",
+  "repo": "react-router",
+  "rank": 9
+ },
+ {
+  "owner": "nuxt",
+  "repo": "nuxt",
+  "rank": 10
+ },
+ {
+  "owner": "vitejs",
+  "repo": "vite",
+  "rank": 11
+ },
+ {
+  "owner": "webpack",
+  "repo": "webpack",
+  "rank": 12
+ },
+ {
+  "owner": "evanw",
+  "repo": "esbuild",
+  "rank": 13
+ },
+ {
+  "owner": "rollup",
+  "repo": "rollup",
+  "rank": 14
+ },
+ {
+  "owner": "parcel-bundler",
+  "repo": "parcel",
+  "rank": 15
+ },
+ {
+  "owner": "vercel",
+  "repo": "turborepo",
+  "rank": 16
+ },
+ {
+  "owner": "nrwl",
+  "repo": "nx",
+  "rank": 17
+ },
+ {
+  "owner": "microsoft",
+  "repo": "TypeScript",
+  "rank": 18
+ },
+ {
+  "owner": "prettier",
+  "repo": "prettier",
+  "rank": 19
+ },
+ {
+  "owner": "eslint",
+  "repo": "eslint",
+  "rank": 20
+ },
+ {
+  "owner": "typescript-eslint",
+  "repo": "typescript-eslint",
+  "rank": 21
+ },
+ {
+  "owner": "babel",
+  "repo": "babel",
+  "rank": 22
+ },
+ {
+  "owner": "swc-project",
+  "repo": "swc",
+  "rank": 23
+ },
+ {
+  "owner": "expressjs",
+  "repo": "express",
+  "rank": 24
+ },
+ {
+  "owner": "fastify",
+  "repo": "fastify",
+  "rank": 25
+ },
+ {
+  "owner": "koajs",
+  "repo": "koa",
+  "rank": 26
+ },
+ {
+  "owner": "honojs",
+  "repo": "hono",
+  "rank": 27
+ },
+ {
+  "owner": "nestjs",
+  "repo": "nest",
+  "rank": 28
+ },
+ {
+  "owner": "trpc",
+  "repo": "trpc",
+  "rank": 29
+ },
+ {
+  "owner": "prisma",
+  "repo": "prisma",
+  "rank": 30
+ },
+ {
+  "owner": "drizzle-team",
+  "repo": "drizzle-orm",
+  "rank": 31
+ },
+ {
+  "owner": "typeorm",
+  "repo": "typeorm",
+  "rank": 32
+ },
+ {
+  "owner": "sequelize",
+  "repo": "sequelize",
+  "rank": 33
+ },
+ {
+  "owner": "knex",
+  "repo": "knex",
+  "rank": 34
+ },
+ {
+  "owner": "mongodb",
+  "repo": "node-mongodb-native",
+  "rank": 35
+ },
+ {
+  "owner": "Automattic",
+  "repo": "mongoose",
+  "rank": 36
+ },
+ {
+  "owner": "redis",
+  "repo": "node-redis",
+  "rank": 37
+ },
+ {
+  "owner": "socketio",
+  "repo": "socket.io",
+  "rank": 38
+ },
+ {
+  "owner": "websockets",
+  "repo": "ws",
+  "rank": 39
+ },
+ {
+  "owner": "axios",
+  "repo": "axios",
+  "rank": 40
+ },
+ {
+  "owner": "sindresorhus",
+  "repo": "ky",
+  "rank": 41
+ },
+ {
+  "owner": "node-fetch",
+  "repo": "node-fetch",
+  "rank": 42
+ },
+ {
+  "owner": "sindresorhus",
+  "repo": "got",
+  "rank": 43
+ },
+ {
+  "owner": "TanStack",
+  "repo": "query",
+  "rank": 44
+ },
+ {
+  "owner": "TanStack",
+  "repo": "router",
+  "rank": 45
+ },
+ {
+  "owner": "TanStack",
+  "repo": "table",
+  "rank": 46
+ },
+ {
+  "owner": "reduxjs",
+  "repo": "redux",
+  "rank": 47
+ },
+ {
+  "owner": "reduxjs",
+  "repo": "redux-toolkit",
+  "rank": 48
+ },
+ {
+  "owner": "pmndrs",
+  "repo": "zustand",
+  "rank": 49
+ },
+ {
+  "owner": "pmndrs",
+  "repo": "jotai",
+  "rank": 50
+ },
+ {
+  "owner": "mobxjs",
+  "repo": "mobx",
+  "rank": 51
+ },
+ {
+  "owner": "statelyai",
+  "repo": "xstate",
+  "rank": 52
+ },
+ {
+  "owner": "colinhacks",
+  "repo": "zod",
+  "rank": 53
+ },
+ {
+  "owner": "jquense",
+  "repo": "yup",
+  "rank": 54
+ },
+ {
+  "owner": "react-hook-form",
+  "repo": "react-hook-form",
+  "rank": 55
+ },
+ {
+  "owner": "jaredpalmer",
+  "repo": "formik",
+  "rank": 56
+ },
+ {
+  "owner": "date-fns",
+  "repo": "date-fns",
+  "rank": 57
+ },
+ {
+  "owner": "moment",
+  "repo": "moment",
+  "rank": 58
+ },
+ {
+  "owner": "iamkun",
+  "repo": "dayjs",
+  "rank": 59
+ },
+ {
+  "owner": "lodash",
+  "repo": "lodash",
+  "rank": 60
+ },
+ {
+  "owner": "ramda",
+  "repo": "ramda",
+  "rank": 61
+ },
+ {
+  "owner": "immerjs",
+  "repo": "immer",
+  "rank": 62
+ },
+ {
+  "owner": "chalk",
+  "repo": "chalk",
+  "rank": 63
+ },
+ {
+  "owner": "tj",
+  "repo": "commander.js",
+  "rank": 64
+ },
+ {
+  "owner": "yargs",
+  "repo": "yargs",
+  "rank": 65
+ },
+ {
+  "owner": "vercel",
+  "repo": "swr",
+  "rank": 66
+ },
+ {
+  "owner": "vercel",
+  "repo": "ai",
+  "rank": 67
+ },
+ {
+  "owner": "vercel",
+  "repo": "hyper",
+  "rank": 68
+ },
+ {
+  "owner": "vercel",
+  "repo": "pkg",
+  "rank": 69
+ },
+ {
+  "owner": "mui",
+  "repo": "material-ui",
+  "rank": 70
+ },
+ {
+  "owner": "ant-design",
+  "repo": "ant-design",
+  "rank": 71
+ },
+ {
+  "owner": "chakra-ui",
+  "repo": "chakra-ui",
+  "rank": 72
+ },
+ {
+  "owner": "radix-ui",
+  "repo": "primitives",
+  "rank": 73
+ },
+ {
+  "owner": "shadcn-ui",
+  "repo": "ui",
+  "rank": 74
+ },
+ {
+  "owner": "tailwindlabs",
+  "repo": "tailwindcss",
+  "rank": 75
+ },
+ {
+  "owner": "tailwindlabs",
+  "repo": "headlessui",
+  "rank": 76
+ },
+ {
+  "owner": "storybookjs",
+  "repo": "storybook",
+  "rank": 77
+ },
+ {
+  "owner": "jestjs",
+  "repo": "jest",
+  "rank": 78
+ },
+ {
+  "owner": "vitest-dev",
+  "repo": "vitest",
+  "rank": 79
+ },
+ {
+  "owner": "mochajs",
+  "repo": "mocha",
+  "rank": 80
+ },
+ {
+  "owner": "cypress-io",
+  "repo": "cypress",
+  "rank": 81
+ },
+ {
+  "owner": "microsoft",
+  "repo": "playwright",
+  "rank": 82
+ },
+ {
+  "owner": "puppeteer",
+  "repo": "puppeteer",
+  "rank": 83
+ },
+ {
+  "owner": "testing-library",
+  "repo": "react-testing-library",
+  "rank": 84
+ },
+ {
+  "owner": "d3",
+  "repo": "d3",
+  "rank": 85
+ },
+ {
+  "owner": "chartjs",
+  "repo": "Chart.js",
+  "rank": 86
+ },
+ {
+  "owner": "apache",
+  "repo": "echarts",
+  "rank": 87
+ },
+ {
+  "owner": "mrdoob",
+  "repo": "three.js",
+  "rank": 88
+ },
+ {
+  "owner": "pixijs",
+  "repo": "pixijs",
+  "rank": 89
+ },
+ {
+  "owner": "BabylonJS",
+  "repo": "Babylon.js",
+  "rank": 90
+ },
+ {
+  "owner": "excalidraw",
+  "repo": "excalidraw",
+  "rank": 91
+ },
+ {
+  "owner": "tldraw",
+  "repo": "tldraw",
+  "rank": 92
+ },
+ {
+  "owner": "microsoft",
+  "repo": "vscode",
+  "rank": 93
+ },
+ {
+  "owner": "microsoft",
+  "repo": "monaco-editor",
+  "rank": 94
+ },
+ {
+  "owner": "codemirror",
+  "repo": "dev",
+  "rank": 95
+ },
+ {
+  "owner": "ProseMirror",
+  "repo": "prosemirror-view",
+  "rank": 96
+ },
+ {
+  "owner": "ueberdosis",
+  "repo": "tiptap",
+  "rank": 97
+ },
+ {
+  "owner": "facebook",
+  "repo": "lexical",
+  "rank": 98
+ },
+ {
+  "owner": "ianstormtaylor",
+  "repo": "slate",
+  "rank": 99
+ },
+ {
+  "owner": "quilljs",
+  "repo": "quill",
+  "rank": 100
+ },
+ {
+  "owner": "markedjs",
+  "repo": "marked",
+  "rank": 101
+ },
+ {
+  "owner": "remarkjs",
+  "repo": "remark",
+  "rank": 102
+ },
+ {
+  "owner": "unifiedjs",
+  "repo": "unified",
+  "rank": 103
+ },
+ {
+  "owner": "mdx-js",
+  "repo": "mdx",
+  "rank": 104
+ },
+ {
+  "owner": "gatsbyjs",
+  "repo": "gatsby",
+  "rank": 105
+ },
+ {
+  "owner": "11ty",
+  "repo": "eleventy",
+  "rank": 106
+ },
+ {
+  "owner": "facebook",
+  "repo": "docusaurus",
+  "rank": 107
+ },
+ {
+  "owner": "vuejs",
+  "repo": "vitepress",
+  "rank": 108
+ },
+ {
+  "owner": "withastro",
+  "repo": "starlight",
+  "rank": 109
+ },
+ {
+  "owner": "strapi",
+  "repo": "strapi",
+  "rank": 110
+ },
+ {
+  "owner": "payloadcms",
+  "repo": "payload",
+  "rank": 111
+ },
+ {
+  "owner": "directus",
+  "repo": "directus",
+  "rank": 112
+ },
+ {
+  "owner": "keystonejs",
+  "repo": "keystone",
+  "rank": 113
+ },
+ {
+  "owner": "TryGhost",
+  "repo": "Ghost",
+  "rank": 114
+ },
+ {
+  "owner": "nodejs",
+  "repo": "node",
+  "rank": 115
+ },
+ {
+  "owner": "ionic-team",
+  "repo": "ionic-framework",
+  "rank": 116
+ },
+ {
+  "owner": "facebook",
+  "repo": "react-native",
+  "rank": 117
+ },
+ {
+  "owner": "expo",
+  "repo": "expo",
+  "rank": 118
+ },
+ {
+  "owner": "software-mansion",
+  "repo": "react-native-reanimated",
+  "rank": 119
+ },
+ {
+  "owner": "callstack",
+  "repo": "react-native-paper",
+  "rank": 120
+ },
+ {
+  "owner": "react-navigation",
+  "repo": "react-navigation",
+  "rank": 121
+ },
+ {
+  "owner": "framer",
+  "repo": "motion",
+  "rank": 122
+ },
+ {
+  "owner": "pmndrs",
+  "repo": "react-spring",
+  "rank": 123
+ },
+ {
+  "owner": "pmndrs",
+  "repo": "react-three-fiber",
+  "rank": 124
+ },
+ {
+  "owner": "greensock",
+  "repo": "GSAP",
+  "rank": 125
+ },
+ {
+  "owner": "juliangarnier",
+  "repo": "anime",
+  "rank": 126
+ },
+ {
+  "owner": "apollographql",
+  "repo": "apollo-client",
+  "rank": 127
+ },
+ {
+  "owner": "apollographql",
+  "repo": "apollo-server",
+  "rank": 128
+ },
+ {
+  "owner": "graphql",
+  "repo": "graphql-js",
+  "rank": 129
+ },
+ {
+  "owner": "dotansimha",
+  "repo": "graphql-code-generator",
+  "rank": 130
+ },
+ {
+  "owner": "urql-graphql",
+  "repo": "urql",
+  "rank": 131
+ },
+ {
+  "owner": "supabase",
+  "repo": "supabase",
+  "rank": 132
+ },
+ {
+  "owner": "supabase",
+  "repo": "supabase-js",
+  "rank": 133
+ },
+ {
+  "owner": "firebase",
+  "repo": "firebase-js-sdk",
+  "rank": 134
+ },
+ {
+  "owner": "aws",
+  "repo": "aws-sdk-js-v3",
+  "rank": 135
+ },
+ {
+  "owner": "googleapis",
+  "repo": "google-api-nodejs-client",
+  "rank": 136
+ },
+ {
+  "owner": "octokit",
+  "repo": "octokit.js",
+  "rank": 137
+ },
+ {
+  "owner": "nextauthjs",
+  "repo": "next-auth",
+  "rank": 138
+ },
+ {
+  "owner": "lucia-auth",
+  "repo": "lucia",
+  "rank": 139
+ },
+ {
+  "owner": "better-auth",
+  "repo": "better-auth",
+  "rank": 140
+ },
+ {
+  "owner": "clerk",
+  "repo": "javascript",
+  "rank": 141
+ },
+ {
+  "owner": "calcom",
+  "repo": "cal.com",
+  "rank": 142
+ },
+ {
+  "owner": "twentyhq",
+  "repo": "twenty",
+  "rank": 143
+ },
+ {
+  "owner": "documenso",
+  "repo": "documenso",
+  "rank": 144
+ },
+ {
+  "owner": "formbricks",
+  "repo": "formbricks",
+  "rank": 145
+ },
+ {
+  "owner": "n8n-io",
+  "repo": "n8n",
+  "rank": 146
+ },
+ {
+  "owner": "appsmithorg",
+  "repo": "appsmith",
+  "rank": 147
+ },
+ {
+  "owner": "ToolJet",
+  "repo": "ToolJet",
+  "rank": 148
+ },
+ {
+  "owner": "outline",
+  "repo": "outline",
+  "rank": 149
+ },
+ {
+  "owner": "RocketChat",
+  "repo": "Rocket.Chat",
+  "rank": 150
+ },
+ {
+  "owner": "discordjs",
+  "repo": "discord.js",
+  "rank": 151
+ },
+ {
+  "owner": "grammyjs",
+  "repo": "grammY",
+  "rank": 152
+ },
+ {
+  "owner": "telegraf",
+  "repo": "telegraf",
+  "rank": 153
+ },
+ {
+  "owner": "pinojs",
+  "repo": "pino",
+  "rank": 154
+ },
+ {
+  "owner": "winstonjs",
+  "repo": "winston",
+  "rank": 155
+ },
+ {
+  "owner": "debug-js",
+  "repo": "debug",
+  "rank": 156
+ },
+ {
+  "owner": "motdotla",
+  "repo": "dotenv",
+  "rank": 157
+ },
+ {
+  "owner": "vercel",
+  "repo": "ms",
+  "rank": 158
+ },
+ {
+  "owner": "uuidjs",
+  "repo": "uuid",
+  "rank": 159
+ },
+ {
+  "owner": "ai",
+  "repo": "nanoid",
+  "rank": 160
+ },
+ {
+  "owner": "sindresorhus",
+  "repo": "execa",
+  "rank": 161
+ },
+ {
+  "owner": "sindresorhus",
+  "repo": "p-limit",
+  "rank": 162
+ },
+ {
+  "owner": "sindresorhus",
+  "repo": "type-fest",
+  "rank": 163
+ },
+ {
+  "owner": "total-typescript",
+  "repo": "ts-reset",
+  "rank": 164
+ },
+ {
+  "owner": "gcanti",
+  "repo": "fp-ts",
+  "rank": 165
+ },
+ {
+  "owner": "Effect-TS",
+  "repo": "effect",
+  "rank": 166
+ },
+ {
+  "owner": "ReactiveX",
+  "repo": "rxjs",
+  "rank": 167
+ },
+ {
+  "owner": "immutable-js",
+  "repo": "immutable-js",
+  "rank": 168
+ },
+ {
+  "owner": "Leaflet",
+  "repo": "Leaflet",
+  "rank": 169
+ },
+ {
+  "owner": "maplibre",
+  "repo": "maplibre-gl-js",
+  "rank": 170
+ },
+ {
+  "owner": "openlayers",
+  "repo": "openlayers",
+  "rank": 171
+ },
+ {
+  "owner": "visgl",
+  "repo": "deck.gl",
+  "rank": 172
+ },
+ {
+  "owner": "plotly",
+  "repo": "plotly.js",
+  "rank": 173
+ },
+ {
+  "owner": "recharts",
+  "repo": "recharts",
+  "rank": 174
+ },
+ {
+  "owner": "airbnb",
+  "repo": "visx",
+  "rank": 175
+ },
+ {
+  "owner": "xyflow",
+  "repo": "xyflow",
+  "rank": 176
+ },
+ {
+  "owner": "jgraph",
+  "repo": "drawio",
+  "rank": 177
+ },
+ {
+  "owner": "mermaid-js",
+  "repo": "mermaid",
+  "rank": 178
+ },
+ {
+  "owner": "kitajs",
+  "repo": "html",
+  "rank": 179
+ },
+ {
+  "owner": "jsdom",
+  "repo": "jsdom",
+  "rank": 180
+ },
+ {
+  "owner": "cheeriojs",
+  "repo": "cheerio",
+  "rank": 181
+ },
+ {
+  "owner": "markdown-it",
+  "repo": "markdown-it",
+  "rank": 182
+ },
+ {
+  "owner": "shikijs",
+  "repo": "shiki",
+  "rank": 183
+ },
+ {
+  "owner": "PrismJS",
+  "repo": "prism",
+  "rank": 184
+ },
+ {
+  "owner": "highlightjs",
+  "repo": "highlight.js",
+  "rank": 185
+ },
+ {
+  "owner": "nodemailer",
+  "repo": "nodemailer",
+  "rank": 186
+ },
+ {
+  "owner": "resend",
+  "repo": "react-email",
+  "rank": 187
+ },
+ {
+  "owner": "vercel",
+  "repo": "satori",
+  "rank": 188
+ },
+ {
+  "owner": "lovell",
+  "repo": "sharp",
+  "rank": 189
+ },
+ {
+  "owner": "Hacker0x01",
+  "repo": "react-datepicker",
+  "rank": 190
+ },
+ {
+  "owner": "fullcalendar",
+  "repo": "fullcalendar",
+  "rank": 191
+ },
+ {
+  "owner": "SortableJS",
+  "repo": "Sortable",
+  "rank": 192
+ },
+ {
+  "owner": "atlassian",
+  "repo": "pragmatic-drag-and-drop",
+  "rank": 193
+ },
+ {
+  "owner": "clauderic",
+  "repo": "dnd-kit",
+  "rank": 194
+ },
+ {
+  "owner": "react-dnd",
+  "repo": "react-dnd",
+  "rank": 195
+ },
+ {
+  "owner": "floating-ui",
+  "repo": "floating-ui",
+  "rank": 196
+ },
+ {
+  "owner": "atomiks",
+  "repo": "tippyjs",
+  "rank": 197
+ },
+ {
+  "owner": "fkhadra",
+  "repo": "react-toastify",
+  "rank": 198
+ },
+ {
+  "owner": "emilkowalski",
+  "repo": "sonner",
+  "rank": 199
+ },
+ {
+  "owner": "pacocoursey",
+  "repo": "cmdk",
+  "rank": 200
+ }
+]

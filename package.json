@@ -14,6 +14,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:integration": "node scripts/test-integration.mjs",
     "e2e": "turbo run e2e",
     "check": "turbo run lint typecheck test build",
     "format": "prettier --write .",
@@ -22,7 +23,8 @@
     "bench:accuracy": "pnpm --filter @repomind/core bench:accuracy",
     "bench:perf": "pnpm --filter @repomind/core bench:perf",
     "changeset": "changeset",
-    "version-packages": "changeset version"
+    "version-packages": "changeset version",
+    "db:migrate": "pnpm --filter @repomind/db migrate"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

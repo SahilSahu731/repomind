@@ -1,8 +1,19 @@
 import "server-only";
 
-/** Job kinds handled by the Postgres queue (05 §6.2). Schema and queue land in S04. */
-export const JOB_KINDS = ["snapshot", "pr_review", "featured_refresh", "cleanup", "digest"] as const;
-export type JobKind = (typeof JOB_KINDS)[number];
+/** Typed Postgres access, migrations, and the job queue (05 §5–6). Server-only. */
+
+export * from "./schema";
+export * from "./client";
+export * from "./errorCodes";
+export * from "./jobKinds";
+export * from "./queue";
+export * from "./repositories";
+export * from "./snapshots";
+export * from "./ops";
+export * from "./retention";
+export { MIGRATIONS_FOLDER, runMigrations } from "./migrate";
+
+import { JOB_KINDS, type JobKind } from "./schema/jobs";
 
 export function isJobKind(value: string): value is JobKind {
   return (JOB_KINDS as readonly string[]).includes(value);

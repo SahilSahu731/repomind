@@ -1,7 +1,10 @@
 /**
- * `pnpm analyze <path> [--out graph.json] [--github owner/repo[@ref]] [--hosted]`
- * Prints a summary and writes graph.json (RM-0213).
+ * `pnpm analyze <path> [--out graph.json] [--github owner/repo[@ref]] [--hosted] [--svg out.svg] [--png out.png] [--theme light|dark|auto]`
+ * Prints a summary and writes graph.json (RM-0213). `--svg`/`--png` also draw the folder-level
+ * diagram (RM-0303) through `@repomind/render`, run as a separate command because the engine
+ * never imports other workspace packages (03 §4 rule 3).
  */
+import { spawnSync } from "node:child_process";
 import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -15,6 +18,9 @@ const { values, positionals } = parseArgs({
     github: { type: "string" },
     hosted: { type: "boolean", default: false },
     concurrency: { type: "string" },
+    svg: { type: "string" },
+    png: { type: "string" },
+    theme: { type: "string", default: "light" },
   },
 });
 
@@ -90,6 +96,13 @@ async function main(): Promise<void> {
       `Wrote ${out}`,
     ];
     process.stdout.write(`${lines.join("\n")}\n`);
+    if (values.svg || values.png) {
+      const args = ["--filter", "@repomind/render", "--silent", "diagram", out, "--theme", values.theme!];
+      if (values.svg) args.push("--svg", path.resolve(cwd, values.svg));
+      if (values.png) args.push("--png", path.resolve(cwd, values.png));
+      const drawn = spawnSync("pnpm", args, { stdio: "inherit" });
+      if (drawn.status !== 0) throw new Error("Drawing the diagram failed (see above)");
+    }
   } finally {
     cleanup();
   }

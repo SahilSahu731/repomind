@@ -48,7 +48,7 @@ const privateAuthHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Internal packages export TypeScript source and are compiled here (03 §3.1).
-  transpilePackages: ["@repomind/github"],
+  transpilePackages: ["@repomind/github", "@repomind/db"],
   turbopack: { root: workspaceRoot },
   outputFileTracingRoot: workspaceRoot,
   async headers() {

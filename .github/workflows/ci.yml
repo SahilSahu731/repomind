@@ -45,7 +45,53 @@ jobs:
           key: turbo-${{ matrix.task }}-${{ runner.os }}-${{ github.sha }}
           restore-keys: turbo-${{ matrix.task }}-${{ runner.os }}-
       - run: pnpm install --frozen-lockfile
+      # RM-0305: DOT output must be accepted by Graphviz; the test fails instead of skipping here.
+      - if: matrix.task == 'test'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends graphviz
       - run: pnpm turbo run ${{ matrix.task }} --cache-dir=.turbo/cache
+        env:
+          REPOMIND_REQUIRE_DOT: ${{ matrix.task == 'test' && '1' || '' }}
+
+  # RM-0403: database, queue, storage, and worker tests against real Postgres 16 and MinIO.
+  integration:
+    name: integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: repomind
+          POSTGRES_PASSWORD: repomind
+          POSTGRES_DB: repomind
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U repomind" --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgres://repomind:repomind@localhost:5432/postgres
+      TEST_S3_ENDPOINT: http://localhost:9000
+      TEST_S3_ACCESS_KEY_ID: repomind
+      TEST_S3_SECRET_ACCESS_KEY: repomind-dev-secret
+    steps:
+      - uses: actions/checkout@v4
+      # Service containers can't pass a command, and MinIO needs `server /data`.
+      - name: Start MinIO
+        run: |
+          docker run -d --name minio -p 9000:9000 \
+            -e MINIO_ROOT_USER=repomind -e MINIO_ROOT_PASSWORD=repomind-dev-secret \
+            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && break; sleep 1; done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrations apply to an empty database
+        run: pnpm db:migrate
+        env:
+          DATABASE_DIRECT_URL: postgres://repomind:repomind@localhost:5432/repomind
+      - run: pnpm test:integration
 
   e2e:
     name: e2e

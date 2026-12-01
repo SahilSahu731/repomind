@@ -1,0 +1,46 @@
+# RepoMind worker on the VPS (RM-0509, 08 §3). Lives at /opt/repomind/docker-compose.yml.
+#   WORKER_TAG=<git sha> docker compose up -d worker          # deploy or roll back production
+#   WORKER_DEV_TAG=<git sha> docker compose up -d worker-dev  # the dev-database worker
+# Secrets live in /etc/repomind/*.env (root-owned, 0600), never in this file.
+
+x-worker: &worker
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=64m
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  # 30 s for running jobs to finish (05 §7.1), plus margin to release them.
+  stop_grace_period: 45s
+  pids_limit: 512
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  worker:
+    <<: *worker
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER}/repomind-worker:${WORKER_TAG:-latest}
+    env_file: /etc/repomind/worker.env
+    environment:
+      WORKER_ID: prod-1
+    volumes:
+      - work:/work
+    mem_limit: 6g
+
+  worker-dev:
+    <<: *worker
+    image: ghcr.io/${GHCR_OWNER:?set GHCR_OWNER}/repomind-worker:${WORKER_DEV_TAG:-latest}
+    env_file: /etc/repomind/worker-dev.env
+    environment:
+      WORKER_ID: dev-1
+      WORKER_CONCURRENCY: "1"
+    volumes:
+      - work-dev:/work
+    mem_limit: 3g
+    profiles: [dev]
+
+volumes:
+  work:
+  work-dev:

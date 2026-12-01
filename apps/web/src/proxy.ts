@@ -51,6 +51,8 @@ export async function proxy(req: NextRequest) {
     pathname.startsWith("/api/") &&
     pathname !== "/api/health" &&
     pathname !== "/api/github/webhook" &&
+    // Bearer-authenticated worker calls, all from one IP.
+    pathname !== "/api/internal/revalidate" &&
     !isNextAuthApi(pathname)
   ) {
     const forwardedFor = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();

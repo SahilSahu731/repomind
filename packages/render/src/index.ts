@@ -1,15 +1,21 @@
 /**
- * Escapes text that came from a repository (file names, package names) for
- * safe use inside SVG/HTML text and attribute values (07 §4.3).
+ * @repomind/render — static renderers for RepoMind graphs (05 §4.3–4.6): SVG, Mermaid, DOT, JSON,
+ * and badges. Browser-safe; PNG lives in `@repomind/render/png` (Node only).
  */
-export function escapeXml(value: string): string {
-  return value.replace(/[&<>"']/g, (ch) => XML_ESCAPES[ch] ?? ch);
-}
-
-const XML_ESCAPES: Readonly<Record<string, string>> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  "'": "&apos;",
-};
+export { dotString, escapeXml, mermaidLabel, stripControl } from "./escape";
+export { renderSvg, type SvgOptions } from "./svg";
+export { renderDiagramSvg, type DiagramOptions } from "./diagram";
+export { renderMermaid, type MermaidOptions, type MermaidResult } from "./mermaid";
+export { exportJson, renderDot } from "./dot";
+export {
+  BADGE_COLORS,
+  badgeForMetric,
+  badgeWidths,
+  formatCount,
+  renderBadge,
+  verdanaWidth,
+  type BadgeColor,
+  type BadgeInput,
+  type BadgeMetric,
+} from "./badge/badge";
+export { DARK, LIGHT, MONO, SANS, type ThemeColors } from "./theme";

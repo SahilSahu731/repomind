@@ -1,0 +1,79 @@
+# Local stack for RepoMind (RM-0403): Postgres 16 and MinIO (S3-compatible, stands in for R2).
+#
+#   docker compose -f docker-compose.dev.yml up -d
+#   pnpm --filter @repomind/db migrate          # with DATABASE_DIRECT_URL below
+#   pnpm test:integration
+#
+# Optional webhook forwarding from smee.io (set SMEE_URL first):
+#   SMEE_URL=https://smee.io/xxxx docker compose -f docker-compose.dev.yml --profile webhooks up -d
+#
+# Connection strings for .env.local files:
+#   DATABASE_URL=postgres://repomind:repomind@localhost:5432/repomind
+#   DATABASE_DIRECT_URL=postgres://repomind:repomind@localhost:5432/repomind
+#   TEST_DATABASE_URL=postgres://repomind:repomind@localhost:5432/postgres
+#   R2_ENDPOINT=http://localhost:9000  R2_ACCESS_KEY_ID=repomind  R2_SECRET_ACCESS_KEY=repomind-dev-secret
+#   R2_PUBLIC_BUCKET=repomind-dev-public  R2_PRIVATE_BUCKET=repomind-dev-private
+#   ARTIFACT_PUBLIC_BASE_URL=http://localhost:9000/repomind-dev-public
+
+name: repomind-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: repomind
+      POSTGRES_PASSWORD: repomind
+      POSTGRES_DB: repomind
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repomind -d repomind"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  minio:
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: repomind
+      MINIO_ROOT_PASSWORD: repomind-dev-secret
+    ports:
+      - "127.0.0.1:9000:9000" # S3 API
+      - "127.0.0.1:9001:9001" # web console
+    volumes:
+      - minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Creates the buckets once MinIO is up; the public one allows anonymous GET like the R2 custom domain.
+  minio-init:
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        mc alias set local http://minio:9000 repomind repomind-dev-secret
+        mc mb --ignore-existing local/repomind-dev-public local/repomind-dev-private
+        mc anonymous set download local/repomind-dev-public
+        echo "buckets ready"
+    restart: "no"
+
+  smee:
+    profiles: ["webhooks"]
+    image: node:22-alpine
+    command: ["npx", "--yes", "smee-client@2", "--url", "${SMEE_URL:?set SMEE_URL}", "--target", "http://host.docker.internal:3000/api/github/webhook"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  postgres:
+  minio:

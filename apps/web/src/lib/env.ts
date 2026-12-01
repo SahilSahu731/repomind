@@ -40,7 +40,11 @@ const envSchema = z
       .enum(["local", "supabase"])
       .default("local"),
 
-    DATABASE_URL: z.string().optional(),
+    // Pooled (transaction-mode) Postgres for the new schema (05 §6.4); see packages/db.
+    DATABASE_URL: optionalString(),
+
+    // Worker → web: POST /api/internal/revalidate (05 §7.2 step 9).
+    INTERNAL_API_SECRET: optionalString(32),
 
     // Optional distributed API rate limiting
     UPSTASH_REDIS_REST_URL: z.string().url().optional(),

@@ -5,16 +5,27 @@
   "description": "Claims analysis jobs from Postgres, fetches repositories, and runs the RepoMind engine.",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch --conditions=react-server src/main.ts",
+    "dev": "tsx watch --env-file-if-exists=.env.local --conditions=react-server src/main.ts",
     "build": "tsup",
-    "start": "node --conditions=react-server dist/main.js",
+    "start": "node --conditions=react-server --enable-source-maps dist/main.js",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "seed:featured": "tsx --env-file-if-exists=.env.local --conditions=react-server src/cli/seedFeatured.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1182.0",
+    "@aws-sdk/s3-request-presigner": "^3.1182.0",
     "@repomind/core": "workspace:*",
+    "@repomind/db": "workspace:*",
+    "@repomind/github": "workspace:*",
+    "@repomind/storage": "workspace:*",
+    "@sentry/node": "^10.78.0",
+    "drizzle-orm": "^0.45.4",
     "pino": "^10.4.0",
+    "postgres": "^3.4.10",
+    "server-only": "^0.0.1",
+    "tar": "^7.5.24",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -28,5 +39,9 @@
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "files": [
+    "dist",
+    "seed"
+  ]
 }

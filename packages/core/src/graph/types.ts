@@ -4,7 +4,7 @@
  */
 
 /** Bump whenever the engine's output can change for the same input (05 §3.11). */
-export const ENGINE_COMPAT = 1;
+export const ENGINE_COMPAT = 2;
 
 export const GRAPH_FORMAT = "repomind-graph";
 export const GRAPH_VERSION = 1;

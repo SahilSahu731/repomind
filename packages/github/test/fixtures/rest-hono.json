@@ -1,0 +1,36 @@
+{
+  "status": 200,
+  "etag": "W/\"72d4cfe2a4d539d3fcfb56f63e7a8c23476e6642edf6359d1caa460a511313cf\"",
+  "conditionalStatus": 304,
+  "rateLimitRemaining": [
+    "57",
+    "56"
+  ],
+  "body": {
+    "id": 438384984,
+    "name": "hono",
+    "full_name": "honojs/hono",
+    "owner": {
+      "login": "honojs"
+    },
+    "private": false,
+    "default_branch": "main",
+    "description": "Web framework built on Web Standards",
+    "stargazers_count": 33182,
+    "language": "TypeScript",
+    "topics": [
+      "aws-lambda",
+      "bun",
+      "cloudflare",
+      "cloudflare-workers",
+      "deno",
+      "npm",
+      "router",
+      "typescript",
+      "web-framework"
+    ],
+    "archived": false,
+    "pushed_at": "2026-12-01T05:58:42Z",
+    "size": 10471
+  }
+}

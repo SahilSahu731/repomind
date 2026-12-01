@@ -1,5 +1,5 @@
 {
-  "compat": 1,
+  "compat": 2,
   "repos": {
     "vercel/commerce": {
       "files": 67,
@@ -157,7 +157,7 @@
       "files": 27185,
       "sourceFiles": 9244,
       "edges": 25339,
-      "packages": 1089,
+      "packages": 1088,
       "cycles": 74,
       "entryPoints": 194
     }
