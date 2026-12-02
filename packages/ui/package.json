@@ -3,10 +3,14 @@
   "version": "0.0.0",
   "description": "RepoMind design tokens and React primitives.",
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./tokens.css": "./src/tokens.css",
+    "./ui.css": "./src/ui.css"
   },
   "scripts": {
     "lint": "eslint .",
@@ -23,6 +27,12 @@
     "eslint": "^9.39.1",
     "react": "19.2.4",
     "typescript": "~5.9.3",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "react-dom": "19.2.4",
+    "@types/react-dom": "^19",
+    "jsdom": "^31.0.1"
+  },
+  "dependencies": {
+    "@repomind/github": "workspace:*"
   }
 }

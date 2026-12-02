@@ -4,3 +4,4 @@ export { parseGitHubRepository } from "./repositoryUrl";
 export function repoMindPath(input: { owner: string; repo: string }): string {
   return `/${encodeURIComponent(input.owner)}/${encodeURIComponent(input.repo)}`;
 }
+export * from "./routes";

@@ -1,0 +1,30 @@
+/* Scroll reveals. Content is only hidden once MotionRoot has added .lx-motion to <html>,
+   so the page reads fine without JavaScript and with reduced motion. */
+
+.lx-motion [data-reveal] {
+  opacity: 0; transform: translate3d(0, 28px, 0);
+  transition: opacity 0.9s var(--ease-fluid), transform 1.1s var(--ease-fluid);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.lx-motion [data-reveal="fade"] { transform: none; }
+.lx-motion [data-reveal="scale"] { transform: translate3d(0, 40px, 0) scale(0.96); }
+.lx-motion [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Word-by-word: each word rises out of its own mask. */
+.lx-words { display: inline; }
+.lx-word { display: inline-block; overflow: clip; overflow-clip-margin: 0.2em; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.lx-word > span { display: inline-block; }
+.lx-motion [data-reveal="words"] { opacity: 1; transform: none; }
+.lx-motion [data-reveal="words"] .lx-word > span {
+  transform: translate3d(0, 110%, 0) rotate(4deg); transform-origin: left bottom;
+  transition: transform 1.1s var(--ease-fluid); transition-delay: calc(var(--d, 0) * 1ms + var(--i) * 55ms);
+}
+.lx-motion [data-reveal="words"].is-in .lx-word > span { transform: none; }
+
+/* Hero entrance runs on load, not on scroll. */
+.lx-motion .lx-enter { animation: lx-enter 1.1s var(--ease-fluid) both; animation-delay: calc(var(--d, 0) * 1ms); }
+@keyframes lx-enter { from { opacity: 0; transform: translate3d(0, 24px, 0); filter: blur(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lx *, .lx *::before, .lx *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

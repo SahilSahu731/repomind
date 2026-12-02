@@ -4,6 +4,8 @@ import { getToken } from "next-auth/jwt";
 import { env } from "@/lib/env";
 import { limitGlobal } from "@/lib/ratelimit";
 import { getCallbackPath } from "@/lib/authCallback";
+import { decodeSegments } from "@repomind/github";
+import { isInvalidMapPath } from "@/lib/map/paths";
 
 const AUTH_PAGES = new Set(["/login"]);
 const NEXTAUTH_API_ACTIONS = [
@@ -43,6 +45,14 @@ function clearLegacyAuthCookies(response: NextResponse): NextResponse {
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  // Catch-all params arrive percent-encoded; a broken encoding is a bad request (05 §10.2 rule 6).
+  if (decodeSegments(pathname.split("/")) === null) {
+    return new NextResponse("Bad request: invalid URL encoding", { status: 400, headers: { "Cache-Control": "no-store" } });
+  }
+  if (isInvalidMapPath(pathname)) {
+    return NextResponse.rewrite(new URL("/_not-found", req.url), { status: 404 });
+  }
 
   // OAuth callbacks, CSRF, and session refreshes must remain available even if
   // the distributed rate limiter is unavailable. NextAuth protects its own

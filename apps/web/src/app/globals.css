@@ -16,6 +16,25 @@
 }
 
 @theme inline {
+  /* RepoMind tokens (packages/ui/src/tokens.css) as Tailwind utilities: bg-rm-bg, text-rm-text, … */
+  --color-rm-bg: var(--rm-bg);
+  --color-rm-bg-subtle: var(--rm-bg-subtle);
+  --color-rm-surface: var(--rm-surface);
+  --color-rm-surface-raised: var(--rm-surface-raised);
+  --color-rm-surface-sunken: var(--rm-surface-sunken);
+  --color-rm-border: var(--rm-border);
+  --color-rm-border-strong: var(--rm-border-strong);
+  --color-rm-text: var(--rm-text);
+  --color-rm-text-2: var(--rm-text-2);
+  --color-rm-text-muted: var(--rm-text-muted);
+  --color-rm-accent: var(--rm-accent);
+  --color-rm-accent-strong: var(--rm-accent-strong);
+  --color-rm-accent-text: var(--rm-accent-text);
+  --color-rm-accent-subtle: var(--rm-accent-subtle);
+  --color-rm-danger: var(--rm-danger);
+  --color-rm-success: var(--rm-success);
+  --font-rm-serif: var(--rm-font-serif);
+  --font-rm-mono: var(--rm-font-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);

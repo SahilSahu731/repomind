@@ -4,8 +4,9 @@ import { expectNoSeriousA11yViolations } from "./axe";
 test("home returns 200 and renders", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status()).toBe(200);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("RepoMind is being rebuilt");
-  await expect(page.getByRole("link", { name: /follow progress on github/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Understand any");
+  await expect(page.getByRole("search")).toBeVisible();
+  await expect(page.getByRole("link", { name: /star on github/i })).toBeAttached();
 });
 
 test("home has no serious accessibility violations", async ({ page }) => {

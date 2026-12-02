@@ -242,6 +242,15 @@ export async function getJob(db: Executor, id: string): Promise<Job | null> {
   return row ? toJob(row) : null;
 }
 
+/** The queued or running job with this dedupe key, if any (e.g. `snapshot:{id}`). */
+export async function getActiveJobByDedupeKey(db: Executor, dedupeKey: string): Promise<Job | null> {
+  const [row] = await rows(
+    db,
+    sql`select * from jobs where dedupe_key = ${dedupeKey} and status in ('queued', 'running') order by created_at desc limit 1`,
+  );
+  return row ? toJob(row) : null;
+}
+
 /**
  * Approximate place in line for a queued job (JobView.queuePosition, 05 §9.3): 1 means next.
  * Null when the job isn't queued.

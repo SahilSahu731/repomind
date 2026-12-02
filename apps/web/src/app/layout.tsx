@@ -2,7 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Inter, Source_Serif_4 } from "next/font/google";
+import "@repomind/ui/tokens.css";
+import "@repomind/ui/ui.css";
 import "./globals.css";
+import { THEME_BOOT_SCRIPT } from "@repomind/ui";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 
@@ -66,8 +69,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // The marketing layout adds a motion class before hydration (see MotionRoot).
+      suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} ${brandSans.variable} ${brandSerif.variable} h-full antialiased`}
     >
+      <head>
+        {/* Apply the stored theme before first paint (no flash). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full bg-background text-foreground">
         <Providers>{children}</Providers>
       </body>

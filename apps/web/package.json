@@ -14,8 +14,14 @@
     "setup:github-env": "node ../../scripts/bootstrap-github-env.mjs"
   },
   "dependencies": {
+    "@repomind/core": "workspace:*",
     "@repomind/db": "workspace:*",
     "@repomind/github": "workspace:*",
+    "@repomind/layout": "workspace:*",
+    "@repomind/render": "workspace:*",
+    "@repomind/storage": "workspace:*",
+    "@repomind/ui": "workspace:*",
+    "@repomind/viewer": "workspace:*",
     "@sentry/nextjs": "^10.46.0",
     "@tanstack/react-query": "^5.95.2",
     "@upstash/ratelimit": "^1.2.1",

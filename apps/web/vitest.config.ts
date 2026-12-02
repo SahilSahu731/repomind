@@ -5,7 +5,7 @@ import { defineProject } from "vitest/config";
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineProject({
-  resolve: { alias: { "@": path.join(here, "src") } },
+  resolve: { alias: { "@": path.join(here, "src"), "server-only": path.join(here, "test/server-only.ts") } },
   test: {
     name: "web",
     environment: "node",
