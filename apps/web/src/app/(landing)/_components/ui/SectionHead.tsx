@@ -1,6 +1,8 @@
 import { SplitWords } from "../motion/SplitWords";
 
 interface SectionHeadProps {
+  /** For `aria-labelledby` on the section. */
+  id?: string;
   index: string;
   label: string;
   /** Plain words, then an accent phrase rendered in the serif italic. */
@@ -11,7 +13,7 @@ interface SectionHeadProps {
 }
 
 /** "01 — Label" eyebrow, a two-tone headline that rises in word by word, and an optional lede. */
-export function SectionHead({ index, label, title, accent, lede, as: Tag = "h2" }: SectionHeadProps) {
+export function SectionHead({ index, label, title, accent, lede, id, as: Tag = "h2" }: SectionHeadProps) {
   const count = title.split(/\s+/).length;
   return (
     <header className="lx-head">
@@ -21,7 +23,7 @@ export function SectionHead({ index, label, title, accent, lede, as: Tag = "h2" 
           <i />
           <span data-scramble>{label}</span>
         </p>
-        <Tag className="lx-h2" data-reveal="words">
+        <Tag className="lx-h2" data-reveal="words" id={id}>
           <SplitWords text={title} />
           {accent && (
             <>

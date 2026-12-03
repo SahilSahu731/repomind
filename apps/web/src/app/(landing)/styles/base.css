@@ -4,40 +4,57 @@
 
 /* The app shell makes <body> the scroller; marketing pages scroll the window so sticky,
    scroll-linked motion and anchor links behave normally. */
-html:has(.lx) { height: auto; overflow: visible; scroll-behavior: smooth; color-scheme: dark; }
-body:has(.lx) { height: auto; overflow: visible; background: #000; }
+html:has(.lx) { height: auto; overflow: visible; scroll-behavior: smooth; color-scheme: light; }
+body:has(.lx) { height: auto; overflow: visible; background: #fff; }
 @media (prefers-reduced-motion: reduce) { html:has(.lx) { scroll-behavior: auto; } }
 
 .lx {
-  --bg: #000000;
-  --bg-2: #141414;
-  --surface: #0a0a0a;
-  --sunken: #050505;
-  --ink: #ededed;
-  --ink-2: #a1a1a1;
-  --muted: #8f8f8f;
-  --line: #262626;
-  --line-2: #3a3a3a;
-  --clay: #ff7a50;
-  --clay-strong: #ff8a63;
-  --clay-text: #ff9d7e;
-  --clay-soft: rgb(255 122 80 / 0.14);
-  --sky: #52a8ff;
-  --sky-soft: rgb(82 168 255 / 0.12);
-  --sage: #62c073;
-  --ochre: #f5b544;
-  --ochre-soft: rgb(245 181 68 / 0.12);
-  --plum: #c49bff;
-  --red: #ff6166;
-  --night: #0a0a0a;
-  --night-2: #111111;
-  --night-line: #262626;
-  --night-fg: #ededed;
-  --night-muted: #a1a1a1;
-  --grad: linear-gradient(100deg, #52a8ff 0%, #8f9bff 40%, #ff7a50 100%);
+  /* One fixed palette, after nasiko.com: white content, plum-black ink, warm hairlines, gold. */
+  --bg: #ffffff;
+  --bg-2: #f7f5f3;
+  --surface: #ffffff;
+  --sunken: #f7f5f3;
+  --ink: #1a0a10;
+  --ink-2: #44363b;
+  --muted: #6e6468;
+  --line: #ece8e4;
+  --line-2: #d9d3cd;
+  --clay: #b8862b;
+  --clay-strong: #2a0f18;
+  --clay-text: #8a6418;
+  --clay-soft: rgb(201 160 74 / 0.14);
+  --sky: #3e6cc4;
+  --sky-soft: rgb(62 108 196 / 0.09);
+  --sage: #2f7d4a;
+  --ochre: #8a6418;
+  --ochre-soft: rgb(201 160 74 / 0.14);
+  --plum: #2a0f18;
+  --red: #c23b3b;
+  --night: #f7f5f3;
+  --night-2: #efebe7;
+  --night-line: #ece8e4;
+  --night-fg: #1a0a10;
+  --night-muted: #44363b;
+  --grad: linear-gradient(100deg, #8a6418 0%, #c9a04a 55%, #8a6418 100%);
+  --head-ink: #1a0a10;
+  --head-top: #1a0a10;
+  --head-bottom: #1a0a10;
+  --on-ink: #fff;
+  --nav-bg: rgb(255 255 255 / 0.9);
+  --dot: rgb(26 10 16 / 0.08);
+  --edge: #d9d3cd;
+  --grid-line: rgb(26 10 16 / 0.04);
+  --art-bg: rgb(255 255 255 / 0.75);
+  --heat-fill: #fbf3e2;
+  --tint-trace: #eef3fb;
+  --tint-cycles: #fcf0ef;
+  --tint-hotspots: #fbf5e8;
+  --shadow-deep: rgb(42 15 24 / 0.12);
+  --show-light: block;
+  --show-dark: none;
 
-  --sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
-  --serif: var(--lx-serif), Georgia, "Times New Roman", serif;
+  --sans: var(--font-brand-sans), "Google Sans Flex", ui-sans-serif, system-ui, sans-serif;
+  --serif: var(--sans);
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -45,22 +62,24 @@ body:has(.lx) { height: auto; overflow: visible; background: #000; }
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
   --gutter: clamp(16px, 4vw, 40px);
   --max: 1200px;
-  --nav-h: 68px;
+  --nav-h: 60px;
 
   min-height: 100svh;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
-  font-feature-settings: "cv11", "ss01", "ss03";
-  letter-spacing: -0.011em;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-.lx ::selection { background: rgb(82 168 255 / 0.3); color: #fff; }
-.lx :where(a) { color: inherit; text-decoration: none; }
-.lx :where(code, pre, kbd) { font-family: var(--mono); }
-.lx :where(button) { font: inherit; color: inherit; }
-.lx :focus-visible { outline: 2px solid var(--clay-strong); outline-offset: 3px; border-radius: 6px; }
+.lx ::selection { background: rgb(226 194 126 / 0.5); color: var(--ink); }
+/* Element resets sit in the base layer, so Tailwind utilities and @repomind/ui keep their own colours. */
+@layer base {
+  :where(.lx) :where(a) { color: inherit; text-decoration: none; }
+  :where(.lx) :where(code, pre, kbd) { font-family: var(--mono); }
+  :where(.lx) :where(button) { font: inherit; color: inherit; }
+}
+.lx :focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 6px; }
 .lx .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
@@ -77,65 +96,59 @@ body:has(.lx) { height: auto; overflow: visible; background: #000; }
 
 /* ── Type ───────────────────────────────────────────── */
 .lx-display {
-  margin: 0; font-weight: 600; font-size: clamp(3rem, 8.2vw, 7.25rem); line-height: 0.96; letter-spacing: -0.055em;
+  margin: 0; font-weight: 500; font-size: clamp(2.75rem, 6.4vw, 5.25rem); line-height: 1.02; letter-spacing: -0.045em;
   text-wrap: balance;
 }
 .lx-h2 {
-  margin: 0; font-weight: 600; font-size: clamp(2.25rem, 5.2vw, 4.25rem); line-height: 1; letter-spacing: -0.045em;
+  margin: 0; font-weight: 500; font-size: clamp(2.125rem, 4.4vw, 3.625rem); line-height: 1.06; letter-spacing: -0.04em;
   text-wrap: balance;
 }
-.lx-h3 { margin: 0; font-weight: 600; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -0.03em; }
-.lx-serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
-.lx-display .lx-serif, .lx-h2 .lx-serif { font-size: 1.06em; padding-right: 0.04em; }
+.lx-h3 { margin: 0; font-weight: 500; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; letter-spacing: -0.03em; }
+.lx-serif { font-family: inherit; font-style: normal; font-weight: inherit; color: var(--clay-text); }
+
 
 /* Headline ink fades from white to grey, Vercel-style. */
-.lx-display, .lx-h2 { color: #f5f5f5; }
+.lx-display, .lx-h2 { color: var(--head-ink); }
 .lx-display .lx-word > span, .lx-h2 .lx-word > span, .lx-ink {
-  background: linear-gradient(180deg, #fff 35%, #a8a8a8); -webkit-background-clip: text; background-clip: text; color: transparent;
+  background: linear-gradient(180deg, var(--head-top) 35%, var(--head-bottom)); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
 /* Gradient ink. On split headings each word carries the gradient, sized to the line. */
 .lx-grad, .lx-h2 .lx-serif .lx-word > span, .lx-display .lx-serif .lx-word > span {
   background: var(--grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: lx-grad-shift 8s var(--ease-io) infinite alternate;
+  animation: none;
 }
 @keyframes lx-grad-shift { to { background-position: 100% 0; } }
 .lx-lede { margin: 0; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.6; color: var(--ink-2); max-width: 58ch; text-wrap: pretty; }
-.lx-lede code { font-size: 0.86em; padding: 0.1em 0.4em; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); }
+.lx-lede code { font-size: 0.86em; padding: 0.1em 0.45em; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); color: var(--ink); }
 
 /* Mono eyebrow with an index: "01 — Lenses" */
 .lx-eyebrow {
   display: inline-flex; align-items: center; gap: 12px; margin: 0 0 28px;
-  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  font-family: var(--mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--clay-text);
 }
-.lx-eyebrow b { font-weight: 500; color: var(--clay-text); }
+.lx-eyebrow b { font-weight: 500; color: var(--muted); }
 .lx-eyebrow i { width: 28px; height: 1px; background: currentColor; opacity: 0.5; }
 
 .lx-head { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 32px 64px; align-items: end; margin-bottom: clamp(48px, 6vw, 80px); }
 .lx-head .lx-lede { justify-self: end; }
 @media (max-width: 860px) { .lx-head { grid-template-columns: 1fr; } .lx-head .lx-lede { justify-self: start; } }
 
-/* ── Buttons: ink rectangles and underline links, no pills ── */
+/* ── Buttons: pills, plum on white, after nasiko.com ── */
 .lx-btn {
-  --bh: 52px;
-  position: relative; display: inline-flex; align-items: center; gap: 12px; height: var(--bh); padding: 0 22px;
-  border: 1px solid var(--ink); border-radius: 10px; background: var(--ink); color: var(--bg);
-  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer; overflow: hidden; isolation: isolate;
-  transition: transform 0.4s var(--ease), background-color 0.3s, color 0.3s, border-color 0.3s;
+  --bh: 48px;
+  position: relative; display: inline-flex; align-items: center; gap: 10px; height: var(--bh); padding: 0 24px;
+  border: 1px solid var(--plum); border-radius: 999px; background: var(--plum); color: #fff;
+  font-size: 15px; font-weight: 500; letter-spacing: -0.01em; cursor: pointer;
+  transition: transform 0.4s var(--ease), background-color 0.3s, color 0.3s, border-color 0.3s, box-shadow 0.3s;
 }
-.lx-btn::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--clay-strong);
-  transform: translateY(101%); transition: transform 0.5s var(--ease-fluid);
-}
-.lx-btn:hover::before { transform: none; }
-.lx-btn:hover { border-color: var(--clay-strong); }
+.lx-btn:hover { background: #3b1a26; border-color: #3b1a26; box-shadow: 0 0 0 4px rgb(201 160 74 / 0.22); }
 .lx-btn:active { transform: scale(0.98); }
 .lx-btn-ghost { background: transparent; color: var(--ink); border-color: var(--line-2); }
-.lx-btn-ghost::before { background: var(--ink); }
-.lx-btn-ghost:hover { color: #000; border-color: var(--ink); }
-.lx-btn-light { background: var(--ink); color: #000; border-color: var(--ink); }
+.lx-btn-ghost:hover { background: transparent; color: var(--ink); border-color: var(--ink); box-shadow: none; }
+.lx-btn-light { background: var(--plum); color: #fff; border-color: var(--plum); }
 .lx-btn svg { flex: none; }
 .lx-btn .lx-arrow { transition: transform 0.4s var(--ease); }
-.lx-btn:hover .lx-arrow { transform: translateX(4px); }
+.lx-btn:hover .lx-arrow { transform: translateX(3px); }
 
 .lx-link {
   position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 2px 0; border: 0; background: none;

@@ -1,5 +1,3 @@
-import { checkSupabaseDatabaseHealth } from "@/lib/supabaseDb";
-import { shouldUseLocalWorkspaceDatabase } from "@/lib/runtimeMode";
 import { env } from "@/lib/env";
 import type {
   HealthSnapshot,
@@ -121,19 +119,8 @@ async function inspectPipeline(): Promise<{
  */
 export async function GET(request: Request) {
   const requireWorker = new URL(request.url).searchParams.get("require") === "worker";
-  const isLocalWorkspace = shouldUseLocalWorkspaceDatabase();
-  const [storage, rateLimit, pipeline] = await Promise.all([
-    inspectService(
-      isLocalWorkspace ? "Local workspace" : "Supabase database",
-      isLocalWorkspace
-        ? "The development workspace file is readable"
-        : "The primary workspace database",
-      checkSupabaseDatabaseHealth
-    ),
-    checkRateLimiter(),
-    inspectPipeline(),
-  ]);
-  const services = [storage, rateLimit, ...pipeline.services];
+  const [rateLimit, pipeline] = await Promise.all([checkRateLimiter(), inspectPipeline()]);
+  const services = [rateLimit, ...pipeline.services];
   const status: HealthState = services.some((service) => service.state === "outage")
     ? "outage"
     : services.some((service) => service.state === "degraded")
@@ -145,7 +132,7 @@ export async function GET(request: Request) {
     uptimeSeconds: Math.floor(process.uptime()),
     environment: env.NODE_ENV,
     runtime: {
-      storage: isLocalWorkspace ? "local-file" : "supabase",
+      database: getRepomindDb() ? "postgres" : "none",
       rateLimit: getRateLimitRedis() ? "upstash" : "memory",
     },
     services,

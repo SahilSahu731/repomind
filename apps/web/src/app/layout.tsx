@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Inter, Source_Serif_4 } from "next/font/google";
+import { Google_Sans_Flex, Source_Serif_4 } from "next/font/google";
 import "@repomind/ui/tokens.css";
 import "@repomind/ui/ui.css";
 import "./globals.css";
@@ -9,14 +9,13 @@ import { THEME_BOOT_SCRIPT } from "@repomind/ui";
 import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 
-// Anthropic Sans / Anthropic Serif are proprietary and not distributed.
-// They are used first if installed locally; these open fonts are the shipped fallback.
-const brandSans = Inter({ subsets: ["latin"], variable: "--font-brand-sans", display: "swap" });
+// Google Sans Flex for all UI text; Source Serif 4 for the occasional serif accent.
+const brandSans = Google_Sans_Flex({ subsets: ["latin"], variable: "--font-brand-sans", display: "swap" });
 const brandSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-brand-serif", display: "swap", axes: ["opsz"] });
 
 export const metadata: Metadata = {
   title: {
-    default: "RepoMind — Understand Any GitHub Codebase Faster",
+    default: "RepoMind · See how any repo is really wired",
     template: "%s · RepoMind",
   },
   description: siteConfig.description,
@@ -45,19 +44,19 @@ export const metadata: Metadata = {
     type: "website",
     siteName: siteConfig.name,
     locale: siteConfig.locale,
-    title: "RepoMind — Understand Any GitHub Codebase Faster",
+    title: "RepoMind · See how any repo is really wired",
     description: siteConfig.description,
     url: siteConfig.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: "RepoMind — Understand Any GitHub Codebase Faster",
+    title: "RepoMind · See how any repo is really wired",
     description: siteConfig.description,
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#faf9f5",
+  themeColor: "#000000",
   colorScheme: "light",
 };
 

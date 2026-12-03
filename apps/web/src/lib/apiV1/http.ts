@@ -26,10 +26,24 @@ const GITHUB_CODES: Record<GitHubError["code"], ErrorCode> = {
   TIMEOUT: "UPSTREAM_UNAVAILABLE",
 };
 
+const CONNECTION_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "CONNECT_TIMEOUT", "CONNECTION_CLOSED", "CONNECTION_ENDED"]);
+
+/** A database or network outage (anywhere in the cause chain), not a bug. */
+export function isConnectionError(error: unknown): boolean {
+  for (let e = error as { code?: unknown; cause?: unknown } | undefined, i = 0; e && i < 5; e = e.cause as typeof e, i++) {
+    if (typeof e.code === "string" && CONNECTION_CODES.has(e.code)) return true;
+  }
+  return false;
+}
+
 /** Map anything thrown to a safe error response. Unexpected errors are logged with a request id. */
 export function toErrorResponse(error: unknown): NextResponse {
   if (error instanceof CodedError) return apiError(error.code, error.message);
   if (error instanceof GitHubError) return apiError(GITHUB_CODES[error.code]);
+  if (isConnectionError(error)) {
+    console.warn("[api] database unreachable:", (error as Error).message.slice(0, 120));
+    return apiError("UPSTREAM_UNAVAILABLE");
+  }
   const requestId = crypto.randomUUID();
   console.error(`[api ${requestId}]`, error);
   return apiError("INTERNAL", `Something went wrong (request ${requestId}).`);

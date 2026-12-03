@@ -24,7 +24,7 @@ const GITHUB_TIMEOUT_MS = 5000;
 const token = () => (process.env.GITHUB_TOKEN ? { token: process.env.GITHUB_TOKEN } : {});
 
 let store: ArtifactStore | null | undefined;
-function artifactStore(): ArtifactStore | null {
+export function artifactStore(): ArtifactStore | null {
   if (store === undefined) {
     try {
       store = createArtifactStore(storageConfigFromEnv());

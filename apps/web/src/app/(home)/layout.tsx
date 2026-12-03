@@ -1,29 +1,24 @@
-import type { Metadata } from "next";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import "./landing.css";
-import "./anthropic.css";
+import type { Viewport } from "next";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteNav } from "@/components/site/SiteNav";
+import { formatStars, getStarCount } from "@/lib/githubStars";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "light" };
 
-export default function HomeLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/** The home page's frame: a black hero band under the nav, white content, a black footer. */
+export default async function HomeLayout({ children }: { children: React.ReactNode }) {
+  const stars = await getStarCount();
   return (
-    <div className="marketing-theme editorial-marketing flex min-h-screen flex-col bg-[#faf9f5] text-[#141413]">
+    <div className="rm-light hm-root font-hm min-h-screen overflow-x-clip bg-white text-ink antialiased selection:bg-gold-2/50 selection:text-ink">
       <a
         href="#main-content"
-        className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-full bg-[#292721] px-5 py-3 text-sm font-medium text-[#f5f0e5] transition focus:translate-y-0"
+        className="sr-only z-[60] rounded-full bg-white px-4 py-2 font-medium text-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
-      <Navbar />
-      <main id="main-content" className="flex-1">{children}</main>
-      <Footer />
+      <SiteNav stars={stars === null ? null : formatStars(stars)} tone="dark" />
+      <main id="main-content">{children}</main>
+      <SiteFooter />
     </div>
   );
 }

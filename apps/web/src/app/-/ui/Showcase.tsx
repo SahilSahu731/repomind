@@ -58,7 +58,7 @@ function Demo() {
   return (
     <main style={{ maxWidth: 960, margin: "0 auto", padding: "32px 24px 96px", color: "var(--rm-text)", fontFamily: "var(--rm-font-sans)" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-        <h1 style={{ margin: 0, font: "400 36px var(--rm-font-serif)" }}>@repomind/ui</h1>
+        <h1 style={{ margin: 0, font: "500 40px var(--rm-font-sans)", letterSpacing: "-0.04em" }}>@repomind/ui</h1>
         <ThemeToggle />
       </header>
 

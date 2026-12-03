@@ -1,0 +1,65 @@
+A RepoMind map shows files as boxes and imports as arrows. This page explains what you see and how to move around.
+
+## Arrows
+
+An arrow points **from the file that imports to the file it imports**. If `app.ts` imports `db.ts`, the arrow goes `app.ts → db.ts`, with the arrowhead at `db.ts`.
+
+| Line | Meaning |
+|---|---|
+| Solid | A static `import` or a `require` |
+| Dashed | A dynamic `import()` |
+| Dotted and faint | A type-only import (`import type`) |
+| Thicker between folders | Many imports cross between those folders; hover to see the count |
+
+## Boxes
+
+| Box | Meaning |
+|---|---|
+| Tinted, with a count | A **folder**. Click it to expand it and see the files inside. |
+| Plain | A **file**, with its name and its parent folder |
+| Dashed pill | An **external package**, such as `react` or `node:fs`. All packages sit in one *Packages* group. |
+| Entry-point badge | An **entry point**: a file where execution or routing starts, such as a Next.js page or a package's `main` file |
+| Flame badge | A **hotspot**: one of the 10 files the most other files depend on |
+| Faded | A test, story, or config file (hidden by default; turn them on in *Filters*) |
+
+Open the **Legend** in the bottom-left corner of the map for the same key.
+
+## Colors when you select a file
+
+Click a file to select it. Its details open in the side panel, and the map highlights its connections:
+
+- **What it imports** (its dependencies) are drawn in the warm accent color.
+- **What imports it** (its dependents) are drawn in blue.
+- Everything else fades.
+
+Files in a **cycle** (files that import each other in a loop, such as `a → b → a`) are drawn in red.
+
+## Moving around
+
+- **Expand or collapse a folder:** click it. The breadcrumbs above the map show where you are.
+- **Focus a file:** double-click it. The map shows only that file, what it imports, and what imports it.
+- **Search:** press <kbd>⌘K</kbd> (or <kbd>Ctrl+K</kbd>) to find any file by name.
+- **Zoom and pan:** scroll or pinch to zoom, drag to pan. The controls in the corner zoom, fit the map to the screen, switch between left-to-right and top-to-bottom, and reset the view.
+
+## Views
+
+The tabs above the map switch between views:
+
+| View | Shows |
+|---|---|
+| Map | The picture |
+| Outline | The same map as a tree of folders and files, with their imports listed. It works with a keyboard and a screen reader, and it is the default on phones. |
+| Cycles | Every circular import group, worst first |
+| Hotspots | The files with the most dependents |
+| Entry points | The files where execution or routing starts, and why each one counts |
+| Path | The shortest import chain between two files you pick |
+
+## The details panel
+
+Selecting a file shows its path, kind, lines of code, what it imports, what imports it, whether it is in a cycle, and why it is an entry point. From there you can **Open on GitHub** at the exact commit, **Copy path**, or **Peek at source**. Source is fetched by your browser straight from GitHub; RepoMind never stores it.
+
+If an arrow looks wrong, use **Report a problem with this file’s edges** in the panel. It opens a pre-filled GitHub issue.
+
+## Sharing
+
+Everything you change (the focused file, expanded folders, filters, the view) is kept in the URL, so copying the address shares exactly what you see. **Share → Copy permalink** pins the link to the current commit, so it keeps showing the same map after the repository changes.

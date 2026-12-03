@@ -1,0 +1,90 @@
+/*
+ * Marketing site tokens (home, about, explore, docs, legal, status), after nasiko.com:
+ * black hero and footer bands, white content, plum-black ink, warm hairlines, gold highlights,
+ * medium-weight Google Sans Flex. Keyframes are prefixed `hm-`.
+ */
+@theme inline {
+  --font-hm: var(--font-brand-sans), "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hm-mono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
+}
+
+@theme {
+  --color-ink: #1a0a10;
+  --color-ink-2: #44363b;
+  --color-dim: #6e6468;
+  --color-plum: #2a0f18;
+  --color-plum-2: #3b1a26;
+  --color-line: #ece8e4;
+  --color-line-2: #d9d3cd;
+  --color-mist: #f7f5f3;
+  --color-gold: #c9a04a;
+  --color-gold-2: #e2c27e;
+  --color-gold-ink: #8a6418;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-hm-in: hm-in 1s var(--ease-out-expo) both;
+  --animate-hm-marquee: hm-marquee 40s linear infinite;
+  --animate-hm-flow: hm-flow 0.9s linear infinite;
+  --animate-hm-blink: hm-blink 1s steps(1) infinite;
+  --animate-hm-ping: hm-ping 2.2s infinite;
+  --animate-hm-pulse-glow: hm-pulse-glow 2.4s ease-in-out infinite;
+  --animate-hm-float: hm-float 7s ease-in-out infinite;
+
+  @keyframes hm-in { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes hm-marquee { to { transform: translateX(-50%); } }
+  @keyframes hm-flow { to { stroke-dashoffset: -14; } }
+  @keyframes hm-blink { 50% { opacity: 0; } }
+  @keyframes hm-ping {
+    0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+  }
+  @keyframes hm-pulse-glow { 50% { opacity: 0.4; transform: scale(1.3); } }
+  @keyframes hm-float { 50% { transform: translateY(-8px); } }
+}
+
+@keyframes hm-bar { from { transform: scaleX(0); } }
+
+/* Scroll reveal: fade and lift. */
+@utility hm-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+  &[data-in="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Fine dot texture, as on Nasiko's dark bands. */
+@utility hm-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+@utility hm-dots-ink {
+  background-image: radial-gradient(rgb(26 10 16 / 0.07) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@utility hm-pause {
+  &:hover > *,
+  &:focus-within > * {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-root *,
+  .hm-root *::before,
+  .hm-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hm-root .hm-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

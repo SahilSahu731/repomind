@@ -1,0 +1,101 @@
+RepoMind's maps come from a parser, not from AI. The same repository at the same commit always gives the same map. This page lists what the engine understands, what it reports when it can't resolve something, and the limits of hosted analysis.
+
+## Languages
+
+**JavaScript and TypeScript** today: `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`, and `.d.ts`. Imported `.json`, `.css`, and asset files appear as leaf files. Python comes next.
+
+## What the engine resolves
+
+- relative imports (`./utils`, `../lib/db`);
+- `tsconfig.json` and `jsconfig.json` `paths` and `baseUrl`, including `extends`;
+- TypeScript's convention that an import of `./file.js` means `./file.ts`;
+- npm, yarn, and pnpm workspaces: a workspace package name maps to its source folder, even when its `main` points to a `dist/` folder that isn't committed;
+- package `exports`;
+- `require()`;
+- dynamic `import()` with a literal path;
+- type-only imports (`import type`);
+- re-exports (`export * from`, `export { x } from`);
+- Node built-ins (`fs`, `node:path`).
+
+Imports of npm packages become **external package** nodes. We don't map the inside of `node_modules`.
+
+## Entry points
+
+A file counts as an entry point when the project type says so:
+
+| Framework or project type | Entry points |
+|---|---|
+| Next.js | App and Pages router pages, layouts, routes, and middleware or proxy |
+| Vite | Scripts referenced by `index.html` |
+| React Router and Remix | Route modules and the root |
+| Astro | Pages |
+| Expo Router | Route files |
+| Node CLIs and servers | `bin` and `main` in `package.json` |
+| Libraries | `exports` and `main` in `package.json` |
+
+## What we don't resolve yet
+
+| Case | What happens |
+|---|---|
+| `<script>` blocks in `.vue`, `.svelte`, and `.astro` files | Not parsed yet |
+| Bundler aliases that aren't in `tsconfig` | Declare them in `.repomind.yml` (below) |
+| Computed imports, such as ``import(`./locales/${lang}.json`)`` | Reported as a diagnostic, not drawn as an arrow |
+| `require.context` and `import.meta.glob` | Reported as a diagnostic, not drawn as an arrow |
+
+## Diagnostics
+
+When the engine can't fully handle a file or an import, it records a diagnostic instead of guessing:
+
+| Code | Meaning |
+|---|---|
+| `PARSE_ERROR` | The file has a syntax error; its arrows may be incomplete |
+| `FILE_TOO_LARGE` | The file is over the size limit and wasn't parsed |
+| `BINARY` | A binary file was skipped |
+| `VENDORED` | The file is marked `linguist-vendored` and was skipped |
+| `UNRESOLVED_RELATIVE` | A relative import points to a file that doesn't exist |
+| `UNRESOLVED_ALIAS` | A `tsconfig` path or configured alias matched, but no file exists |
+| `UNRESOLVED_WORKSPACE` | A workspace package's entry couldn't be mapped to a source file |
+| `DYNAMIC_EXPRESSION` | `import()` was called with a computed value |
+| `UNSUPPORTED_PATTERN` | `import.meta.glob` or `require.context` |
+| `TSCONFIG_EXTENDS_MISSING` | A `tsconfig` `extends` target isn't in the repository |
+| `CONFIG_INVALID` | `.repomind.yml` failed validation; the message has the line number |
+| `LIMIT_FILES`, `LIMIT_SOURCE_FILES`, `LIMIT_IMPORTS` | A limit was reached, so the map is partial |
+
+## Hints in `.repomind.yml`
+
+If your project uses something the engine can't see, add a `.repomind.yml` file at the repository root. The `analysis` section takes three optional hints:
+
+```yaml
+version: 1
+
+analysis:
+  # Files and folders to leave out of the map (glob patterns).
+  exclude: ["**/fixtures/**", "scripts/**"]
+  # Bundler aliases that aren't in tsconfig.
+  aliases:
+    "@": "src"
+    "~icons": "src/assets/icons"
+  # Extra entry points the engine can't detect on its own.
+  entryPoints: ["src/worker.ts"]
+```
+
+Architecture rules in the same file come in a later release.
+
+## Hosted limits
+
+Maps on this website are built on our servers with these limits:
+
+| Limit | Value |
+|---|---|
+| Archive size | 200 MB |
+| Files seen | 50,000 |
+| Source files parsed | 20,000 |
+| Largest file parsed | 1 MB |
+| Imports in one file | 2,000 |
+| Time | 180 seconds |
+
+A repository whose archive or file count is over the limit isn't mapped; you get an error that says which limit it hit. Past the source-file or import limits, the map is built from what was read and marked as partial, with a `LIMIT_` diagnostic. A command-line tool without these limits, for running on your own machine, is planned.
+
+## Found a wrong arrow?
+
+Select the file on the map and use **Report a problem with this file’s edges**. It opens a GitHub issue with the repository, commit, and file filled in. Wrong arrows are fixed with a test case so they stay fixed.

@@ -7,6 +7,7 @@ vi.mock("@/lib/env", () => ({ env: { NEXTAUTH_SECRET: "s".repeat(40) } }));
 
 const { createHandlers } = await import("./routes");
 const { memoryLimiter, limitHeaders } = await import("./limits");
+const { memoryActiveAnalyses } = await import("./active");
 const { isBot } = await import("./bots");
 const { parseRef } = await import("./service");
 import type { ApiDeps, ApiStore } from "./service";
@@ -89,7 +90,16 @@ function job(over: Partial<Job> = {}): Job {
   } as Job;
 }
 
-let state: { repo: Repository | null; snapshot: Snapshot | null; job: Job | null; ensured: EnsureSnapshotInput[]; ghCalls: number };
+let state: {
+  repo: Repository | null;
+  snapshot: Snapshot | null;
+  job: Job | null;
+  ensured: EnsureSnapshotInput[];
+  ghCalls: number;
+  /** Give every new analysis its own job (kept in `jobs`), for the concurrency tests. */
+  distinctJobs?: boolean;
+  jobs: Map<string, Job>;
+};
 let github: ApiDeps["github"];
 let analysisEnabled: boolean;
 
@@ -106,10 +116,11 @@ function store(): ApiStore {
     ensureSnapshotRow: async (input) => {
       state.ensured.push(input);
       state.snapshot = snap({ status: "queued", artifactKey: null, finishedAt: null });
-      state.job = job();
+      state.job = state.distinctJobs ? job({ id: `33333333-3333-4333-8333-${String(state.ensured.length).padStart(12, "0")}` }) : job();
+      state.jobs.set(state.job.id, state.job);
       return { state: "pending", snapshot: state.snapshot, job: state.job as Job<"snapshot">, created: true };
     },
-    getJob: async (id) => (state.job?.id === id ? state.job : null),
+    getJob: async (id) => (state.job?.id === id ? state.job : (state.jobs.get(id) ?? null)),
     getActiveSnapshotJob: async () => state.job,
     queuePosition: async () => 3,
   };
@@ -119,7 +130,7 @@ let handlers: ReturnType<typeof createHandlers>;
 let userId: string | undefined;
 
 beforeEach(() => {
-  state = { repo: repoRow(), snapshot: null, job: null, ensured: [], ghCalls: 0 };
+  state = { repo: repoRow(), snapshot: null, job: null, ensured: [], ghCalls: 0, jobs: new Map() };
   analysisEnabled = true;
   userId = undefined;
   github = {
@@ -134,6 +145,7 @@ beforeEach(() => {
     deps: () => ({ store: store(), github, compat: 2, analysisEnabled, graphUrl: (s) => (s.artifactKey ? `https://cdn.test/${s.artifactKey}` : null) }),
     limiter: memoryLimiter(),
     userId: async () => userId,
+    active: memoryActiveAnalyses(),
   });
 });
 
@@ -295,6 +307,29 @@ describe("POST /repos/{owner}/{repo}/snapshots", () => {
     expect(state.ensured.at(-1)?.requestedByUserId).toBe(userId);
   });
 
+  it("caps concurrent new analyses at 2 per IP and 5 per signed-in user", async () => {
+    state.distinctJobs = true;
+    const run = async () => {
+      state.snapshot = null;
+      return ensure();
+    };
+    expect((await run()).status).toBe(202);
+    expect((await run()).status).toBe(202);
+    const third = await run();
+    expect([third.status, await code(third)]).toEqual([429, "RATE_LIMITED"]);
+    expect(state.ensured).toHaveLength(2);
+
+    // A finished job frees its slot at once.
+    const first = [...state.jobs.values()][0]!;
+    state.jobs.set(first.id, { ...first, status: "succeeded" });
+    expect((await run()).status).toBe(202);
+
+    userId = "44444444-4444-4444-8444-444444444444";
+    for (let i = 0; i < 5; i++) expect((await run()).status).toBe(202);
+    const sixth = await run();
+    expect([sixth.status, await code(sixth)]).toEqual([429, "RATE_LIMITED"]);
+  });
+
   it("respects ANALYSIS_ENABLED but still serves ready snapshots", async () => {
     analysisEnabled = false;
     const res = await ensure();
@@ -318,6 +353,7 @@ describe("POST /repos/{owner}/{repo}/snapshots", () => {
       deps: () => ({ store: s, github, compat: 2, analysisEnabled: true, graphUrl: () => null }),
       limiter: memoryLimiter(),
       userId: async () => undefined,
+      active: memoryActiveAnalyses(),
     });
     const res = await ensure();
     expect([res.status, await code(res)]).toEqual([422, "REPO_TOO_LARGE"]);
@@ -379,5 +415,15 @@ describe("helpers", () => {
       "RateLimit-Reset": "61",
       "Retry-After": "61",
     });
+  });
+});
+
+describe("outages", () => {
+  it("maps a refused database connection to UPSTREAM_UNAVAILABLE", async () => {
+    const { toErrorResponse } = await import("./http");
+    const err = new Error("Failed query", { cause: Object.assign(new Error("connect ECONNREFUSED"), { code: "ECONNREFUSED" }) });
+    const res = toErrorResponse(err);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error.code).toBe("UPSTREAM_UNAVAILABLE");
   });
 });

@@ -1,0 +1,45 @@
+/**
+ * The docs (RM-0804): order, titles, and descriptions. Each slug has `src/content/docs/{slug}.mdx`.
+ * Every claim in them must match 01 and 05; update both in the same change.
+ */
+export interface DocPage {
+  slug: string;
+  title: string;
+  description: string;
+  section: "Basics" | "Reference";
+}
+
+export const DOCS: readonly DocPage[] = [
+  {
+    slug: "getting-started",
+    title: "Getting started",
+    description: "Swap github.com for RepoMind in a repository URL and get its import map. Every URL shape, explained.",
+    section: "Basics",
+  },
+  {
+    slug: "reading-the-map",
+    title: "Reading the map",
+    description: "What the boxes, arrows, colors, and badges on a RepoMind map mean, and how to move around it.",
+    section: "Basics",
+  },
+  {
+    slug: "accuracy-and-limits",
+    title: "Accuracy and limits",
+    description: "What the RepoMind engine resolves, the diagnostics it reports, .repomind.yml analysis hints, and hosted limits.",
+    section: "Reference",
+  },
+  {
+    slug: "privacy-and-data",
+    title: "Privacy and data",
+    description: "What RepoMind keeps when it maps a repository (no source code), for how long, and how to remove it.",
+    section: "Reference",
+  },
+  {
+    slug: "faq",
+    title: "FAQ",
+    description: "Short answers about RepoMind: languages, private repositories, cost, accuracy, and getting help.",
+    section: "Reference",
+  },
+];
+
+export const docBySlug = (slug: string): DocPage | undefined => DOCS.find((d) => d.slug === slug);

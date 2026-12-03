@@ -32,14 +32,6 @@ const envSchema = z
     NEXTAUTH_URL: z.string().url(),
     NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
 
-    // Supabase
-    SUPABASE_URL: z.string().url().optional(),
-    SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
-
-    WORKSPACE_DATABASE_MODE: z
-      .enum(["local", "supabase"])
-      .default("local"),
-
     // Pooled (transaction-mode) Postgres for the new schema (05 §6.4); see packages/db.
     DATABASE_URL: optionalString(),
 
@@ -58,25 +50,24 @@ const envSchema = z
       .string()
       .email()
       .optional(),
+    // Footer social links (RM-0801); a link shows only when its URL is set.
+    NEXT_PUBLIC_SOCIAL_X: z.string().url().optional(),
+    NEXT_PUBLIC_SOCIAL_BLUESKY: z.string().url().optional(),
 
     RESEND_API_KEY: z.string().optional(),
   })
   .superRefine((values, context) => {
     if (process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD) return;
 
-    if (values.NODE_ENV === "production" || values.WORKSPACE_DATABASE_MODE === "supabase") {
-      for (const key of ["SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"] as const) {
-        if (!values[key]) {
-          context.addIssue({
-            code: z.ZodIssueCode.custom,
-            path: [key],
-            message: "Required when using Supabase storage",
-          });
-        }
-      }
-    }
-
     if (values.NODE_ENV !== "production") return;
+
+    if (!values.DATABASE_URL) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["DATABASE_URL"],
+        message: "Required in production: sign-in and maps need the database",
+      });
+    }
 
     if (!values.SERVER_ENCRYPTION_KEY) {
       context.addIssue({

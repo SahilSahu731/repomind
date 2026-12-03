@@ -14,7 +14,7 @@ export interface HealthSnapshot {
   uptimeSeconds: number;
   environment: "development" | "test" | "production";
   runtime: {
-    storage: "local-file" | "supabase";
+    database: "postgres" | "none";
     rateLimit: "memory" | "upstash";
   };
   services: ServiceHealth[];

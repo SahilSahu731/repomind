@@ -18,10 +18,10 @@ test("the shipped development configuration accepts empty optional integrations"
   assert.equal(result.status, 0, result.stderr);
 });
 
-test("the production server enforces storage settings after a local build", () => {
+test("the production server requires a database after a local build", () => {
   const build = loadExample({ NODE_ENV: "production", NEXT_PHASE: "phase-production-build" });
   assert.equal(build.status, 0, build.stderr);
   const server = loadExample({ NODE_ENV: "production" });
   assert.equal(server.status, 1);
-  assert.match(server.stderr, /SUPABASE_SERVICE_ROLE_KEY/);
+  assert.match(server.stderr, /DATABASE_URL/);
 });

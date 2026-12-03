@@ -8,6 +8,17 @@ import { decodeSegments } from "@repomind/github";
 import { isInvalidMapPath } from "@/lib/map/paths";
 
 const AUTH_PAGES = new Set(["/login"]);
+/** Account pages need a session (RM-0703). Map pages never do. */
+const PROTECTED_PREFIXES = ["/dashboard", "/settings"];
+
+export function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** Where a signed-out visitor to a protected page goes: login, then back. */
+export function loginRedirectPath(pathname: string, search: string): string {
+  return `/login?callbackUrl=${encodeURIComponent(pathname + search)}`;
+}
 const NEXTAUTH_API_ACTIONS = [
   "/api/auth/callback",
   "/api/auth/csrf",
@@ -82,6 +93,15 @@ export async function proxy(req: NextRequest) {
         { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "30" } }
       );
     }
+  }
+
+  if (isProtectedPath(pathname)) {
+    const token = await getToken({ req, secret: env.NEXTAUTH_SECRET });
+    if (!token?.id || !token.githubUserId) {
+      const response = noStore(NextResponse.redirect(new URL(loginRedirectPath(pathname, req.nextUrl.search), req.url)));
+      return token ? clearLegacyAuthCookies(response) : response;
+    }
+    return noStore(NextResponse.next());
   }
 
   if (AUTH_PAGES.has(pathname)) {

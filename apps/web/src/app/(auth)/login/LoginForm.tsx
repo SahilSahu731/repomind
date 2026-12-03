@@ -7,10 +7,13 @@ import { Github, LoaderCircle } from "lucide-react";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { getCallbackPath } from "@/lib/authCallback";
 
-function authErrorMessage(error: string | null): string | null {
+/** One plain message per NextAuth error code (RM-0702). Exported for tests. */
+export function authErrorMessage(error: string | null): string | null {
   if (!error) return null;
+  if (error === "SessionRequired") return "Please sign in to continue.";
+  if (error === "Verification") return "That sign-in link has expired. Please try again.";
   if (error === "AccessDenied") return "GitHub authorization was declined. Please try again.";
-  if (["OAuthCallback", "Callback"].includes(error))
+  if (["OAuthCallback", "Callback", "OAuthCreateAccount", "EmailCreateAccount"].includes(error))
     return "GitHub sign-in couldn’t finish. Please try again.";
   if (error === "OAuthSignin") return "We couldn’t open GitHub sign-in. Please try again.";
   if (error === "Configuration") return "GitHub sign-in is temporarily unavailable. Please try again shortly.";

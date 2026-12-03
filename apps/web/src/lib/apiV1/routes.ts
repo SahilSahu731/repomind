@@ -1,8 +1,10 @@
 import "server-only";
+import { captureServer } from "@/lib/analyticsServer";
 import type { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { CodedError } from "@repomind/db";
 import { env } from "@/lib/env";
+import { activeAnalyses, CONCURRENT_LIMITS, type ActiveAnalyses } from "./active";
 import { isBot } from "./bots";
 import { apiError, handle, ok } from "./http";
 import { clientIp, limit, limitHeaders, type Bucket, type Limiter } from "./limits";
@@ -14,6 +16,8 @@ export interface RouteContext {
   deps: () => ApiDeps;
   limiter: Limiter;
   userId: (req: NextRequest) => Promise<string | undefined>;
+  /** Jobs each requester started, for the concurrent-analysis cap (05 §9.5). */
+  active: ActiveAnalyses;
 }
 
 async function sessionUserId(req: NextRequest): Promise<string | undefined> {
@@ -60,16 +64,31 @@ export function createHandlers(ctx: RouteContext) {
       if (ref !== undefined && typeof ref !== "string") return apiError("INVALID_INPUT", "`ref` must be a string.");
 
       const userId = await ctx.userId(req);
+      const deps = ctx.deps();
+      const requester = userId ? `user:${userId}` : `ip:${clientIp(req)}`;
       let headers: Record<string, string> = {};
-      const result = await ensureSnapshot(ctx.deps(), owner, repo, ref, {
+      let started = false;
+      const result = await ensureSnapshot(deps, owner, repo, ref, {
         ...(userId ? { userId } : {}),
         beforeNewAnalysis: async () => {
           if (isBot(req.headers.get("user-agent"))) throw new CodedError("FORBIDDEN", "Automated clients can't start analyses.");
+          // Concurrency first, so a refused request doesn't use up the hourly quota.
+          const ids = await ctx.active.list(requester);
+          const jobs = await Promise.all(ids.map((id) => deps.store.getJob(id)));
+          const done = ids.filter((_, i) => !jobs[i] || (jobs[i].status !== "queued" && jobs[i].status !== "running"));
+          await ctx.active.remove(requester, done);
+          const cap = userId ? CONCURRENT_LIMITS.user : CONCURRENT_LIMITS.anon;
+          if (ids.length - done.length >= cap)
+            throw new CodedError("RATE_LIMITED", `You already have ${cap} analyses running. Try again when one finishes.`);
           const g = await guard(ctx, userId ? "analysisUser" : "analysisAnon", userId ?? clientIp(req));
           headers = g.headers;
           if (g.limited) throw new CodedError("RATE_LIMITED");
+          // Private repos are refused before this point until S07; never send their names.
+          captureServer("analysis_requested", { repo: `${owner}/${repo}`, signed_in: Boolean(userId) });
+          started = true;
         },
       });
+      if (started && result.job) await ctx.active.add(requester, result.job.id);
       return ok({ snapshot: result.snapshot, job: result.job }, result.status, headers);
     }),
 
@@ -98,6 +117,6 @@ let handlers: ReturnType<typeof createHandlers> | undefined;
 /** Production handlers (lazy so builds don't touch env or the database). */
 export async function liveHandlers() {
   const { apiDeps } = await import("./deps");
-  handlers ??= createHandlers({ deps: apiDeps, limiter: limit, userId: sessionUserId });
+  handlers ??= createHandlers({ deps: apiDeps, limiter: limit, userId: sessionUserId, active: activeAnalyses });
   return handlers;
 }

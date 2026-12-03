@@ -1,18 +1,19 @@
 @import "tailwindcss";
+@import "./home-theme.css";
 
 :root {
-  color-scheme: dark;
-  --background: #0b0b0c;
-  --foreground: #e8e8ea;
-  --muted: #b0b3b8;
-  --border: #252529;
-  --surface: #121214;
-  --surface-2: #17171a;
-  --surface-3: #1d1d21;
-  --primary: #8b5cf6;
-  --primary-strong: #a78bfa;
-  --secondary: #67e8f9;
-  --secondary-strong: #22d3ee;
+  /* Legacy names, now read from the shared tokens (packages/ui/src/tokens.css). */
+  --background: var(--rm-bg);
+  --foreground: var(--rm-text);
+  --muted: var(--rm-text-muted);
+  --border: var(--rm-border);
+  --surface: var(--rm-surface);
+  --surface-2: var(--rm-bg-subtle);
+  --surface-3: var(--rm-surface-sunken);
+  --primary: var(--rm-plum);
+  --primary-strong: var(--rm-accent-strong);
+  --secondary: var(--rm-gold);
+  --secondary-strong: var(--rm-accent);
 }
 
 @theme inline {
@@ -46,17 +47,15 @@
   --color-primary-strong: var(--primary-strong);
   --color-secondary: var(--secondary);
   --color-secondary-strong: var(--secondary-strong);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--rm-font-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
 }
 
 body {
-  background:
-    radial-gradient(circle at 50% -40%, rgba(255, 255, 255, 0.04) 0%, transparent 48%),
-    linear-gradient(180deg, #0f0f11 0%, var(--background) 42%);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), "Segoe UI", sans-serif;
+  background: var(--rm-bg);
+  color: var(--rm-text);
+  font-family: var(--rm-font-sans);
   line-height: 1.45;
   letter-spacing: -0.01em;
   min-height: 100%;
@@ -118,7 +117,8 @@ html {
 }
 
 ::selection {
-  background: rgba(215, 92, 63, 0.28);
+  background: var(--rm-accent-subtle);
+  color: var(--rm-text);
 }
 
 a[href],
@@ -284,7 +284,7 @@ button:disabled,
 .loader-orbit::after {
   position: absolute;
   border-radius: 9999px;
-  background: #d75c3f;
+  background: #e2c27e;
   content: "";
 }
 
@@ -300,7 +300,7 @@ button:disabled,
   right: 9%;
   height: 0.375rem;
   width: 0.375rem;
-  background: #667a60;
+  background: #7aa8f0;
 }
 
 .loader-mark {
@@ -602,3 +602,25 @@ button:disabled,
     transform: none !important;
   }
 }
+
+/* ── 404 (02 §10.5, RM-0801): token-based, so it follows the theme ── */
+.rm-notfound {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100svh; padding: 24px; overflow: hidden;
+  background: #fff; color: #1a0a10; font-family: var(--rm-font-sans); color-scheme: light; --logo-cut: #fff;
+}
+.rm-notfound::before {
+  content: "404"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); z-index: 0; pointer-events: none;
+  font-size: clamp(200px, 38vw, 520px); font-weight: 500; letter-spacing: -0.07em; line-height: 1;
+  background: linear-gradient(180deg, rgb(26 10 16 / 0.07), rgb(26 10 16 / 0.01)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rm-notfound-card { position: relative; z-index: 1; width: min(100%, 540px); text-align: center; animation: rm-rise .9s cubic-bezier(.22,1,.36,1) both; }
+.rm-notfound-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 19px; letter-spacing: -0.035em; color: #1a0a10; text-decoration: none; }
+.rm-notfound-mark { width: 24px; height: 24px; padding: 3px; border-radius: 6px; background: #1a0a10; color: #fff; box-sizing: border-box; }
+.rm-notfound-code { margin: 48px 0 0; font-family: var(--rm-font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #8a6418; }
+.rm-notfound h1 { margin: 14px 0 0; overflow-wrap: break-word; font-weight: 500; font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.04; letter-spacing: -0.045em; }
+.rm-notfound-text { margin: 18px auto 32px; max-width: 440px; font-size: 16px; line-height: 1.6; color: #44363b; }
+.rm-notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 32px 0 0; font-size: 14.5px; color: #d9d3cd; }
+.rm-notfound-links a { color: #1a0a10; text-decoration: underline; text-decoration-color: #d9d3cd; text-underline-offset: 4px; }
+.rm-notfound-links a:hover { text-decoration-color: #1a0a10; }
+@keyframes rm-rise { from { opacity: 0; transform: translateY(20px); } }
+@media (prefers-reduced-motion: reduce) { .rm-notfound-card { animation: none; } }

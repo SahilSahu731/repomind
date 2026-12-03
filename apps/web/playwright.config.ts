@@ -30,9 +30,10 @@ export default defineConfig({
       NEXTAUTH_SECRET: process.env.NEXTAUTH_SECRET ?? "e2e-only-nextauth-secret-that-is-long-enough-123",
       GITHUB_CLIENT_ID: process.env.GITHUB_CLIENT_ID ?? "e2e-client-id",
       GITHUB_CLIENT_SECRET: process.env.GITHUB_CLIENT_SECRET ?? "e2e-client-secret",
-      // Production mode requires a database configuration; e2e never reaches it.
-      SUPABASE_URL: process.env.SUPABASE_URL ?? "https://example.supabase.co",
-      SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "e2e-placeholder",
+      // Production mode requires a database URL; nothing listens here, so queries fail fast.
+      DATABASE_URL: process.env.DATABASE_URL ?? "postgres://e2e:e2e@127.0.0.1:1/e2e",
+      // Map pages leave status to the browser, where map.spec.ts mocks /-/api/v1.
+      REPOMIND_E2E_MOCK_API: "1",
       SERVER_ENCRYPTION_KEY:
         process.env.SERVER_ENCRYPTION_KEY ?? "e2e-only-encryption-key-that-is-long-enough-123",
     },

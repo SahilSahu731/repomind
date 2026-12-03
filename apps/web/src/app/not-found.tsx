@@ -1,22 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
+import { MapRepoForm } from "@/components/MapRepoForm";
 
+export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: true } };
+
+/** 02 §10.5: a short sentence, a link home, and a repo URL input. Both themes via the UI tokens. */
 export default function NotFound() {
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f5f0e5] px-6 text-[#292721]">
-      <div className="w-full max-w-3xl border-y border-[#292721] py-14 text-center sm:py-20">
-        <BrandMark className="mx-auto h-10 w-10 text-[#d75c3f]" />
-        <p className="mt-8 font-mono text-[10px] uppercase tracking-[.18em] text-[#6d675f]">404 · Path not found</p>
-        <h1 className="mt-6 font-serif text-5xl leading-none tracking-[-.045em] sm:text-7xl">
-          This route is outside the map.
-        </h1>
-        <p className="mx-auto mt-6 max-w-lg text-base leading-7 text-[#5e5952]">
-          The page may have moved, or the address may be incomplete. Return to RepoMind and begin from a repository.
-        </p>
-        <Link href="/" className="mt-9 inline-flex h-13 items-center gap-2 rounded-full bg-[#292721] px-6 text-sm font-medium text-[#f5f0e5] transition hover:bg-[#d75c3f]">
-          <ArrowLeft className="h-4 w-4" /> Return home
+    <main id="main-content" className="rm-notfound rm-light">
+      <div className="rm-notfound-card">
+        <Link href="/" className="rm-notfound-brand" aria-label="RepoMind home">
+          <BrandMark className="rm-notfound-mark" />
+          RepoMind
         </Link>
+        <p className="rm-notfound-code">404 · Page not found</p>
+        <h1>We couldn&rsquo;t find that page.</h1>
+        <p className="rm-notfound-text">
+          The address may be mistyped, or the page has moved. To map a repository, enter it below.
+        </p>
+        <MapRepoForm label="GitHub repository to map" />
+        <p className="rm-notfound-links">
+          <Link href="/">Go to the home page</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/explore">Explore featured maps</Link>
+          <span aria-hidden="true">·</span>
+          <Link href="/-/docs">Read the docs</Link>
+        </p>
       </div>
     </main>
   );

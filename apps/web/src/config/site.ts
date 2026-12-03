@@ -15,7 +15,7 @@ export const siteConfig = {
     "software architecture map",
     "code dependency graph",
     "developer onboarding",
-    "repository intelligence",
+    "visualize dependencies",
     "codebase documentation",
     "engineering productivity",
   ],
@@ -25,9 +25,16 @@ export const siteConfig = {
     "Architecture summaries on pull requests",
     "Self-updating README diagrams",
   ],
+  /** Where privacy, deletion, and takedown requests go (08 §11). Empty until configured. */
+  contactEmail: process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "",
   links: {
     github: "https://github.com/SahilSahu731/repomind",
     creator: "https://github.com/SahilSahu731",
+    /** Social handles, filled in once claimed (RM-0002). Empty values are not shown. */
+    social: {
+      X: process.env.NEXT_PUBLIC_SOCIAL_X ?? "",
+      Bluesky: process.env.NEXT_PUBLIC_SOCIAL_BLUESKY ?? "",
+    } as Record<string, string>,
   },
 };
 

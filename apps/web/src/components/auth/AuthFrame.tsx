@@ -1,62 +1,71 @@
 import Link from "next/link";
-import { BrandMark } from "@/components/BrandMark";
+import { Logo } from "@/components/site/Logo";
+import { HERO_MAP } from "@/content/landing/heroMap";
 
-interface AuthFrameProps {
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}
-
-const previewLines = [
-  ["Entry point", "app/page.tsx"],
-  ["Core service", "lib/catalog.ts"],
-  ["Data layer", "lib/db.ts"],
-];
-
-export function AuthFrame({ title, subtitle, children }: AuthFrameProps) {
+/**
+ * Sign-in, after nasiko.com: a black showcase panel with a real map on the left, a calm white
+ * form on the right. The panel hides on small screens so the form comes first.
+ */
+export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="auth-shell">
-      <main id="auth-content" className="auth-main">
-        <Link href="/" className="auth-brand" aria-label="RepoMind home">
-          <BrandMark />
-          RepoMind
+    <main id="auth-content" className="auth-main rm-light">
+      <aside className="auth-show" aria-hidden="true">
+        <div className="auth-show-dots" />
+        <Link href="/" className="auth-show-logo" tabIndex={-1}>
+          <Logo size={22} />
         </Link>
+        <div className="auth-show-body">
+          <p className="auth-eyebrow">Exact, from source</p>
+          <p className="auth-show-title">
+            See how code is <span>really</span> wired.
+          </p>
+          <div className="auth-show-card">
+            <div className="auth-show-bar">
+              <i />
+              <i />
+              <i />
+              <span>
+                {HERO_MAP.owner}/{HERO_MAP.repo}
+              </span>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element -- real rendered map */}
+            <img src="/landing/hero-map-light.svg" alt="" width={720} height={226} />
+            <dl>
+              <div>
+                <dd>{HERO_MAP.files}</dd>
+                <dt>files</dt>
+              </div>
+              <div>
+                <dd>{HERO_MAP.imports}</dd>
+                <dt>imports</dt>
+              </div>
+              <div>
+                <dd>{HERO_MAP.cycles}</dd>
+                <dt>cycles</dt>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <p className="auth-show-foot">99.95% import agreement on a 20-repository benchmark</p>
+      </aside>
 
+      <section className="auth-side">
+        <Link href="/" className="auth-brand" aria-label="RepoMind home">
+          <Logo size={22} />
+        </Link>
         <div className="auth-center">
+          <p className="auth-eyebrow">Sign in</p>
           <h1 className="auth-title">{title}</h1>
           <p className="auth-subtitle">{subtitle}</p>
           <div className="auth-card">{children}</div>
           <p className="auth-fine">
-            By continuing, you agree to RepoMind&rsquo;s{" "}
-            <Link href="/terms">Terms</Link> and acknowledge the{" "}
-            <Link href="/privacy">Privacy Policy</Link>.
+            By continuing, you agree to RepoMind&rsquo;s <Link href="/-/terms">Terms</Link> and acknowledge the <Link href="/-/privacy">Privacy Policy</Link>.
           </p>
         </div>
-      </main>
-
-      <aside className="auth-visual" aria-hidden="true">
-        <div className="auth-visual-inner">
-          <p className="auth-visual-quote">
-            &ldquo;Where should I start reading?&rdquo;
-          </p>
-          <div className="auth-preview">
-            <div className="auth-preview-head">
-              <span className="auth-dot" /> Reading path · northstar-storefront
-            </div>
-            <ol>
-              {previewLines.map(([kind, file], i) => (
-                <li key={file} style={{ "--i": i } as React.CSSProperties}>
-                  <span className="auth-step">{i + 1}</span>
-                  <span>
-                    <small>{kind}</small>
-                    <code>{file}</code>
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </aside>
-    </div>
+        <p className="auth-back">
+          <Link href="/">← Back to repomind</Link>
+        </p>
+      </section>
+    </main>
   );
 }
