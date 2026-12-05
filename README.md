@@ -39,8 +39,15 @@ Package boundaries are enforced by ESLint: nothing imports from `apps/*`, browse
 corepack enable
 pnpm install
 cp apps/web/.env.example apps/web/.env.local   # fill in GitHub OAuth credentials
-pnpm --filter web dev                           # http://localhost:3000
+pnpm dev:app                                    # web on http://localhost:3000 + the worker
 ```
+
+Maps are built by the worker, so run it alongside the web app: with only the web app running, a
+new map waits in the queue forever. Copy `apps/worker/.env.example` to `apps/worker/.env.local`
+and set `DATABASE_DIRECT_URL`. For storage, either start MinIO (`docker compose -f
+docker-compose.dev.yml up -d`) or, without Docker, set the same absolute `ARTIFACT_STORE_DIR`
+(for example `$PWD/.artifacts`) in both `apps/web/.env.local` and `apps/worker/.env.local`;
+graphs are then kept on disk and served by the web app (development only).
 
 ## Common commands
 
@@ -48,6 +55,7 @@ pnpm --filter web dev                           # http://localhost:3000
 | ---------------------------------------- | ----------------------------------------------------------------- |
 | `pnpm check`                             | Lint, typecheck, test, and build everything (run before every PR) |
 | `pnpm dev`                               | Run every app in dev mode                                         |
+| `pnpm dev:app`                           | Run the web app and the worker (what you need to map repos)       |
 | `pnpm --filter web dev`                  | Run only the web app                                              |
 | `pnpm --filter @repomind/worker dev`     | Run the worker                                                    |
 | `pnpm test`                              | All Vitest projects                                               |

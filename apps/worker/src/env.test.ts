@@ -29,6 +29,15 @@ describe("worker env (05 §19)", () => {
     const { requireRuntimeEnv } = await import("./env");
     expect(() => requireRuntimeEnv(parseWorkerEnv({}))).toThrow(/DATABASE_DIRECT_URL.*R2_ACCOUNT_ID or R2_ENDPOINT/);
   });
+  it("needs only the database with the local disk store, and never in production", async () => {
+    const { requireRuntimeEnv } = await import("./env");
+    const db = "postgres://u:p@localhost:5432/db";
+    expect(() => requireRuntimeEnv(parseWorkerEnv({ ARTIFACT_STORE_DIR: "/tmp/a", DATABASE_DIRECT_URL: db }))).not.toThrow();
+    expect(() => requireRuntimeEnv(parseWorkerEnv({ ARTIFACT_STORE_DIR: "/tmp/a" }))).toThrow(/DATABASE_DIRECT_URL/);
+    expect(() =>
+      requireRuntimeEnv(parseWorkerEnv({ ARTIFACT_STORE_DIR: "/tmp/a", DATABASE_DIRECT_URL: db, NODE_ENV: "production" })),
+    ).toThrow(/development only/);
+  });
   it("applies hosted limits, with overrides for on-demand only", async () => {
     const { hostedLimits } = await import("./env");
     const env = parseWorkerEnv({ LIMITS_TARBALL_MB: "50" });

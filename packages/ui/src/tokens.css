@@ -1,15 +1,18 @@
 /* RepoMind design tokens: the source of truth (roadmap 02 §15). Apps map these in Tailwind `@theme`. */
 
-:root {
-  --rm-bg: #FAF9F5;         --rm-bg-subtle: #F0EEE6;
-  --rm-surface: #FFFFFF;    --rm-surface-raised: #FFFFFF;  --rm-surface-sunken: #F5F3EC;
-  --rm-border: #E3DFD3;     --rm-border-strong: #CBC6B8;
-  --rm-text: #141413;       --rm-text-2: #3D3D3A;  --rm-text-muted: #6B6A63;  --rm-text-inverse: #FAF9F5;
-  --rm-accent: #D97757;     --rm-accent-strong: #C6613F;  --rm-accent-text: #A8492A;  --rm-accent-subtle: #F6E3DA;
-  --rm-success: #2F7D4F;    --rm-warning: #8F5B00;  --rm-danger: #C23B3B;  --rm-info: #2F6FA8;
-  --rm-edge: rgb(20 20 19 / .28);  --rm-edge-strong: rgb(20 20 19 / .60);
-  --rm-dep-out: #C6613F;    --rm-dep-in: #3E7CB1;   --rm-cycle: #C23B3B;
-  --rm-added: #2F8F5B;      --rm-removed: #9C9A91;  --rm-changed: #B7791F;  --rm-external: #6B6A63;
+:root,
+.rm-light {
+  /* Nasiko-inspired: white canvas, plum-black ink, warm hairlines, gold highlights. */
+  --rm-bg: #FFFFFF;         --rm-bg-subtle: #F7F5F3;
+  --rm-surface: #FFFFFF;    --rm-surface-raised: #FFFFFF;  --rm-surface-sunken: #F5F3F0;
+  --rm-border: #ECE8E4;     --rm-border-strong: #D9D3CD;
+  --rm-text: #1A0A10;       --rm-text-2: #44363B;  --rm-text-muted: #6E6468;  --rm-text-inverse: #FFFFFF;
+  --rm-accent: #B8862B;     --rm-accent-strong: #2A0F18;  --rm-accent-text: #2A0F18;  --rm-accent-subtle: #F6EEDD;
+  --rm-gold: #C9A04A;       --rm-plum: #2A0F18;
+  --rm-success: #2F7D4F;    --rm-warning: #8F5B00;  --rm-danger: #C23B3B;  --rm-info: #2F5FB3;
+  --rm-edge: rgb(26 10 16 / .26);  --rm-edge-strong: rgb(26 10 16 / .58);
+  --rm-dep-out: #B8862B;    --rm-dep-in: #3E6CC4;   --rm-cycle: #C23B3B;
+  --rm-added: #2F8F5B;      --rm-removed: #9C9399;  --rm-changed: #B7791F;  --rm-external: #6E6468;
   --rm-dur-instant: 80ms;   --rm-dur-fast: 150ms;   --rm-dur-base: 220ms;  --rm-dur-slow: 320ms;  --rm-dur-slower: 600ms;
   --rm-ease-out: cubic-bezier(.2, .7, .2, 1);  --rm-ease-in-out: cubic-bezier(.65, 0, .35, 1);
 
@@ -19,28 +22,29 @@
   --rm-group-tint: 14%;
 
   /* Radius, shadow, z-index (02 §5) */
-  --rm-radius-xs: 4px; --rm-radius-sm: 6px; --rm-radius-md: 8px; --rm-radius-lg: 12px; --rm-radius-xl: 16px; --rm-radius-2xl: 24px;
-  --rm-shadow-sm: 0 1px 2px rgb(20 20 19 / .06);
-  --rm-shadow-md: 0 4px 16px -4px rgb(20 20 19 / .12);
-  --rm-shadow-lg: 0 16px 48px -12px rgb(20 20 19 / .22);
+  --rm-radius-xs: 4px; --rm-radius-sm: 8px; --rm-radius-md: 10px; --rm-radius-lg: 14px; --rm-radius-xl: 20px; --rm-radius-2xl: 28px;
+  --rm-shadow-sm: 0 1px 2px rgb(26 10 16 / .05);
+  --rm-shadow-md: 0 1px 2px rgb(26 10 16 / .04), 0 8px 24px -8px rgb(26 10 16 / .12);
+  --rm-shadow-lg: 0 2px 4px rgb(26 10 16 / .04), 0 24px 60px -16px rgb(26 10 16 / .22);
   --rm-z-sticky: 10; --rm-z-header: 40; --rm-z-dropdown: 50; --rm-z-overlay: 60; --rm-z-dialog: 70; --rm-z-toast: 80; --rm-z-tooltip: 90;
 
-  --rm-font-sans: var(--font-brand-sans, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rm-font-sans: var(--font-brand-sans, "Google Sans Flex"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --rm-font-serif: var(--font-brand-serif, "Source Serif 4"), Georgia, "Times New Roman", serif;
   --rm-font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --rm-bg: #141413;         --rm-bg-subtle: #1B1A18;
-  --rm-surface: #201F1D;    --rm-surface-raised: #282724;  --rm-surface-sunken: #0E0E0D;
-  --rm-border: #34332F;     --rm-border-strong: #4B4944;
-  --rm-text: #F5F4EE;       --rm-text-2: #D2D0C7;  --rm-text-muted: #9C9A91;  --rm-text-inverse: #141413;
-  --rm-accent: #E08A6B;     --rm-accent-strong: #EB9C7E;  --rm-accent-text: #EBA083;  --rm-accent-subtle: #3A2A23;
-  --rm-success: #5BC48A;    --rm-warning: #E0B050;  --rm-danger: #F07070;  --rm-info: #7AB2E6;
-  --rm-edge: rgb(245 244 238 / .26);  --rm-edge-strong: rgb(245 244 238 / .60);
-  --rm-dep-out: #EB9C7E;    --rm-dep-in: #7AB2E6;   --rm-cycle: #F07070;
-  --rm-added: #5BC48A;      --rm-removed: #6F6D66;  --rm-changed: #E0B050;  --rm-external: #9C9A91;
+  --rm-bg: #000000;         --rm-bg-subtle: #0B0809;
+  --rm-surface: #0F0B0D;    --rm-surface-raised: #171214;  --rm-surface-sunken: #050304;
+  --rm-border: #241C20;     --rm-border-strong: #3A2F34;
+  --rm-text: #F7F3F4;       --rm-text-2: #D6CDD0;  --rm-text-muted: #A0959A;  --rm-text-inverse: #1A0A10;
+  --rm-accent: #E2B65C;     --rm-accent-strong: #F0CC80;  --rm-accent-text: #F0CC80;  --rm-accent-subtle: #2B2112;
+  --rm-gold: #E2B65C;       --rm-plum: #F7F3F4;
+  --rm-success: #5BC48A;    --rm-warning: #E0B050;  --rm-danger: #F07070;  --rm-info: #7AA8F0;
+  --rm-edge: rgb(247 243 244 / .24);  --rm-edge-strong: rgb(247 243 244 / .58);
+  --rm-dep-out: #E2B65C;    --rm-dep-in: #7AA8F0;   --rm-cycle: #F07070;
+  --rm-added: #5BC48A;      --rm-removed: #6F666A;  --rm-changed: #E0B050;  --rm-external: #A0959A;
   --rm-group-1: #EB9C7E; --rm-group-2: #9DC28A; --rm-group-3: #7AB2E6; --rm-group-4: #C79BDB;
   --rm-group-5: #E0B050; --rm-group-6: #6CCBBE; --rm-group-7: #E98AA6; --rm-group-8: #A7B0BD;
   --rm-group-tint: 22%;
@@ -51,15 +55,16 @@
 /* "System" theme: the dark values when the OS asks for dark and no explicit light choice was made. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --rm-bg: #141413;         --rm-bg-subtle: #1B1A18;
-    --rm-surface: #201F1D;    --rm-surface-raised: #282724;  --rm-surface-sunken: #0E0E0D;
-    --rm-border: #34332F;     --rm-border-strong: #4B4944;
-    --rm-text: #F5F4EE;       --rm-text-2: #D2D0C7;  --rm-text-muted: #9C9A91;  --rm-text-inverse: #141413;
-    --rm-accent: #E08A6B;     --rm-accent-strong: #EB9C7E;  --rm-accent-text: #EBA083;  --rm-accent-subtle: #3A2A23;
-    --rm-success: #5BC48A;    --rm-warning: #E0B050;  --rm-danger: #F07070;  --rm-info: #7AB2E6;
-    --rm-edge: rgb(245 244 238 / .26);  --rm-edge-strong: rgb(245 244 238 / .60);
-    --rm-dep-out: #EB9C7E;    --rm-dep-in: #7AB2E6;   --rm-cycle: #F07070;
-    --rm-added: #5BC48A;      --rm-removed: #6F6D66;  --rm-changed: #E0B050;  --rm-external: #9C9A91;
+    --rm-bg: #000000;         --rm-bg-subtle: #0B0809;
+    --rm-surface: #0F0B0D;    --rm-surface-raised: #171214;  --rm-surface-sunken: #050304;
+    --rm-border: #241C20;     --rm-border-strong: #3A2F34;
+    --rm-text: #F7F3F4;       --rm-text-2: #D6CDD0;  --rm-text-muted: #A0959A;  --rm-text-inverse: #1A0A10;
+    --rm-accent: #E2B65C;     --rm-accent-strong: #F0CC80;  --rm-accent-text: #F0CC80;  --rm-accent-subtle: #2B2112;
+    --rm-gold: #E2B65C;       --rm-plum: #F7F3F4;
+    --rm-success: #5BC48A;    --rm-warning: #E0B050;  --rm-danger: #F07070;  --rm-info: #7AA8F0;
+    --rm-edge: rgb(247 243 244 / .24);  --rm-edge-strong: rgb(247 243 244 / .58);
+    --rm-dep-out: #E2B65C;    --rm-dep-in: #7AA8F0;   --rm-cycle: #F07070;
+    --rm-added: #5BC48A;      --rm-removed: #6F666A;  --rm-changed: #E0B050;  --rm-external: #A0959A;
     --rm-group-1: #EB9C7E; --rm-group-2: #9DC28A; --rm-group-3: #7AB2E6; --rm-group-4: #C79BDB;
     --rm-group-5: #E0B050; --rm-group-6: #6CCBBE; --rm-group-7: #E98AA6; --rm-group-8: #A7B0BD;
     --rm-group-tint: 22%;

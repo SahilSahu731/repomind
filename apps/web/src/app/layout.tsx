@@ -10,7 +10,15 @@ import { Providers } from "@/components/providers";
 import { siteConfig } from "@/config/site";
 
 // Google Sans Flex for all UI text; Source Serif 4 for the occasional serif accent.
-const brandSans = Google_Sans_Flex({ subsets: ["latin"], variable: "--font-brand-sans", display: "swap" });
+// Next has no metrics for Google Sans Flex, so it can't build a size-adjusted fallback; say so
+// explicitly (instead of a warning on every compile) and fall back to the system UI font.
+const brandSans = Google_Sans_Flex({
+  subsets: ["latin"],
+  variable: "--font-brand-sans",
+  display: "swap",
+  adjustFontFallback: false,
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
 const brandSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-brand-serif", display: "swap", axes: ["opsz"] });
 
 export const metadata: Metadata = {

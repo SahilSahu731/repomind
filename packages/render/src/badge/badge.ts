@@ -1,4 +1,4 @@
-import type { GraphSummary } from "@repomind/core";
+import type { GraphSummary } from "@repomind/core/graph";
 import { escapeXml } from "../escape";
 import { VERDANA_11_ASCII, VERDANA_11_FALLBACK } from "./verdana";
 

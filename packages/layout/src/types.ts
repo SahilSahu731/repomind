@@ -1,4 +1,4 @@
-import type { FileKind } from "@repomind/core";
+import type { FileKind } from "@repomind/core/graph";
 
 /** Which kinds of files and edges the view leaves out (02 §9.1: tests, stories, and config are hidden by default). */
 export interface HideOptions {

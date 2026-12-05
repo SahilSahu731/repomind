@@ -15,7 +15,7 @@ import {
   upsertRepositoryFromGitHub,
 } from "@repomind/db";
 import { getRepository, resolveRef } from "@repomind/github/server";
-import { createArtifactStore, storageConfigFromEnv, type ArtifactStore } from "@repomind/storage";
+import { artifactStoreFromEnv, type ArtifactStore } from "@repomind/storage";
 import { CodedError } from "@repomind/db";
 import { getRepomindDb } from "@/lib/repomindDb";
 import type { ApiDeps } from "./service";
@@ -27,9 +27,9 @@ let store: ArtifactStore | null | undefined;
 export function artifactStore(): ArtifactStore | null {
   if (store === undefined) {
     try {
-      store = createArtifactStore(storageConfigFromEnv());
+      store = artifactStoreFromEnv();
     } catch {
-      store = null; // Storage isn't configured (local dev without MinIO).
+      store = null; // Storage isn't configured (no R2, MinIO, or ARTIFACT_STORE_DIR).
     }
   }
   return store;

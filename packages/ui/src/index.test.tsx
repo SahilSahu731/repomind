@@ -22,11 +22,11 @@ const render = (el: React.ReactNode) => act(() => root.render(el));
 const key = (el: Element, k: string) => act(() => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })));
 
 describe("tokens", () => {
-  it("tokens.css carries the 02 §15 values for both themes", () => {
+  it("tokens.css carries the Nasiko-style palette (02 §15, Dec 2026 retheme) for both themes", () => {
     const css = readFileSync(join(process.cwd(), "src/tokens.css"), "utf8");
-    expect(css).toContain("--rm-bg: #FAF9F5");
+    expect(css).toContain("--rm-bg: #FFFFFF");
     expect(css).toContain(":root[data-theme=\"dark\"]");
-    expect(css).toContain("--rm-dep-in: #7AB2E6");
+    expect(css).toContain("--rm-dep-in: #7AA8F0");
     expect(css).toContain("prefers-color-scheme: dark");
     expect(tokens.groupCount).toBe(8);
   });

@@ -12,6 +12,9 @@ const base = tseslint.config(
       "**/.turbo/**",
       "**/node_modules/**",
       "**/test/fixtures/**",
+      // tsup writes a temporary bundled config while building; a lint running
+      // at the same time must not try to read it.
+      "**/*.bundled_*.mjs",
     ],
   },
   js.configs.recommended,

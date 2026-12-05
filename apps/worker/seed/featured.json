@@ -998,5 +998,10 @@
   "owner": "pacocoursey",
   "repo": "cmdk",
   "rank": 200
+ },
+ {
+  "owner": "shadcn-ui",
+  "repo": "taxonomy",
+  "rank": 201
  }
 ]

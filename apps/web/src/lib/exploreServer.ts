@@ -1,10 +1,11 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { CodedError, listExplore, listExploreFrameworks } from "@repomind/db";
+import { EXPLORE_CACHE_TAG } from "@/lib/cacheTags";
 import { getRepomindDb } from "@/lib/repomindDb";
 import { getExplore, type ExploreQuery, type ExploreResult, type ExploreSource } from "./explore";
 
-export const EXPLORE_CACHE_TAG = "explore";
+export { EXPLORE_CACHE_TAG } from "./cacheTags";
 
 function dbSource(): ExploreSource {
   const handle = getRepomindDb();

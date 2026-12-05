@@ -26,6 +26,7 @@ import { extractTarball } from "../pipeline/extract";
 import { JobError } from "../runtime/errors";
 import type { Handler } from "../runtime/worker";
 import { LockLostError, toJobError } from "./mapError";
+import { captureFinished } from "../analytics";
 
 /** The `snapshot` job, end to end (05 §7.2, RM-0506). */
 
@@ -99,6 +100,8 @@ export function snapshotHandler(deps: SnapshotDeps): Handler<"snapshot"> {
     const p = ctx.job.payload;
     const jobDir = join(deps.workDir, ctx.job.id);
     const log = ctx.log.child({ snapshot_id: p.snapshotId, commit: p.commitSha.slice(0, 12) });
+    const startedAt = Date.now();
+    let repoInfo: { owner: string; name: string; isPrivate: boolean } | null = null;
     try {
       // 1. Mark running; a ready snapshot means a duplicate or re-run: nothing to do.
       const state = await markSnapshotRunning(db, p.snapshotId);
@@ -108,6 +111,7 @@ export function snapshotHandler(deps: SnapshotDeps): Handler<"snapshot"> {
       // 2. Repository, and a token if it's private.
       const repo = await getRepositoryById(db, p.repositoryId);
       if (!repo) throw new JobError("INTERNAL", "Repository row is missing", { permanent: true });
+      repoInfo = { owner: repo.owner, name: repo.name, isPrivate: repo.isPrivate };
       ctx.log.setBindings({ repo: repo.isPrivate ? repo.id : `${repo.owner}/${repo.name}` });
       if (repo.blockedReason) throw new JobError("REPO_BLOCKED", "Repository is blocked", { permanent: true });
       let token: string | undefined;
@@ -203,14 +207,16 @@ export function snapshotHandler(deps: SnapshotDeps): Handler<"snapshot"> {
         return latest;
       });
       log.info({ files: graph.summary.files, edges: graph.summary.edges, bytes: gz.length, moved_latest: moved, skipped: extracted.skipped.length }, "snapshot ready");
+      captureFinished(repoInfo, { status: "ready", files: graph.summary.files, ms: Date.now() - startedAt });
 
       // 9. Tell the web app (log only on failure).
-      await revalidate(deps.site, { repositoryId: repo.id, owner: repo.owner, name: repo.name }, log, deps.fetch);
+      await revalidate(deps.site, { repositoryId: repo.id, owner: repo.owner, name: repo.name, featured: repo.featuredRank !== null }, log, deps.fetch);
       return { completed: true };
     } catch (raw) {
       const error = toJobError(raw);
       if (!(error instanceof LockLostError) && !ctx.signal.aborted) {
         const final = error.permanent || ctx.job.attempts >= ctx.job.maxAttempts;
+        if (final && repoInfo) captureFinished(repoInfo, { status: "failed", code: error.code, ms: Date.now() - startedAt });
         await (final ? markSnapshotFailed(db, p.snapshotId, error.code, error.message) : markSnapshotQueued(db, p.snapshotId)).catch(
           (e: unknown) => log.error({ err: e }, "couldn't record the snapshot failure"),
         );

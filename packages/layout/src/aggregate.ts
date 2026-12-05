@@ -7,7 +7,7 @@ import {
   type FileKind,
   type GraphIndex,
   type RepoGraph,
-} from "@repomind/core";
+} from "@repomind/core/graph";
 import {
   DEFAULT_HIDE,
   type DiffState,

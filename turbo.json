@@ -20,10 +20,8 @@
         "NEXTAUTH_SECRET",
         "SERVER_ENCRYPTION_KEY",
         "GITHUB_*",
-        "SUPABASE_*",
         "UPSTASH_*",
-        "DATABASE_URL",
-        "WORKSPACE_DATABASE_MODE"
+        "DATABASE_URL"
       ]
     },
     "dev": {
@@ -60,7 +58,6 @@
         "NEXTAUTH_*",
         "NEXT_PUBLIC_*",
         "GITHUB_*",
-        "SUPABASE_*",
         "SERVER_ENCRYPTION_KEY",
         "PORT"
       ]

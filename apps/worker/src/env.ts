@@ -38,6 +38,8 @@ export const workerEnvSchema = z
     R2_PUBLIC_BUCKET: z.string().min(1).optional(),
     R2_PRIVATE_BUCKET: z.string().min(1).optional(),
     ARTIFACT_PUBLIC_BASE_URL: z.url().optional(),
+    /** Local development only: keep graphs on disk instead of R2/MinIO (absolute path). */
+    ARTIFACT_STORE_DIR: z.string().min(1).optional(),
 
     // GitHub App: installation tokens for private repos and quota-free public metadata.
     GITHUB_APP_ID: z.string().min(1).optional(),
@@ -79,6 +81,11 @@ export function parseWorkerEnv(source: NodeJS.ProcessEnv): WorkerEnv {
 
 /** What the worker needs to actually process jobs; reported all at once at startup. */
 export function requireRuntimeEnv(env: WorkerEnv): void {
+  if (env.ARTIFACT_STORE_DIR) {
+    if (env.NODE_ENV === "production") throw new Error("ARTIFACT_STORE_DIR is for local development only");
+    if (!env.DATABASE_DIRECT_URL) throw new Error("Missing worker configuration: DATABASE_DIRECT_URL");
+    return;
+  }
   const missing = [
     "DATABASE_DIRECT_URL",
     "R2_ACCESS_KEY_ID",

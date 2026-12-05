@@ -151,7 +151,7 @@ describeDb("snapshot job end to end (Postgres)", () => {
     const graph = validateGraph(await store.getGraph(r.snapshot.artifactKey!, "public"));
     expect(graph.source).toMatchObject({ kind: "github", owner: "acme", repo: "widgets", commitSha: SHA(1) });
     expect(r.gh.requests[0]!.url).toBe(`https://codeload.github.com/acme/widgets/tar.gz/${SHA(1)}`);
-    expect(r.gh.revalidations).toEqual([{ auth: `Bearer ${"s".repeat(32)}`, body: { repositoryId: r.repo.id, owner: "acme", name: "widgets" } }]);
+    expect(r.gh.revalidations).toEqual([{ auth: `Bearer ${"s".repeat(32)}`, body: { repositoryId: r.repo.id, owner: "acme", name: "widgets", featured: false } }]);
     expect(await readdir(workDir)).toEqual([]); // step 10: cleaned up
   }, 90_000);
 

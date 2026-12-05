@@ -1,4 +1,4 @@
-import { serializeGraph, type RepoGraph } from "@repomind/core";
+import { serializeGraph, type RepoGraph } from "@repomind/core/graph";
 import type { VisibleGraph, VisibleNode } from "@repomind/layout";
 import { dotString } from "./escape";
 

@@ -1,0 +1,128 @@
+/* @repomind/viewer — map styles (02 §9). Uses @repomind/ui tokens. */
+.rmv-root { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--rm-text); font-family: var(--rm-font-sans); background: var(--rm-surface-sunken); }
+.rmv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rm-border); background: var(--rm-surface); }
+.rmv-tools { display: flex; gap: 6px; align-items: center; }
+.rmv-subbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 6px 12px; font-size: 13px; border-bottom: 1px solid var(--rm-border); background: var(--rm-surface); }
+.rmv-crumbs { font-family: var(--rm-font-mono); font-size: 12px; }
+.rmv-focusbar { display: inline-flex; gap: 4px; align-items: center; }
+.rmv-chipbtn { border: 1px solid var(--rm-border); background: var(--rm-surface); color: var(--rm-text); border-radius: 999px; min-width: 26px; height: 24px; cursor: pointer; }
+.rmv-chipbtn.rmv-on { background: var(--rm-accent); color: var(--rm-text-inverse); border-color: transparent; }
+.rmv-body { position: relative; display: flex; flex: 1; min-height: 0; }
+.rmv-main { position: relative; flex: 1; min-width: 0; }
+.rmv-muted { color: var(--rm-text-muted); font-size: 13px; }
+.rmv-mono { font-family: var(--rm-font-mono); font-size: 12px; overflow-wrap: anywhere; }
+.rmv-warn { color: var(--rm-cycle); font-size: 13px; }
+.rmv-link { background: none; border: 0; padding: 0; color: var(--rm-accent-text); cursor: pointer; font: inherit; text-align: start; overflow-wrap: anywhere; }
+.rmv-link:hover { text-decoration: underline; }
+.rmv-link:focus-visible, .rmv-node:focus-visible, .rmv-sitem:focus-visible, .rmv-orow:focus-visible, .rmv-controls button:focus-visible, .rmv-legend button:focus-visible { outline: 2px solid var(--rm-accent-strong); outline-offset: 2px; }
+
+/* Canvas */
+.rmv-canvas { position: absolute; inset: 0; overflow: hidden; cursor: grab; touch-action: none; user-select: none; }
+.rmv-canvas:active { cursor: grabbing; }
+.rmv-svg { display: block; }
+.rmv-node { cursor: pointer; transition: transform 280ms var(--rm-ease-out), opacity 150ms; outline: none; }
+.rmv-node .rmv-box { fill: var(--rm-surface); stroke: var(--rm-border); stroke-width: 1; }
+.rmv-group > .rmv-box { fill-opacity: var(--rm-group-tint, .14); }
+.rmv-open > .rmv-box { fill-opacity: .06; }
+.rmv-packages > .rmv-box { fill: var(--rm-bg-subtle); stroke: var(--rm-border-strong); }
+.rmv-package > .rmv-box, .rmv-more > .rmv-box { fill: none; stroke: var(--rm-external); stroke-dasharray: 4 3; }
+.rmv-file.rmv-cyc > .rmv-box { stroke: var(--rm-cycle); stroke-width: 2; }
+.rmv-node:hover > .rmv-box { stroke: var(--rm-edge-strong); }
+.rmv-sel > .rmv-box, .rmv-node:focus-visible > .rmv-box { stroke: var(--rm-accent-strong); stroke-width: 2; }
+.rmv-onpath > .rmv-box { stroke: var(--rm-accent-strong); stroke-width: 2.5; }
+.rmv-incycle > .rmv-box { stroke: var(--rm-cycle); stroke-width: 2.5; }
+.rmv-node.rmv-fade { opacity: .35; }
+.rmv-t { fill: var(--rm-text); font-size: 14px; font-weight: 600; pointer-events: none; }
+.rmv-tf { fill: var(--rm-text); font-size: 13px; font-weight: 500; pointer-events: none; }
+.rmv-tm { fill: var(--rm-text-muted); font-size: 11px; pointer-events: none; }
+.rmv-tp { fill: var(--rm-text-2); font-family: var(--rm-font-mono); font-size: 12px; pointer-events: none; }
+.rmv-chip { fill: var(--rm-surface); fill-opacity: .85; }
+.rmv-entry { fill: var(--rm-accent-strong); }
+.rmv-hot { fill: var(--rm-cycle); }
+.rmv-edge { fill: none; stroke: var(--rm-edge); transition: opacity 150ms; }
+.rmv-edyn { stroke-dasharray: 6 4; }
+.rmv-etype { stroke-dasharray: 1 4; stroke-opacity: .6; }
+.rmv-ecyc { stroke: var(--rm-cycle); }
+.rmv-ehover { stroke: var(--rm-edge-strong); }
+.rmv-eout { stroke: var(--rm-dep-out); stroke-width: 2; }
+.rmv-ein { stroke: var(--rm-dep-in); stroke-width: 2; }
+.rmv-epath { stroke: var(--rm-accent-strong); stroke-width: 2.5 !important; }
+.rmv-edge.rmv-fade { opacity: .2; }
+.rmv-m-a { fill: var(--rm-edge-strong); }
+.rmv-m-acyc { fill: var(--rm-cycle); }
+.rmv-m-aout { fill: var(--rm-dep-out); }
+.rmv-m-ain { fill: var(--rm-dep-in); }
+.rmv-m-apath { fill: var(--rm-accent-strong); }
+.rmv-step circle { fill: var(--rm-accent-strong); }
+.rmv-step text { fill: var(--rm-text-inverse); font-size: 11px; font-weight: 600; }
+/* Density by zoom (02 §9.4) */
+.rmv-z2 .rmv-sub, .rmv-z1 .rmv-sub, .rmv-z0 .rmv-sub { display: none; }
+.rmv-z1 .rmv-file text, .rmv-z0 .rmv-file text, .rmv-z1 .rmv-package text, .rmv-z0 .rmv-package text { display: none; }
+.rmv-z0 .rmv-file, .rmv-z0 .rmv-package, .rmv-z0 .rmv-more { display: none; }
+.rmv-minimap { position: absolute; right: 12px; bottom: 12px; background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); cursor: pointer; }
+.rmv-mm-node { fill: var(--rm-border-strong); }
+.rmv-mm-view { fill: var(--rm-accent); fill-opacity: .12; stroke: var(--rm-accent-strong); stroke-width: 1; }
+.rmv-controls { position: absolute; right: 12px; bottom: 124px; display: flex; flex-direction: column; background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); overflow: hidden; }
+.rmv-controls button { width: 32px; height: 32px; border: 0; background: none; color: var(--rm-text); cursor: pointer; font-size: 16px; }
+.rmv-controls button + button { border-top: 1px solid var(--rm-border); }
+.rmv-controls button:hover { background: var(--rm-bg-subtle); }
+.rmv-legend { position: absolute; left: 12px; bottom: 12px; background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); font-size: 12px; }
+.rmv-legend button { border: 0; background: none; color: var(--rm-text); padding: 6px 10px; cursor: pointer; font: inherit; font-weight: 600; }
+.rmv-legend ul { list-style: none; margin: 0; padding: 0 10px 8px; display: grid; gap: 4px; }
+.rmv-lg { display: inline-block; width: 16px; height: 10px; vertical-align: middle; border-radius: 3px; }
+.rmv-lg-group { background: var(--rm-group-1); opacity: .5; }
+.rmv-lg-file { background: var(--rm-surface); border: 1px solid var(--rm-border-strong); }
+.rmv-lg-pkg { border: 1px dashed var(--rm-external); border-radius: 6px; }
+.rmv-lg-edge, .rmv-lg-dyn, .rmv-lg-type, .rmv-lg-cyc { height: 0; border-top: 2px solid var(--rm-edge-strong); border-radius: 0; }
+.rmv-lg-dyn { border-top-style: dashed; }
+.rmv-lg-type { border-top-style: dotted; }
+.rmv-lg-cyc { border-top-color: var(--rm-cycle); }
+.rmv-lg-entry { width: 8px; height: 8px; border-radius: 50%; background: var(--rm-accent-strong); }
+.rmv-lg-hot { width: 6px; height: 6px; border-radius: 50%; background: var(--rm-cycle); }
+
+/* Side lists and details */
+.rmv-side, .rmv-details { overflow: auto; background: var(--rm-surface); padding: 12px 14px; font-size: 14px; }
+.rmv-side { width: 300px; flex-shrink: 0; border-right: 1px solid var(--rm-border); }
+.rmv-side h2, .rmv-details h2 { font-size: 15px; margin: 0 0 8px; }
+.rmv-side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.rmv-sitem { display: grid; gap: 2px; width: 100%; text-align: start; border: 0; background: none; color: var(--rm-text); padding: 6px 8px; border-radius: var(--rm-radius-sm); cursor: pointer; }
+.rmv-sitem:hover, .rmv-sactive { background: var(--rm-bg-subtle); }
+.rmv-pathform { display: grid; gap: 8px; margin-bottom: 12px; }
+.rmv-pathform label { display: grid; gap: 4px; font-size: 13px; }
+.rmv-details { width: 360px; flex-shrink: 0; border-left: 1px solid var(--rm-border); display: flex; flex-direction: column; gap: 10px; }
+.rmv-dhead { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.rmv-dpath { font-family: var(--rm-font-mono); font-size: 13px !important; overflow-wrap: anywhere; }
+.rmv-drow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+.rmv-dsec h3 { font-size: 13px; margin: 0 0 4px; }
+.rmv-dlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-family: var(--rm-font-mono); font-size: 12px; max-height: 220px; overflow: auto; }
+.rmv-peek { margin: 8px 0 0; padding: 10px; max-height: 420px; overflow: auto; background: var(--rm-surface-sunken); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); font: 12px/1.5 var(--rm-font-mono); white-space: pre; tab-size: 2; }
+.rmv-kw { color: var(--rm-accent-text); font-weight: 600; }
+.rmv-str { color: var(--rm-success); }
+.rmv-com { color: var(--rm-text-muted); font-style: italic; }
+.rmv-num { color: var(--rm-info); }
+
+/* Outline */
+.rmv-outline { position: absolute; inset: 0; overflow: auto; background: var(--rm-surface); padding: 8px 0; }
+.rmv-outline ul { list-style: none; margin: 0; padding: 0; }
+.rmv-orow { display: flex; gap: 6px; align-items: baseline; padding: 4px 12px; cursor: pointer; font-size: 14px; outline: none; }
+.rmv-orow:hover { background: var(--rm-bg-subtle); }
+.rmv-osel { background: var(--rm-accent-subtle); }
+.rmv-o-rel { color: var(--rm-text-2); cursor: default; }
+.rmv-caret { width: 12px; color: var(--rm-text-muted); }
+
+/* Palette */
+.rmv-overlay { position: fixed; inset: 0; z-index: var(--rm-z-dialog, 50); background: rgb(0 0 0 / .35); display: grid; place-items: start center; padding-top: 12vh; }
+.rmv-palette { width: min(640px, calc(100vw - 24px)); background: var(--rm-surface-raised, var(--rm-surface)); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-lg); box-shadow: var(--rm-shadow-lg); padding: 10px; display: grid; gap: 8px; }
+.rmv-plist { list-style: none; margin: 0; padding: 0; max-height: 50vh; overflow: auto; }
+.rmv-plist li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 10px; border-radius: var(--rm-radius-sm); cursor: pointer; }
+.rmv-pactive { background: var(--rm-accent-subtle); }
+
+/* Phone (below md): details become a bottom sheet (02 §10.3). */
+@media (max-width: 767px) {
+  .rmv-side { position: absolute; inset: 0 auto auto 0; width: 100%; max-height: 45%; z-index: 2; border-right: 0; border-bottom: 1px solid var(--rm-border); }
+  .rmv-details { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 60vh; z-index: var(--rm-z-sheet, 40); border-left: 0; border-top: 1px solid var(--rm-border); border-radius: var(--rm-radius-xl) var(--rm-radius-xl) 0 0; box-shadow: var(--rm-shadow-lg); }
+  .rmv-minimap, .rmv-legend { display: none; }
+  .rmv-controls { bottom: 12px; }
+  .rmv-toolbar .rm-tabs { overflow-x: auto; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .rmv-node, .rmv-edge { transition: none; } }

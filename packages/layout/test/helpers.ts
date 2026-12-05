@@ -82,5 +82,7 @@ export function syntheticGraph(folders: number, sub: number, files: number, fanO
 
 /** Timing budgets are exact under REPOMIND_PERF_STRICT=1 and have 3× slack in the regular suite. */
 export function budget(ms: number): number {
-  return process.env.REPOMIND_PERF_STRICT === "1" ? ms : ms * 3;
+  // `pnpm check` runs every package in parallel, so wall-clock budgets are loose there; the
+  // perf lane (REPOMIND_PERF_STRICT=1) enforces the real numbers.
+  return process.env.REPOMIND_PERF_STRICT === "1" ? ms : ms * 10;
 }

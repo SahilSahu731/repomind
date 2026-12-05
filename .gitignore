@@ -42,3 +42,6 @@ yarn-error.log*
 
 # Planning docs are kept locally and not versioned
 /roadmap/
+
+# Local graph artifacts (ARTIFACT_STORE_DIR in dev)
+/.artifacts/

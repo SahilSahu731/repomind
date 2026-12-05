@@ -1,7 +1,7 @@
 import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { repoNameTag, repoTag } from "@/lib/cacheTags";
+import { EXPLORE_CACHE_TAG, repoNameTag, repoTag } from "@/lib/cacheTags";
 import { env } from "@/lib/env";
 import { hasBearer } from "@/lib/internalAuth";
 
@@ -17,6 +17,8 @@ const bodySchema = z.strictObject({
   repositoryId: z.uuid(),
   owner: z.string().regex(/^[\w.-]{1,100}$/).optional(),
   name: z.string().regex(/^[\w.-]{1,100}$/).optional(),
+  /** A featured repository: explore and the sitemap list it, so refresh them too. */
+  featured: z.boolean().optional(),
 });
 
 const noStore = { "Cache-Control": "no-store" };
@@ -31,8 +33,8 @@ export async function POST(request: Request) {
   if (!parsed.success)
     return NextResponse.json({ success: false, error: { code: "INVALID_INPUT" } }, { status: 400, headers: noStore });
 
-  const { repositoryId, owner, name } = parsed.data;
-  const tags = [repoTag(repositoryId), ...(owner && name ? [repoNameTag(owner, name)] : [])];
+  const { repositoryId, owner, name, featured } = parsed.data;
+  const tags = [repoTag(repositoryId), ...(owner && name ? [repoNameTag(owner, name)] : []), ...(featured ? [EXPLORE_CACHE_TAG] : [])];
   for (const tag of tags) revalidateTag(tag, { expire: 0 });
   return NextResponse.json({ success: true, data: { revalidated: tags } }, { headers: noStore });
 }

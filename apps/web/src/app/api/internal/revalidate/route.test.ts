@@ -21,6 +21,18 @@ describe("POST /api/internal/revalidate", () => {
     ]);
   });
 
+  it("also refreshes explore and the sitemap for a featured repository", async () => {
+    const id = "0b3f6a6e-8b1d-4c5e-9a57-0d5e2b9c1a11";
+    expect((await call({ repositoryId: id, featured: true })).status).toBe(200);
+    expect(revalidateTag.mock.calls).toEqual([
+      [`repo:${id}`, { expire: 0 }],
+      ["explore", { expire: 0 }],
+    ]);
+    revalidateTag.mockClear();
+    await call({ repositoryId: id, featured: false });
+    expect(revalidateTag.mock.calls).toEqual([[`repo:${id}`, { expire: 0 }]]);
+  });
+
   it("rejects a wrong or missing secret", async () => {
     expect((await call({ repositoryId: "x" }, "Bearer nope")).status).toBe(401);
     expect((await call({ repositoryId: "x" }, "")).status).toBe(401);

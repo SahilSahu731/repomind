@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { ENGINE_COMPAT } from "@repomind/core";
 import { createDb, listen } from "@repomind/db";
 import { createInstallationTokenProvider } from "@repomind/github/server";
-import { createArtifactStore, storageConfigFromEnv } from "@repomind/storage";
+import { artifactStoreFromEnv } from "@repomind/storage";
 import { hostedLimits, parseWorkerEnv, requireRuntimeEnv } from "./env";
 import { cleanupHandler } from "./jobs/cleanup";
+import { userPurgeHandler } from "./jobs/userPurge";
 import { featuredRefreshHandler } from "./jobs/featured";
 import { repoSyncHandler } from "./jobs/repoSync";
 import { snapshotHandler } from "./jobs/snapshot";
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
 
   const handle = createDb({ url: env.DATABASE_DIRECT_URL!, mode: "direct", max: env.WORKER_CONCURRENCY + 4, applicationName: `repomind-worker-${env.WORKER_ID}` });
   const listener = createDb({ url: env.DATABASE_DIRECT_URL!, mode: "direct", max: 1, applicationName: "repomind-worker-listen" });
-  const store = createArtifactStore(storageConfigFromEnv(process.env));
+  const store = artifactStoreFromEnv(process.env);
   const tokens =
     env.GITHUB_APP_ID && env.GITHUB_APP_PRIVATE_KEY
       ? createInstallationTokenProvider({ appId: env.GITHUB_APP_ID, privateKey: env.GITHUB_APP_PRIVATE_KEY })
@@ -57,6 +58,7 @@ async function main(): Promise<void> {
     }),
     featured_refresh: featuredRefreshHandler({ db: handle.db, log }),
     cleanup: cleanupHandler({ db: handle.db, store }),
+    user_purge: userPurgeHandler({ db: handle.db }),
   };
   // Kill switch (05 §19): without it the worker leaves snapshot jobs in the queue.
   if (env.ANALYSIS_ENABLED)

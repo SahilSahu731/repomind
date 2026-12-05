@@ -11,6 +11,8 @@ export * from "./repositories";
 export * from "./snapshots";
 export * from "./ops";
 export * from "./retention";
+export * from "./users";
+export * from "./explore";
 export { MIGRATIONS_FOLDER, runMigrations } from "./migrate";
 
 import { JOB_KINDS, type JobKind } from "./schema/jobs";

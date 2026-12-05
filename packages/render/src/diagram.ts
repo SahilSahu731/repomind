@@ -1,4 +1,4 @@
-import type { RepoGraph } from "@repomind/core";
+import type { RepoGraph } from "@repomind/core/graph";
 import { aggregate, layoutGraph, type Direction, type ElkLike, type ViewState } from "@repomind/layout";
 import { renderSvg, type SvgOptions } from "./svg";
 

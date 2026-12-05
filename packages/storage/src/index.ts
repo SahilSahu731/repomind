@@ -13,3 +13,5 @@ export {
   type StorageConfig,
   type Visibility,
 } from "./store";
+export { createFsArtifactStore, fsArtifactPath, type FsStoreConfig } from "./fsStore";
+export { artifactStoreFromEnv, fsStoreDirFromEnv } from "./fromEnv";
