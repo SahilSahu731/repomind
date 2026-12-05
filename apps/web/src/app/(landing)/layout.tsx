@@ -14,13 +14,13 @@ import "./styles/prose.css";
 import "./styles/explore.css";
 import "./styles/landing.css";
 
-export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
 /** The frame for every marketing, explore, docs, and legal page (RM-0801): white pages, black footer. */
 export default async function LandingLayout({ children }: { children: React.ReactNode }) {
   const stars = await getStarCount();
   return (
-    <div className="lx rm-light hm-root font-hm">
+    <div className="lx hm-root font-hm">
       {/* Set the motion class before first paint so scroll reveals never flash. */}
       <script dangerouslySetInnerHTML={{ __html: MOTION_BOOT }} />
       <a href="#main-content" className="lx-skip">

@@ -4,19 +4,15 @@ export const alt = "RepoMind — Understand any GitHub codebase faster";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+/** The white-and-orange mark; on this light card the "white" pair is drawn in ink. */
 function SocialBrandMark() {
   return (
-    <svg aria-hidden="true" width="48" height="48" viewBox="0 0 40 40">
-      <path d="M8 8h10v10H8z" fill="#d75c3f" />
-      <path d="M22 8h10v10H22z" fill="#d75c3f" opacity=".42" />
-      <path d="M8 22h10v10H8z" fill="#d75c3f" opacity=".42" />
-      <path d="M22 22h10v10H22z" fill="#d75c3f" />
-      <path
-        d="M18 13h4M13 18v4M27 18v4M18 27h4"
-        fill="none"
-        stroke="#d75c3f"
-        strokeWidth="2"
-      />
+    <svg aria-hidden="true" width="44" height="44" viewBox="7 7 26 26">
+      <path d="M18 13h4M13 18v4M27 18v4M18 27h4" fill="none" stroke="#292721" strokeWidth="1.8" />
+      <rect x="8" y="8" width="10" height="10" rx="2.4" fill="#292721" />
+      <rect x="22" y="8" width="10" height="10" rx="2.4" fill="#D97757" />
+      <rect x="8" y="22" width="10" height="10" rx="2.4" fill="#D97757" />
+      <rect x="22" y="22" width="10" height="10" rx="2.4" fill="#292721" />
     </svg>
   );
 }

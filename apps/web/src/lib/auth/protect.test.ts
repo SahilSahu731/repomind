@@ -5,6 +5,13 @@ vi.mock("@/lib/ratelimit", () => ({ limitGlobal: async () => true }));
 
 const { isProtectedPath, loginRedirectPath, proxy } = await import("@/proxy");
 const { NextRequest } = await import("next/server");
+const { encode } = await import("next-auth/jwt");
+
+const SECRET = "x".repeat(40);
+async function withSession(url: string, claims: Record<string, unknown>) {
+  const token = await encode({ token: claims, secret: SECRET });
+  return new NextRequest(url, { headers: { cookie: `next-auth.session-token=${token}` } });
+}
 
 /** RM-0703: account pages redirect when signed out; map pages never do. */
 describe("route protection", () => {
@@ -27,5 +34,17 @@ describe("route protection", () => {
       expect(res.headers.get("location")).toBeNull();
       expect(res.status).toBe(200);
     }
+  });
+
+  it("sends signed-in people from the landing page to their dashboard", async () => {
+    const res = await proxy(await withSession("http://localhost:3000/", { id: "u1", githubUserId: 42 }));
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe("http://localhost:3000/dashboard");
+  });
+
+  it("shows the landing page to visitors and to stale sessions", async () => {
+    expect((await proxy(new NextRequest("http://localhost:3000/"))).headers.get("location")).toBeNull();
+    const stale = await proxy(await withSession("http://localhost:3000/", { name: "legacy" }));
+    expect(stale.headers.get("location")).toBeNull();
   });
 });

@@ -30,5 +30,5 @@ export async function mapMetadata(params: Params, kind: MapRoute["kind"]): Promi
 
 export async function renderMapPage(params: Params, search: Search, kind: MapRoute["kind"]) {
   const route = await enforceCanonical(parseMapParams(params, kind), search);
-  return <MapShell route={route} status={await loadMapStatus(route)} />;
+  return <MapShell route={route} status={await loadMapStatus(route)} search={search} />;
 }

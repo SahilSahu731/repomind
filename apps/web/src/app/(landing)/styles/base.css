@@ -1,60 +1,60 @@
 /* RepoMind marketing: tokens, base, shared primitives. Everything is prefixed lx-.
-   Dark by default: true-black canvas, hairline greys, and the map's two direction
-   colours (coral = imports, blue = imported by) as the only accents. */
+   Dark: true-black canvas, hairline greys, cream ink, terracotta accent, serif headlines. */
 
 /* The app shell makes <body> the scroller; marketing pages scroll the window so sticky,
    scroll-linked motion and anchor links behave normally. */
-html:has(.lx) { height: auto; overflow: visible; scroll-behavior: smooth; color-scheme: light; }
-body:has(.lx) { height: auto; overflow: visible; background: #fff; }
+html:has(.lx) { height: auto; overflow: visible; scroll-behavior: smooth; color-scheme: dark; }
+body:has(.lx) { height: auto; overflow: visible; background: #000; }
 @media (prefers-reduced-motion: reduce) { html:has(.lx) { scroll-behavior: auto; } }
 
 .lx {
-  /* One fixed palette, after nasiko.com: white content, plum-black ink, warm hairlines, gold. */
-  --bg: #ffffff;
-  --bg-2: #f7f5f3;
-  --surface: #ffffff;
-  --sunken: #f7f5f3;
-  --ink: #1a0a10;
-  --ink-2: #44363b;
-  --muted: #6e6468;
-  --line: #ece8e4;
-  --line-2: #d9d3cd;
-  --clay: #b8862b;
-  --clay-strong: #2a0f18;
-  --clay-text: #8a6418;
-  --clay-soft: rgb(201 160 74 / 0.14);
-  --sky: #3e6cc4;
-  --sky-soft: rgb(62 108 196 / 0.09);
-  --sage: #2f7d4a;
-  --ochre: #8a6418;
-  --ochre-soft: rgb(201 160 74 / 0.14);
-  --plum: #2a0f18;
-  --red: #c23b3b;
-  --night: #f7f5f3;
-  --night-2: #efebe7;
-  --night-line: #ece8e4;
-  --night-fg: #1a0a10;
-  --night-muted: #44363b;
-  --grad: linear-gradient(100deg, #8a6418 0%, #c9a04a 55%, #8a6418 100%);
-  --head-ink: #1a0a10;
-  --head-top: #1a0a10;
-  --head-bottom: #1a0a10;
-  --on-ink: #fff;
-  --nav-bg: rgb(255 255 255 / 0.9);
-  --dot: rgb(26 10 16 / 0.08);
-  --edge: #d9d3cd;
-  --grid-line: rgb(26 10 16 / 0.04);
-  --art-bg: rgb(255 255 255 / 0.75);
-  --heat-fill: #fbf3e2;
-  --tint-trace: #eef3fb;
-  --tint-cycles: #fcf0ef;
-  --tint-hotspots: #fbf5e8;
-  --shadow-deep: rgb(42 15 24 / 0.12);
-  --show-light: block;
-  --show-dark: none;
+  /* One fixed dark palette, Claude-like (2026-12-05): black canvas, cream ink, warm greys,
+     terracotta accent. Names kept from the light palette so the styles don't change. */
+  --bg: #000000;
+  --bg-2: #0f0e0d;
+  --surface: #0f0e0d;
+  --sunken: #161513;
+  --ink: #f3eee6;
+  --ink-2: #d2cbc0;
+  --muted: #a39c92;
+  --line: #262321;
+  --line-2: #3a3632;
+  --clay: #d97757;
+  --clay-strong: #e8926f;
+  --clay-text: #eca587;
+  --clay-soft: rgb(217 119 87 / 0.14);
+  --sky: #8fb5e3;
+  --sky-soft: rgb(143 181 227 / 0.1);
+  --sage: #86c49a;
+  --ochre: #e3b45e;
+  --ochre-soft: rgb(227 180 94 / 0.12);
+  --plum: #b4532f;
+  --red: #f0566a;
+  --night: #0f0e0d;
+  --night-2: #161513;
+  --night-line: #262321;
+  --night-fg: #f3eee6;
+  --night-muted: #d2cbc0;
+  --grad: linear-gradient(100deg, #d97757 0%, #eca587 55%, #d97757 100%);
+  --head-ink: #f3eee6;
+  --head-top: #f3eee6;
+  --head-bottom: #f3eee6;
+  --on-ink: #1a1612;
+  --nav-bg: rgb(0 0 0 / 0.85);
+  --dot: rgb(243 238 230 / 0.07);
+  --edge: #3a3632;
+  --grid-line: rgb(243 238 230 / 0.04);
+  --art-bg: rgb(15 14 13 / 0.75);
+  --heat-fill: #2a1812;
+  --tint-trace: #101722;
+  --tint-cycles: #22100f;
+  --tint-hotspots: #22180e;
+  --shadow-deep: rgb(0 0 0 / 0.6);
+  --show-light: none;
+  --show-dark: block;
 
   --sans: var(--font-brand-sans), "Google Sans Flex", ui-sans-serif, system-ui, sans-serif;
-  --serif: var(--sans);
+  --serif: var(--font-brand-serif), Georgia, "Times New Roman", serif;
   --mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -72,7 +72,7 @@ body:has(.lx) { height: auto; overflow: visible; background: #fff; }
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-.lx ::selection { background: rgb(226 194 126 / 0.5); color: var(--ink); }
+.lx ::selection { background: rgb(217 119 87 / 0.4); color: var(--ink); }
 /* Element resets sit in the base layer, so Tailwind utilities and @repomind/ui keep their own colours. */
 @layer base {
   :where(.lx) :where(a) { color: inherit; text-decoration: none; }

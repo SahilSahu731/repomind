@@ -34,6 +34,12 @@ export interface ViewerProps {
   onStateChange?: (state: ViewerState, mode: "push" | "replace") => void;
   /** Bump to apply `initial` again (browser back and forward). */
   restoreKey?: number;
+  /** The view chosen outside the viewer (a page-level tab bar). Applied when it changes. */
+  view?: ViewName;
+  /** Called whenever the viewer's view changes, including from the command palette. */
+  onViewChange?: (view: ViewName) => void;
+  /** Hide the built-in view tabs when the host page renders its own. */
+  hideViewTabs?: boolean;
 }
 
 const FILTER_LABELS: Record<FilterName, string> = {
@@ -161,7 +167,16 @@ function PathPicker({ model, state, dispatch, path }: { model: GraphModel; state
 
 const NO_HOST: HostAdapter = {};
 
-export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateChange, restoreKey = 0 }: ViewerProps) {
+/** A 16 px line icon for the map controls. */
+function Icon({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+      <path d={d} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateChange, restoreKey = 0, view, onViewChange, hideViewTabs = false }: ViewerProps) {
   const model = useMemo(() => buildModel(graph), [graph]);
   const [state, rawDispatch] = useReducer(reduce, undefined, () => initial ?? initialState());
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -206,6 +221,18 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
     }
     onStateChange?.(state, lastMode.current);
   }, [state, onStateChange]);
+
+  // A page-level tab bar drives the view: apply it when it changes (not on mount, so the viewer's
+  // own first choice, like the outline on phones, wins and is reported back below).
+  const lastViewProp = useRef(view);
+  useEffect(() => {
+    if (view === undefined || view === lastViewProp.current) return;
+    lastViewProp.current = view;
+    if (view !== state.view) dispatch({ type: "view", view });
+  }, [view, state.view, dispatch]);
+  useEffect(() => {
+    onViewChange?.(state.view);
+  }, [state.view, onViewChange]);
 
   const hide = useMemo(() => hideOptions(state), [state]);
   const visible: VisibleGraph = useMemo(() => {
@@ -445,12 +472,25 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
 
   return (
     <div className={`rmv-root rmv-view-${state.view}${state.sel ? " rmv-has-details" : ""}`}>
-      <div className="rmv-toolbar">
-        <Tabs label="View" value={state.view} onChange={setView} tabs={VIEW_TABS} />
+      <div className={`rmv-toolbar${hideViewTabs ? " rmv-toolbar-bare" : ""}`}>
+        {hideViewTabs ? (
+          <button type="button" className="rmv-search" onClick={() => setPalette(true)} aria-keyshortcuts="Control+K Meta+K">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M10.5 10.5 14 14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            <span>Search files and commands</span>
+            <Kbd>⌘K</Kbd>
+          </button>
+        ) : (
+          <Tabs label="View" value={state.view} onChange={setView} tabs={VIEW_TABS} />
+        )}
         <div className="rmv-tools">
-          <Button size="sm" variant="ghost" onClick={() => setPalette(true)} aria-keyshortcuts="Control+K Meta+K">
-            Search <Kbd>⌘K</Kbd>
-          </Button>
+          {!hideViewTabs && (
+            <Button size="sm" variant="ghost" onClick={() => setPalette(true)} aria-keyshortcuts="Control+K Meta+K">
+              Search <Kbd>⌘K</Kbd>
+            </Button>
+          )}
           <DropdownMenu
             label="Filters"
             trigger={`Filters${FILTERS.some((f) => state.hide[f]) ? ` (${FILTERS.filter((f) => state.hide[f]).length} hidden)` : ""}`}
@@ -527,20 +567,25 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
             <>
               <Canvas layout={layout} highlight={highlight} onActivate={onActivate} onBackground={() => dispatch({ type: "select", path: null })} handle={canvas} label={repo ? `Dependency map of ${repo.owner}/${repo.repo}` : "Dependency map"} />
               <div className="rmv-controls" role="toolbar" aria-label="Map controls">
-                <button type="button" onClick={() => canvas.current?.zoomBy(1.25)} aria-label="Zoom in">
-                  +
+                <button type="button" onClick={() => canvas.current?.zoomBy(1.25)} aria-label="Zoom in" title="Zoom in">
+                  <Icon d="M8 3.5v9M3.5 8h9" />
                 </button>
-                <button type="button" onClick={() => canvas.current?.zoomBy(0.8)} aria-label="Zoom out">
-                  −
+                <button type="button" onClick={() => canvas.current?.zoomBy(0.8)} aria-label="Zoom out" title="Zoom out">
+                  <Icon d="M3.5 8h9" />
                 </button>
-                <button type="button" onClick={() => canvas.current?.fit()} aria-label="Fit to screen">
-                  ⤢
+                <button type="button" onClick={() => canvas.current?.fit()} aria-label="Fit to screen" title="Fit to screen">
+                  <Icon d="M3 6V3h3M10 3h3v3M13 10v3h-3M6 13H3v-3" />
                 </button>
-                <button type="button" onClick={() => dispatch({ type: "dir", dir: state.dir === "right" ? "down" : "right" })} aria-label={state.dir === "right" ? "Lay out top to bottom" : "Lay out left to right"}>
-                  {state.dir === "right" ? "↓" : "→"}
+                <button
+                  type="button"
+                  onClick={() => dispatch({ type: "dir", dir: state.dir === "right" ? "down" : "right" })}
+                  aria-label={state.dir === "right" ? "Lay out top to bottom" : "Lay out left to right"}
+                  title={state.dir === "right" ? "Lay out top to bottom" : "Lay out left to right"}
+                >
+                  {state.dir === "right" ? <Icon d="M8 3v10M4.5 9.5 8 13l3.5-3.5" /> : <Icon d="M3 8h10M9.5 4.5 13 8l-3.5 3.5" />}
                 </button>
-                <button type="button" onClick={() => dispatch({ type: "reset" })} aria-label="Reset view">
-                  ↺
+                <button type="button" onClick={() => dispatch({ type: "reset" })} aria-label="Reset view" title="Reset view">
+                  <Icon d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 3v2.5H6" />
                 </button>
               </div>
               <div className="rmv-legend">

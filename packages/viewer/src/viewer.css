@@ -2,7 +2,13 @@
 .rmv-root { display: flex; flex-direction: column; height: 100%; min-height: 0; color: var(--rm-text); font-family: var(--rm-font-sans); background: var(--rm-surface-sunken); }
 .rmv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--rm-border); background: var(--rm-surface); }
 .rmv-tools { display: flex; gap: 6px; align-items: center; }
-.rmv-subbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 6px 12px; font-size: 13px; border-bottom: 1px solid var(--rm-border); background: var(--rm-surface); }
+/* Host page renders the view tabs: a slim toolbar with a search pill on the left. */
+.rmv-toolbar-bare { padding: 8px 16px; background: var(--rm-bg); }
+.rmv-search { display: inline-flex; align-items: center; gap: 10px; height: 34px; min-width: min(360px, 100%); padding: 0 8px 0 12px; border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); background: var(--rm-surface); color: var(--rm-text-muted); font: 400 13px var(--rm-font-sans); cursor: pointer; transition: border-color var(--rm-dur-fast), color var(--rm-dur-fast); }
+.rmv-search:hover { border-color: var(--rm-border-strong); color: var(--rm-text-2); }
+.rmv-search span { flex: 1; text-align: start; }
+.rmv-search:focus-visible { outline: 2px solid var(--rm-accent-strong); outline-offset: 2px; }
+.rmv-subbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 6px 16px; font-size: 13px; border-bottom: 1px solid var(--rm-border); background: var(--rm-bg); }
 .rmv-crumbs { font-family: var(--rm-font-mono); font-size: 12px; }
 .rmv-focusbar { display: inline-flex; gap: 4px; align-items: center; }
 .rmv-chipbtn { border: 1px solid var(--rm-border); background: var(--rm-surface); color: var(--rm-text); border-radius: 999px; min-width: 26px; height: 24px; cursor: pointer; }
@@ -59,14 +65,15 @@
 .rmv-z2 .rmv-sub, .rmv-z1 .rmv-sub, .rmv-z0 .rmv-sub { display: none; }
 .rmv-z1 .rmv-file text, .rmv-z0 .rmv-file text, .rmv-z1 .rmv-package text, .rmv-z0 .rmv-package text { display: none; }
 .rmv-z0 .rmv-file, .rmv-z0 .rmv-package, .rmv-z0 .rmv-more { display: none; }
-.rmv-minimap { position: absolute; right: 12px; bottom: 12px; background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); cursor: pointer; }
+.rmv-minimap { position: absolute; right: 12px; bottom: 12px; background: var(--rm-surface-raised); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); cursor: pointer; }
 .rmv-mm-node { fill: var(--rm-border-strong); }
 .rmv-mm-view { fill: var(--rm-accent); fill-opacity: .12; stroke: var(--rm-accent-strong); stroke-width: 1; }
-.rmv-controls { position: absolute; right: 12px; bottom: 124px; display: flex; flex-direction: column; background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); overflow: hidden; }
-.rmv-controls button { width: 32px; height: 32px; border: 0; background: none; color: var(--rm-text); cursor: pointer; font-size: 16px; }
+.rmv-controls { position: absolute; right: 12px; bottom: 124px; display: flex; flex-direction: column; background: var(--rm-surface-raised); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-md); overflow: hidden; }
+.rmv-controls button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: none; color: var(--rm-text-2); cursor: pointer; }
+.rmv-controls button:hover { color: var(--rm-text); }
 .rmv-controls button + button { border-top: 1px solid var(--rm-border); }
 .rmv-controls button:hover { background: var(--rm-bg-subtle); }
-.rmv-legend { position: absolute; left: 12px; bottom: 12px; background: var(--rm-surface); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); font-size: 12px; }
+.rmv-legend { position: absolute; left: 12px; bottom: 12px; background: var(--rm-surface-raised); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); font-size: 12px; }
 .rmv-legend button { border: 0; background: none; color: var(--rm-text); padding: 6px 10px; cursor: pointer; font: inherit; font-weight: 600; }
 .rmv-legend ul { list-style: none; margin: 0; padding: 0 10px 8px; display: grid; gap: 4px; }
 .rmv-lg { display: inline-block; width: 16px; height: 10px; vertical-align: middle; border-radius: 3px; }

@@ -8,7 +8,7 @@ import { HERO_MAP } from "@/content/landing/heroMap";
  */
 export function AuthFrame({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <main id="auth-content" className="auth-main rm-light">
+    <main id="auth-content" className="auth-main">
       <aside className="auth-show" aria-hidden="true">
         <div className="auth-show-dots" />
         <Link href="/" className="auth-show-logo" tabIndex={-1}>
@@ -29,7 +29,7 @@ export function AuthFrame({ title, subtitle, children }: { title: string; subtit
               </span>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element -- real rendered map */}
-            <img src="/landing/hero-map-light.svg" alt="" width={720} height={226} />
+            <img src="/landing/hero-map-dark.svg" alt="" width={720} height={226} />
             <dl>
               <div>
                 <dd>{HERO_MAP.files}</dd>

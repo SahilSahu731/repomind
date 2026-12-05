@@ -64,7 +64,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
               Accounted for.
             </h2>
             <div className="mt-10 flex flex-wrap gap-3">
-              <Link href="/#search" className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[15px] font-medium text-ink transition-all hover:bg-white/90">
+              <Link href="/#search" className="group inline-flex items-center gap-2 rounded-full bg-cream px-6 py-3 text-[15px] font-medium text-coal transition-all hover:bg-cream/90">
                 Map a repo <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
               <a

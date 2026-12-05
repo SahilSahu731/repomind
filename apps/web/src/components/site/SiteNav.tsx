@@ -57,7 +57,7 @@ export function SiteNav({ stars, tone = "light" }: { stars: string | null; tone?
 
   return (
     <header
-      className={`sticky top-0 z-50 border-b transition-colors duration-500 ${dark ? "border-transparent bg-black text-white [--logo-cut:#000]" : "border-line bg-white/90 text-ink backdrop-blur-xl [--logo-cut:#fff]"}`}
+      className={`sticky top-0 z-50 border-b transition-colors duration-500 ${dark ? "border-transparent bg-black text-white [--logo-cut:#000]" : "border-line bg-black/85 text-ink backdrop-blur-xl [--logo-cut:#000]"}`}
     >
       <nav aria-label="Primary" className="mx-auto flex h-[60px] max-w-[1240px] items-center gap-8 px-5 md:px-8">
         <Link href="/" aria-label="RepoMind home" className="flex-none">
@@ -99,7 +99,7 @@ export function SiteNav({ stars, tone = "light" }: { stars: string | null; tone?
           )}
           <Link
             href="/#search"
-            className={`rounded-full px-4 py-[7px] text-[13px] font-medium transition-all duration-300 ${dark ? "bg-white text-ink hover:bg-white/90" : "bg-plum text-white hover:bg-plum-2"}`}
+            className={`rounded-full px-4 py-[7px] text-[13px] font-medium transition-all duration-300 ${dark ? "bg-cream text-coal hover:bg-cream/90" : "bg-plum text-white hover:bg-plum-2"}`}
           >
             Map a repo
           </Link>
@@ -116,7 +116,7 @@ export function SiteNav({ stars, tone = "light" }: { stars: string | null; tone?
           </button>
         </div>
       </nav>
-      <div id="site-menu" hidden={!open} className="border-t border-line bg-white px-5 pt-2 pb-6 text-ink lg:hidden">
+      <div id="site-menu" hidden={!open} className="border-t border-line bg-paper px-5 pt-2 pb-6 text-ink lg:hidden">
         <ul className="grid">
           {LINKS.map((l) => (
             <li key={l.href}>

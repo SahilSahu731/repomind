@@ -22,7 +22,7 @@ export function RecentMaps() {
     return (
       <EmptyState
         action={
-          <Link className="rm-btn rm-btn-secondary rm-btn-md" href="/">
+          <Link className="rm-btn rm-btn-secondary rm-btn-md" href="/dashboard#search">
             Map a repository
           </Link>
         }

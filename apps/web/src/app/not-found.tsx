@@ -8,10 +8,10 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 /** 02 §10.5: a short sentence, a link home, and a repo URL input. Both themes via the UI tokens. */
 export default function NotFound() {
   return (
-    <main id="main-content" className="rm-notfound rm-light">
+    <main id="main-content" className="rm-notfound">
       <div className="rm-notfound-card">
         <Link href="/" className="rm-notfound-brand" aria-label="RepoMind home">
-          <BrandMark className="rm-notfound-mark" />
+          <BrandMark tight className="rm-notfound-mark" />
           RepoMind
         </Link>
         <p className="rm-notfound-code">404 · Page not found</p>

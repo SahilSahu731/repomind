@@ -51,7 +51,7 @@ const STATS = [
 export function Proof() {
   const [ref, seen] = useInView<HTMLDivElement>(0.3);
   return (
-    <section aria-labelledby="proof-title" className="bg-white py-28 md:py-36">
+    <section aria-labelledby="proof-title" className="bg-black py-28 md:py-36">
       <Wrap>
         <Reveal className="mx-auto max-w-[860px] text-center">
           <Eyebrow>Exact, not estimated</Eyebrow>
@@ -73,7 +73,7 @@ export function Proof() {
                     <span className="text-ink-2">{b.t}</span>
                     <span className="font-hm-mono font-medium text-ink">{b.label}</span>
                   </div>
-                  <div className="h-3 overflow-hidden rounded-full bg-white ring-1 ring-line">
+                  <div className="h-3 overflow-hidden rounded-full bg-paper ring-1 ring-line">
                     <div
                       className={`h-full origin-left rounded-full transition-transform duration-[1400ms] ease-out-expo ${b.none ? "bg-line-2" : "bg-gradient-to-r from-gold to-gold-2"}`}
                       style={{ width: `${b.v}%`, transform: seen ? "scaleX(1)" : "scaleX(0)", transitionDelay: `${i * 160}ms` }}
@@ -153,7 +153,7 @@ const LENSES: { key: LensKey; name: string; I: typeof MapIcon; title: string; bo
 
 export function Lenses() {
   return (
-    <section id="lenses" aria-labelledby="lenses-title" className="scroll-mt-16 border-t border-line bg-white py-28 md:py-36">
+    <section id="lenses" aria-labelledby="lenses-title" className="scroll-mt-16 border-t border-line bg-black py-28 md:py-36">
       <Wrap>
         <div className="grid items-end gap-8 md:grid-cols-[1.4fr_1fr] md:gap-16">
           <Reveal>
@@ -174,14 +174,14 @@ export function Lenses() {
             <Reveal key={l.key} delay={(i % 2) * 120}>
               <article className="group">
                 <div className={`relative overflow-hidden rounded-[28px] p-5 transition-transform duration-700 ease-out-expo group-hover:-translate-y-1 md:p-8 ${l.bg}`}>
-                  <div className="overflow-hidden rounded-[18px] bg-white shadow-[0_30px_60px_-30px_rgba(42,15,24,.35)] ring-1 ring-black/5 transition-transform duration-700 ease-out-expo group-hover:scale-[1.015]">
+                  <div className="overflow-hidden rounded-[18px] bg-paper shadow-[0_30px_60px_-30px_rgba(0,0,0,.8)] ring-1 ring-line transition-transform duration-700 ease-out-expo group-hover:scale-[1.015]">
                     <div className="flex items-center gap-2 border-b border-line px-4 py-2.5">
                       <l.I className="size-3.5 text-gold-ink" aria-hidden />
                       <span className="text-[12px] font-medium text-ink">{l.name}</span>
                       <span className="font-hm-mono ml-auto text-[10.5px] text-dim">example project</span>
                     </div>
                     <div className="px-2 py-1">
-                      <LensGraph lens={l.key} theme="light" id={`lens-${l.key}`} />
+                      <LensGraph lens={l.key} theme="dark" id={`lens-${l.key}`} />
                     </div>
                   </div>
                 </div>
@@ -213,8 +213,8 @@ const DEMO: { key: LensKey; name: string; q: string; legend: [string, string][] 
   { key: "map", name: "Map", q: "The whole repo at a glance: folders first, then files, imports flowing between them.", legend: [["#ffffff", "import"]] },
   { key: "trace", name: "Trace", q: "lib/session.ts: what it imports, and every file that imports it.", legend: [["#7aa8f0", "imported by"], ["#e2b65c", "imports"]] },
   { key: "cycles", name: "Cycles", q: "Two loops found. Each is drawn as a ring so it never relies on colour alone.", legend: [["#f07070", "on a cycle"]] },
-  { key: "hotspots", name: "Hotspots", q: "lib/utils.ts has the most dependents. Read it first, test it hardest.", legend: [["#e2c27e", "dependents"]] },
-  { key: "paths", name: "Paths", q: "app/page.tsx reaches lib/utils.ts in three hops.", legend: [["#e2c27e", "shortest import chain"]] },
+  { key: "hotspots", name: "Hotspots", q: "lib/utils.ts has the most dependents. Read it first, test it hardest.", legend: [["#e8926f", "dependents"]] },
+  { key: "paths", name: "Paths", q: "app/page.tsx reaches lib/utils.ts in three hops.", legend: [["#e8926f", "shortest import chain"]] },
 ];
 const CYCLE_MS = 5200;
 
@@ -229,7 +229,7 @@ export function Demo() {
   }, [i, auto, seen]);
   const d = DEMO[i]!;
   return (
-    <section aria-labelledby="demo-title" className="bg-white pb-28 md:pb-36">
+    <section aria-labelledby="demo-title" className="bg-black pb-28 md:pb-36">
       <Wrap>
         <div ref={ref} className="relative overflow-hidden rounded-[32px] bg-black text-white">
           <div className="hm-dots pointer-events-none absolute inset-0 opacity-70" aria-hidden />
@@ -294,7 +294,7 @@ export function OpenSource() {
   return (
     <section aria-labelledby="oss-title" className="relative overflow-hidden bg-plum text-white">
       <div className="hm-dots pointer-events-none absolute inset-0" aria-hidden />
-      <div className="pointer-events-none absolute -top-40 left-1/3 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(226,194,126,.18),transparent)]" aria-hidden />
+      <div className="pointer-events-none absolute -top-40 left-1/3 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(217,119,87,.18),transparent)]" aria-hidden />
       <Wrap className="relative grid items-center gap-14 py-28 md:py-32 lg:grid-cols-2">
         <Reveal>
           <Eyebrow dark>Open source</Eyebrow>
@@ -307,7 +307,7 @@ export function OpenSource() {
             The parser, the resolver and the map are open source. If an arrow looks wrong, you can see exactly why, file an issue, or fix it yourself.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <a href={siteConfig.links.github} target="_blank" rel="noreferrer" className={`${pill} bg-white text-ink hover:shadow-[0_0_0_4px_rgba(255,255,255,.14)]`}>
+            <a href={siteConfig.links.github} target="_blank" rel="noreferrer" className={`${pill} bg-cream text-coal hover:shadow-[0_0_0_4px_rgba(255,255,255,.14)]`}>
               <Github className="size-4" aria-hidden /> View on GitHub
             </a>
             <Link href="/-/docs/getting-started" className={`${pill} border border-white/25 text-white hover:border-white/60`}>
@@ -377,7 +377,7 @@ export function Everywhere({ host }: { host: string }) {
           </Reveal>
         </div>
         <Reveal className="mt-14">
-          <div className="overflow-hidden rounded-[28px] border border-line bg-white shadow-[0_30px_80px_-50px_rgba(42,15,24,.3)]">
+          <div className="overflow-hidden rounded-[28px] border border-line bg-paper shadow-[0_30px_80px_-50px_rgba(0,0,0,.8)]">
             <div className="font-hm-mono hidden grid-cols-[1.1fr_2fr_1.3fr_130px] gap-6 border-b border-line px-8 py-4 text-[11px] tracking-[0.12em] text-dim uppercase md:grid">
               <span>Surface</span>
               <span>What it does</span>
@@ -434,7 +434,7 @@ export function Parsed() {
   const [i, setI] = useState(0);
   const go = (d: number) => setI((v) => (v + d + PARSED.length) % PARSED.length);
   return (
-    <section aria-labelledby="parsed-title" aria-roledescription="carousel" className="overflow-hidden bg-white py-28 md:py-36">
+    <section aria-labelledby="parsed-title" aria-roledescription="carousel" className="overflow-hidden bg-black py-28 md:py-36">
       <Wrap>
         <div className="flex flex-wrap items-end justify-between gap-8">
           <Reveal>
@@ -461,14 +461,14 @@ export function Parsed() {
               aria-roledescription="slide"
               aria-label={`${n + 1} of ${PARSED.length}: ${p.n}`}
               aria-hidden={n < i || undefined}
-              className={`flex w-[min(420px,82vw)] flex-none flex-col rounded-[28px] border p-8 transition-all duration-700 ${n === i ? "border-ink/15 bg-mist" : "border-line bg-white"} ${n < i ? "opacity-0" : ""}`}
+              className={`flex w-[min(420px,82vw)] flex-none flex-col rounded-[28px] border p-8 transition-all duration-700 ${n === i ? "border-ink/15 bg-mist" : "border-line bg-paper"} ${n < i ? "opacity-0" : ""}`}
             >
-              <span className="grid size-11 place-items-center rounded-2xl bg-white ring-1 ring-line">
+              <span className="grid size-11 place-items-center rounded-2xl bg-black ring-1 ring-line">
                 <p.I className="size-5 text-gold-ink" aria-hidden />
               </span>
               <h3 className="mt-10 text-[22px] font-medium tracking-[-0.02em] text-ink">{p.n}</h3>
               <p className="mt-3 flex-1 text-[15px] leading-relaxed text-ink-2">{p.d}</p>
-              <code className="font-hm-mono mt-8 block truncate rounded-xl bg-plum px-4 py-3 text-[12.5px] text-gold-2">{p.code}</code>
+              <code className="font-hm-mono mt-8 block truncate rounded-xl bg-black px-4 py-3 text-[12.5px] text-gold-2 ring-1 ring-line">{p.code}</code>
             </article>
           ))}
         </div>
@@ -507,7 +507,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
 export function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   return (
-    <section aria-labelledby="faq-title" className="border-t border-line bg-white py-28 md:py-36">
+    <section aria-labelledby="faq-title" className="border-t border-line bg-black py-28 md:py-36">
       <Wrap className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <Reveal>
           <Eyebrow>FAQ</Eyebrow>

@@ -5,16 +5,21 @@ import { Badge, Path } from "@repomind/ui";
 import type { SnapshotView } from "@/lib/apiV1/views";
 import type { MapStatus } from "@/lib/map/status";
 import { AccountMenu } from "@/components/AccountMenu";
-import { MapClient } from "./MapClient";
+import { MapWorkspace } from "./MapWorkspace";
+import { RepoOverview } from "./RepoOverview";
+import { tabFromSearch } from "./repoTab";
+import type { RepoTabItem } from "./RepoTabs";
 import "@repomind/viewer/viewer.css";
 import "./map.css";
 
 /**
- * Server shell for every map URL shape (RM-0604): top bar, summary strip, "Start here", and plain
- * HTML facts for crawlers and people without JavaScript. The interactive map mounts in the stage.
+ * Server shell for every map URL shape (RM-0604): a GitHub-style repository header and tabs.
+ * Overview holds the plain HTML facts (for crawlers and people without JavaScript); the other
+ * tabs are the interactive viewer's views.
  */
 
-const n = (v: number) => v.toLocaleString("en-US");
+/** 12,345 → 12.3k, like GitHub's star counter. */
+const compact = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(v >= 10_000 ? 0 : 1)}k` : String(v));
 
 /** The ready snapshot the page can describe: the current commit's, else the latest ready one. */
 export function describedSnapshot(status: MapStatus): SnapshotView | null {
@@ -23,130 +28,104 @@ export function describedSnapshot(status: MapStatus): SnapshotView | null {
   return snapshot?.status === "ready" ? snapshot : latestReady;
 }
 
-function topFolders(paths: string[]): Array<[string, number]> {
-  const counts = new Map<string, number>();
-  for (const p of paths) {
-    const parts = p.split("/");
-    const dir = parts.length > 2 ? parts.slice(0, 2).join("/") : parts.length > 1 ? parts[0]! : "(root)";
-    counts.set(dir, (counts.get(dir) ?? 0) + 1);
-  }
-  return [...counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 5);
-}
+type Search = Record<string, string | string[] | undefined>;
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-export function MapShell({ route, status }: { route: MapRoute; status: MapStatus }) {
+export function MapShell({ route, status, search = {} }: { route: MapRoute; status: MapStatus; search?: Search }) {
   const where = route.kind === "commit" ? route.sha.slice(0, 7) : route.kind === "repo" ? null : route.rest;
   const snap = describedSnapshot(status);
   const stats = snap?.stats ?? null;
-  const fullName = `${route.owner}/${route.repo}`;
   const info = status.kind === "ok" ? status.status : null;
   const refLabel = info ? info.ref : status.ref || null;
   const sha = snap?.commitSha ?? info?.commitSha ?? null;
-  const pathFiles = stats ? [...stats.hotspots.map((h) => h.path), ...stats.entryPointPaths] : [];
+  const githubUrl = gitHubUrlFor(route);
+  const repository = info?.repository ?? null;
+
+  const tabs: RepoTabItem[] = [
+    { id: "overview", label: "Overview" },
+    { id: "map", label: "Map" },
+    { id: "outline", label: "Files", count: stats?.files ?? null },
+    { id: "cycles", label: "Cycles", count: stats?.cycles ?? null },
+    { id: "hotspots", label: "Hotspots" },
+    { id: "entries", label: "Entry points", count: stats?.entryPoints ?? null },
+    { id: "path", label: "Path finder" },
+  ];
 
   return (
-    <main className="rm-map-shell" data-kind={route.kind}>
+    <main className="rm-map-shell rm-dark-default" data-kind={route.kind}>
       <header className="rm-map-head">
         <Link href="/" className="rm-map-home" aria-label="RepoMind home">
           <Logo size={20} />
         </Link>
-        <h1 className="rm-map-title">
-          <span>{route.owner}</span>
-          <span aria-hidden="true"> / </span>
-          <strong>{route.repo}</strong>
-        </h1>
-        {(refLabel || sha) && (
-          <span className="rm-map-ref">
-            {refLabel && <Badge tone="neutral">{refLabel}</Badge>}
-            {sha && <code title={sha}>{sha.slice(0, 7)}</code>}
-          </span>
-        )}
+        <div className="rm-map-titlewrap">
+          <svg className="rm-map-repoicon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M3.5 2.5h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8zM3.5 11h9M5.5 2.5v8.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+          </svg>
+          <h1 className="rm-map-title">
+            <a href={`https://github.com/${route.owner}`} rel="noopener">
+              {route.owner}
+            </a>
+            <span aria-hidden="true"> / </span>
+            <Link href={`/${route.owner}/${route.repo}`}>
+              <strong>{route.repo}</strong>
+            </Link>
+          </h1>
+          {repository && <Badge tone="neutral">{repository.isPrivate ? "Private" : "Public"}</Badge>}
+          {repository?.archived && <Badge tone="warning">Archived</Badge>}
+        </div>
+        <div className="rm-map-actions">
+          {(refLabel || sha) && (
+            <span className="rm-map-ref" title={sha ?? undefined}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M5 3v10M5 3a1.5 1.5 0 1 0 0 .01M11 6a1.5 1.5 0 1 0 0 .01M11 7.5c0 2.5-6 1.5-6 4.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+              </svg>
+              {refLabel && <span>{refLabel}</span>}
+              {sha && <code>{sha.slice(0, 7)}</code>}
+            </span>
+          )}
+          {repository?.stars != null && (
+            <a className="rm-map-stars" href={githubUrl} rel="noopener" aria-label={`${repository.stars.toLocaleString("en-US")} stars on GitHub`}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="m8 2 1.8 3.7 4 .6-2.9 2.8.7 4L8 11.2 4.4 13.1l.7-4L2.2 6.3l4-.6z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" />
+              </svg>
+              {compact(repository.stars)}
+            </a>
+          )}
+          <a className="rm-btn rm-btn-secondary rm-btn-sm rm-map-gh" href={githubUrl} rel="noopener">
+            View on GitHub
+          </a>
+          <AccountMenu />
+        </div>
         {where && (
-          <span className="rm-map-where">
+          <p className="rm-map-where">
             <Badge tone="neutral">{route.kind}</Badge> <Path path={where} />
-          </span>
+          </p>
         )}
-        <a className="rm-btn rm-btn-secondary rm-btn-sm" href={gitHubUrlFor(route)} rel="noopener">
-          View on GitHub
-        </a>
-        <AccountMenu />
       </header>
 
-      {stats && (
-        <p className="rm-map-strip" aria-label="Summary">
-          <span>{n(stats.files)} files</span>
-          <span>{n(stats.edges)} imports</span>
-          <span>{n(stats.packages)} packages</span>
-          <span>
-            {n(stats.cycles)} {stats.cycles === 1 ? "cycle" : "cycles"}
-          </span>
-          <span>{n(stats.entryPoints)} entry points</span>
-          {stats.frameworks.length > 0 && <span>{stats.frameworks.join(", ")}</span>}
-        </p>
-      )}
-
-      <section className="rm-map-stage" aria-label="Dependency map">
-        <MapClient
-          owner={route.owner}
-          repo={route.repo}
-          gitRef={route.kind === "commit" ? route.sha : status.ref}
-          path={status.path}
-          isFile={route.kind === "blob"}
-          initial={status}
-        />
-      </section>
-
-      {stats && (
-        <section className="rm-map-facts" aria-labelledby="facts-title">
-          <h2 id="facts-title">About this map of {fullName}</h2>
-          {info?.repository.description && <p>{info.repository.description}</p>}
-          <p>
-            {fullName} has {n(stats.files)} files ({n(stats.sourceFiles)} source files, {n(stats.loc)} lines) connected by {n(stats.edges)}{" "}
-            imports, and uses {n(stats.packages)} external packages. RepoMind found {n(stats.cycles)} dependency{" "}
-            {stats.cycles === 1 ? "cycle" : "cycles"} and {n(stats.entryPoints)} entry points.
-            {stats.truncated && " This repository hit an analysis limit, so the map is partial."}
-          </p>
-          <div className="rm-map-cards">
-            {stats.entryPointPaths.length > 0 && (
-              <div className="rm-card">
-                <h3>Start here</h3>
-                <ul>
-                  {stats.entryPointPaths.slice(0, 5).map((p) => (
-                    <li key={p}>
-                      <Link href={`/${fullName}/blob/${info?.ref ?? "HEAD"}/${p}`}>
-                        <code>{p}</code>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-            {stats.hotspots.length > 0 && (
-              <div className="rm-card">
-                <h3>Most imported files</h3>
-                <ol>
-                  {stats.hotspots.slice(0, 5).map((h) => (
-                    <li key={h.path}>
-                      <code>{h.path}</code> · imported by {n(h.fanIn)} files
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            )}
-            {pathFiles.length > 0 && (
-              <div className="rm-card">
-                <h3>Key folders</h3>
-                <ul>
-                  {topFolders(pathFiles).map(([dir]) => (
-                    <li key={dir}>
-                      <code>{dir}</code>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+      <MapWorkspace
+        initialTab={tabFromSearch((k) => first(search[k]))}
+        tabs={tabs}
+        owner={route.owner}
+        repo={route.repo}
+        gitRef={route.kind === "commit" ? route.sha : status.ref}
+        path={status.path}
+        isFile={route.kind === "blob"}
+        initial={status}
+        overview={
+          <RepoOverview
+            owner={route.owner}
+            repo={route.repo}
+            description={repository?.description ?? null}
+            stars={repository?.stars ?? null}
+            defaultBranch={repository?.defaultBranch ?? null}
+            gitRef={refLabel}
+            commitSha={sha}
+            stats={stats}
+            githubUrl={githubUrl}
+          />
+        }
+      />
     </main>
   );
 }

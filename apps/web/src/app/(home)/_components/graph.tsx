@@ -53,17 +53,17 @@ type Palette = {
 };
 
 const DARK: Palette = {
-  stroke: { dim: "rgba(255,255,255,.06)", base: "rgba(255,255,255,.24)", in: "#7aa8f0", out: "#e2b65c", red: "#f07070", path: "#e2c27e" },
+  stroke: { dim: "rgba(255,255,255,.06)", base: "rgba(255,255,255,.24)", in: "#8fb5e3", out: "#d97757", red: "#f0566a", path: "#e8926f" },
   node: {
-    on: { fill: "#15111a", stroke: "rgba(255,255,255,.18)", text: "rgba(255,255,255,.88)" },
-    dim: { fill: "#0c0a0d", stroke: "rgba(255,255,255,.06)", text: "rgba(255,255,255,.3)" },
-    focus: { fill: "#2a2110", stroke: "#e2b65c", text: "#fff" },
-    hot: { fill: "#2a2110", stroke: "#e2c27e", text: "#fff" },
-    red: { fill: "#2a1212", stroke: "#f07070", text: "#fff" },
-    path: { fill: "#2a2110", stroke: "#e2c27e", text: "#fff" },
+    on: { fill: "#141210", stroke: "rgba(255,255,255,.18)", text: "rgba(255,255,255,.88)" },
+    dim: { fill: "#0b0a09", stroke: "rgba(255,255,255,.06)", text: "rgba(255,255,255,.3)" },
+    focus: { fill: "#2a1812", stroke: "#d97757", text: "#fff" },
+    hot: { fill: "#2a1812", stroke: "#e8926f", text: "#fff" },
+    red: { fill: "#2a1016", stroke: "#f0566a", text: "#fff" },
+    path: { fill: "#2a1812", stroke: "#e8926f", text: "#fff" },
   },
-  glow: "#e2c27e",
-  badge: "#e2c27e",
+  glow: "#e8926f",
+  badge: "#e8926f",
   badgeText: "#1a0a10",
 };
 
@@ -73,11 +73,11 @@ const LIGHT: Palette = {
     on: { fill: "#ffffff", stroke: "#d9d3cd", text: "#1a0a10" },
     dim: { fill: "#faf9f7", stroke: "#ece8e4", text: "rgba(26,10,16,.32)" },
     focus: { fill: "#fbf3e2", stroke: "#b8862b", text: "#1a0a10" },
-    hot: { fill: "#fbf3e2", stroke: "#c9a04a", text: "#1a0a10" },
+    hot: { fill: "#fbf3e2", stroke: "#d97757", text: "#1a0a10" },
     red: { fill: "#fcecec", stroke: "#c23b3b", text: "#1a0a10" },
     path: { fill: "#fbf3e2", stroke: "#b8862b", text: "#1a0a10" },
   },
-  glow: "#e2c27e",
+  glow: "#e8926f",
   badge: "#2a0f18",
   badgeText: "#fff",
 };

@@ -65,7 +65,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "light",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({
@@ -84,7 +84,7 @@ export default function RootLayout({
         {/* Apply the stored theme before first paint (no flash). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body className="min-h-full bg-background text-foreground">
+      <body className="rm-dark-default min-h-full bg-background text-foreground">
         <Providers>{children}</Providers>
       </body>
     </html>

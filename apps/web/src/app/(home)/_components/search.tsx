@@ -49,7 +49,7 @@ export function RepoSearch({ host, tone = "dark" }: { host: string; tone?: "dark
         className={`flex items-center gap-2 rounded-full p-1.5 pl-5 ring-1 transition-all duration-300 ${
           dark
             ? `bg-white/[.06] focus-within:bg-white/[.09] ${invalid ? "ring-red-400/70" : "ring-white/15 focus-within:ring-white/40"}`
-            : `bg-white shadow-[0_12px_40px_-18px_rgba(42,15,24,.35)] ${invalid ? "ring-red-500/60" : "ring-line-2 focus-within:ring-ink/40"}`
+            : `bg-paper shadow-[0_12px_40px_-18px_rgba(0,0,0,.8)] ${invalid ? "ring-red-500/60" : "ring-line-2 focus-within:ring-ink/40"}`
         }`}
         onSubmit={(e) => {
           e.preventDefault();
@@ -93,7 +93,7 @@ export function RepoSearch({ host, tone = "dark" }: { host: string; tone?: "dark
         <button
           type="submit"
           className={`group inline-flex flex-none items-center gap-1.5 rounded-full px-5 py-2.5 text-[14px] font-medium transition-all duration-300 ${
-            dark ? "bg-white text-ink hover:shadow-[0_0_0_4px_rgba(255,255,255,.14)]" : "bg-plum text-white hover:shadow-[0_0_0_4px_rgba(201,160,74,.25)]"
+            dark ? "bg-cream text-coal hover:shadow-[0_0_0_4px_rgba(255,255,255,.14)]" : "bg-plum text-white hover:shadow-[0_0_0_4px_rgba(217,119,87,.25)]"
           }`}
         >
           {going ? "Opening…" : "Map it"} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />

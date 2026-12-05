@@ -1,7 +1,7 @@
 /*
- * Marketing site tokens (home, about, explore, docs, legal, status), after nasiko.com:
- * black hero and footer bands, white content, plum-black ink, warm hairlines, gold highlights,
- * medium-weight Google Sans Flex. Keyframes are prefixed `hm-`.
+ * Marketing site tokens (home, about, explore, docs, legal, status). The names come from the
+ * old light palette; `.hm-root` below gives them dark values (2026-12-05): black canvas, cream
+ * ink, warm greys, terracotta accent, serif headlines. Keyframes are prefixed `hm-`.
  */
 @theme inline {
   --font-hm: var(--font-brand-sans), "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -20,6 +20,10 @@
   --color-gold: #c9a04a;
   --color-gold-2: #e2c27e;
   --color-gold-ink: #8a6418;
+  /* Dark-site surfaces (2026-12-05): cards and sections, inverse buttons, and text on them. */
+  --color-paper: #0f0e0d;
+  --color-cream: #f3eee6;
+  --color-coal: #1a1612;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -88,3 +92,27 @@
     transform: none;
   }
 }
+
+/* Dark, Claude-like: the light names mapped to dark values for every marketing page. */
+.hm-root {
+  --color-ink: #f3eee6;
+  --color-ink-2: #d2cbc0;
+  --color-dim: #a39c92;
+  --color-plum: #b4532f;
+  --color-plum-2: #a04a2a;
+  --color-line: #262321;
+  --color-line-2: #3a3632;
+  --color-mist: #161513;
+  --color-gold: #d97757;
+  --color-gold-2: #e8926f;
+  --color-gold-ink: #eca587;
+  color-scheme: dark;
+}
+/* Headlines in a serif, the way Claude sets them; UI text stays sans. */
+.hm-root :is(h1, h2),
+.auth-root :is(.auth-title, .auth-show-title) {
+  font-family: var(--font-brand-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+

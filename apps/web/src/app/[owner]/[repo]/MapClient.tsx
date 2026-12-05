@@ -7,7 +7,7 @@ import type { RepoGraph } from "@repomind/core/graph";
 import { Banner, Skeleton, ToastProvider, useToast } from "@repomind/ui";
 import type { HostAdapter } from "@repomind/viewer";
 import { rawSourceUrl } from "@repomind/viewer/links";
-import { stateFromParams, stateToParams, type ViewerState } from "@repomind/viewer/state";
+import { stateFromParams, stateToParams, type ViewerState, type ViewName } from "@repomind/viewer/state";
 import { detectSource, track, type EventName } from "@/lib/analytics";
 import { recordRecentMap } from "@/lib/recentMaps";
 import type { RepoStatus } from "@/lib/apiV1/service";
@@ -82,6 +82,9 @@ export interface MapClientProps {
   path: string;
   isFile: boolean;
   initial: MapStatus;
+  /** The view picked in the page's tab bar. */
+  view?: ViewName;
+  onViewChange?: (view: ViewName) => void;
 }
 
 export function MapClient(props: MapClientProps) {
@@ -95,7 +98,7 @@ export function MapClient(props: MapClientProps) {
   );
 }
 
-function MapFlow({ owner, repo, gitRef: ref, path, isFile, initial }: MapClientProps) {
+function MapFlow({ owner, repo, gitRef: ref, path, isFile, initial, view, onViewChange }: MapClientProps) {
   const qc = useQueryClient();
   const statusKey = useMemo(() => ["status", owner, repo, ref] as const, [owner, repo, ref]);
   const statusUrl = `${API}/repos/${owner}/${repo}${ref ? `?ref=${encodeURIComponent(ref)}` : ""}`;
@@ -212,6 +215,8 @@ function MapFlow({ owner, repo, gitRef: ref, path, isFile, initial }: MapClientP
         isFile={isFile}
         isPrivate={status.data.repository.isPrivate}
         emit={emit}
+        {...(view ? { view } : {})}
+        {...(onViewChange ? { onViewChange } : {})}
       />
     </>
   );
@@ -226,6 +231,8 @@ function GraphView({
   isFile,
   isPrivate,
   emit,
+  view,
+  onViewChange,
 }: {
   snapshot: SnapshotView;
   owner: string;
@@ -235,6 +242,8 @@ function GraphView({
   isFile: boolean;
   isPrivate: boolean;
   emit: (event: EventName, p?: Record<string, unknown>) => void;
+  view?: ViewName;
+  onViewChange?: (view: ViewName) => void;
 }) {
   const toast = useToast();
   const graph = useQuery({
@@ -316,6 +325,9 @@ function GraphView({
         initial={initial}
         restoreKey={restoreKey}
         onStateChange={onStateChange}
+        hideViewTabs={view !== undefined}
+        {...(view ? { view } : {})}
+        {...(onViewChange ? { onViewChange } : {})}
       />
     </div>
   );

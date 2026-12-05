@@ -23,7 +23,7 @@
 .rm-btn-secondary:hover:not(:disabled) { background: var(--rm-bg-subtle); }
 .rm-btn-ghost { background: transparent; color: var(--rm-text-2); }
 .rm-btn-ghost:hover:not(:disabled) { background: var(--rm-bg-subtle); color: var(--rm-text); }
-.rm-btn-accent { background: var(--rm-plum); color: var(--rm-text-inverse); }
+.rm-btn-accent { background: var(--rm-accent-strong); color: var(--rm-on-accent); }
 .rm-btn-accent:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--rm-accent-subtle); opacity: .92; }
 .rm-btn-danger { background: var(--rm-danger); color: #fff; }
 .rm-btn.is-loading .rm-btn-label { color: transparent; }

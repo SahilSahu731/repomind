@@ -15,6 +15,12 @@ export function isProtectedPath(pathname: string): boolean {
   return PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
 
+/** NextAuth's session cookies (plain and `__Secure-` on HTTPS). */
+const SESSION_COOKIES = ["next-auth.session-token", "__Secure-next-auth.session-token"];
+
+/** Signed-in people skip the landing page and go to their dashboard. */
+export const SIGNED_IN_HOME = "/dashboard";
+
 /** Where a signed-out visitor to a protected page goes: login, then back. */
 export function loginRedirectPath(pathname: string, search: string): string {
   return `/login?callbackUrl=${encodeURIComponent(pathname + search)}`;
@@ -93,6 +99,16 @@ export async function proxy(req: NextRequest) {
         { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": "30" } }
       );
     }
+  }
+
+  // The landing page is for visitors; signed-in people land on their dashboard. Only decode the
+  // session when a session cookie is present, so anonymous traffic pays nothing.
+  if (pathname === "/" && SESSION_COOKIES.some((name) => req.cookies.has(name))) {
+    const token = await getToken({ req, secret: env.NEXTAUTH_SECRET });
+    if (token?.id && token.githubUserId) {
+      return noStore(NextResponse.redirect(new URL(SIGNED_IN_HOME, req.url)));
+    }
+    return NextResponse.next();
   }
 
   if (isProtectedPath(pathname)) {

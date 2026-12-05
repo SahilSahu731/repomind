@@ -34,7 +34,7 @@ function Terminal({ host }: { host: string }) {
         <i className="size-2.5 rounded-full bg-white/15" />
         <i className="size-2.5 rounded-full bg-white/15" />
         <i className="size-2.5 rounded-full bg-white/15" />
-        <span className="font-hm-mono ml-2 text-[10.5px] tracking-[0.12em] text-white/40 uppercase">repomind · analysis</span>
+        <span className="font-hm-mono ml-2 text-[10.5px] tracking-[0.12em] text-white/60 uppercase">repomind · analysis</span>
       </div>
       <div className="font-hm-mono grid h-[150px] content-start gap-1.5 px-4 py-3.5 text-[11.5px] leading-snug" aria-hidden>
         {lines.slice(0, n).map((l) => (
@@ -52,14 +52,14 @@ function Terminal({ host }: { host: string }) {
 function ProductWindow({ host }: { host: string }) {
   const name = `${HERO_MAP.owner}/${HERO_MAP.repo}`;
   return (
-    <div className="overflow-hidden rounded-[20px] bg-white text-ink shadow-[0_50px_120px_-30px_rgba(226,194,126,.28)] ring-1 ring-white/10">
+    <div className="overflow-hidden rounded-[20px] bg-paper text-ink shadow-[0_50px_120px_-30px_rgba(217,119,87,.22)] ring-1 ring-white/10">
       <div className="flex items-center gap-3 border-b border-line bg-mist px-4 py-3">
         <span className="flex gap-1.5" aria-hidden>
           <i className="size-2.5 rounded-full bg-line-2" />
           <i className="size-2.5 rounded-full bg-line-2" />
           <i className="size-2.5 rounded-full bg-line-2" />
         </span>
-        <span className="font-hm-mono flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-full bg-white px-3 py-1 text-[11.5px] text-dim ring-1 ring-line">
+        <span className="font-hm-mono flex min-w-0 flex-1 items-center gap-1.5 truncate rounded-full bg-black px-3 py-1 text-[11.5px] text-dim ring-1 ring-line">
           <Lock className="size-3 flex-none" aria-hidden />
           <span className="font-medium text-gold-ink">{host}</span>/{name}
         </span>
@@ -72,7 +72,7 @@ function ProductWindow({ host }: { host: string }) {
         </div>
         <div className="hidden gap-1 rounded-full bg-mist p-1 text-[11.5px] sm:flex" aria-hidden>
           {["Map", "Trace", "Cycles", "Hotspots"].map((t, i) => (
-            <span key={t} className={`rounded-full px-2.5 py-1 ${i === 0 ? "bg-white font-medium shadow-sm ring-1 ring-line" : "text-dim"}`}>
+            <span key={t} className={`rounded-full px-2.5 py-1 ${i === 0 ? "bg-paper font-medium text-ink ring-1 ring-line-2" : "text-dim"}`}>
               {t}
             </span>
           ))}
@@ -80,7 +80,7 @@ function ProductWindow({ host }: { host: string }) {
       </div>
       <div className="px-3 pt-2 pb-1">
         {/* eslint-disable-next-line @next/next/no-img-element -- real rendered map of shadcn-ui/taxonomy */}
-        <img src="/landing/hero-map-light.svg" alt={`Import map of ${name}: folders and the imports between them`} width={720} height={226} className="h-auto w-full" />
+        <img src="/landing/hero-map-dark.svg" alt={`Import map of ${name}: folders and the imports between them`} width={720} height={226} className="h-auto w-full" />
       </div>
       <dl className="grid grid-cols-4 border-t border-line text-center">
         {[
@@ -107,7 +107,7 @@ export function Hero({ host }: { host: string }) {
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-black text-white">
       <div className="hm-dots pointer-events-none absolute inset-0 -z-10 [mask-image:radial-gradient(70%_60%_at_75%_40%,#000,transparent)]" aria-hidden />
-      <div className="pointer-events-none absolute top-[10%] right-[-10%] -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(226,194,126,.16),transparent)] blur-2xl" aria-hidden />
+      <div className="pointer-events-none absolute top-[10%] right-[-10%] -z-10 size-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(217,119,87,.16),transparent)] blur-2xl" aria-hidden />
 
       <div className="mx-auto grid max-w-[1240px] items-center gap-14 px-5 pt-16 pb-20 md:px-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12 lg:pt-20 lg:pb-16">
         <div id="search" className="min-w-0 scroll-mt-24">
@@ -115,7 +115,7 @@ export function Hero({ host }: { host: string }) {
             href="/-/docs/accuracy-and-limits"
             className="animate-hm-in group mb-8 inline-flex max-w-full items-center gap-2.5 rounded-full py-1 pr-3 pl-1 text-[12.5px] text-white/70 ring-1 ring-white/12 transition-colors hover:text-white hover:ring-white/30"
           >
-            <span className="flex-none rounded-full bg-gold-2 px-2 py-0.5 text-[11px] font-medium text-ink">New</span>
+            <span className="flex-none rounded-full bg-gold-2 px-2 py-0.5 text-[11px] font-medium text-coal">New</span>
             <span className="truncate">99.95% import agreement on our 20-repo benchmark</span>
             <ArrowUpRight className="size-3.5 flex-none transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
           </Link>
