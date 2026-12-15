@@ -75,6 +75,26 @@ describe("layoutGraph", () => {
     for (const e of a.edges) expect(e.points.length).toBeGreaterThanOrEqual(2);
   });
 
+  it("bundles imports between folders into one routed edge per pair of folders, with counts", async () => {
+    const v = aggregate(g, { expanded: ["app", "lib", "ui"] });
+    const l = await layoutGraph(v, { hierarchy: "separate", cache: false });
+    // Within lib: routed by ELK. Across folders: drawn only on demand, carried by bundles.
+    expect(l.edges.find((e) => e.id === "f:lib/auth.ts>f:lib/db.ts")!.routed).toBeUndefined();
+    expect(l.edges.find((e) => e.id === "f:app/page.tsx>f:lib/db.ts")!.routed).toBe(false);
+    const appToLib = l.bundles.find((b) => b.from === "d:app" && b.to === "d:lib")!;
+    expect(appToLib.count).toBe(2);
+    expect([...appToLib.members].sort()).toEqual(["f:app/layout.tsx>f:lib/auth.ts", "f:app/page.tsx>f:lib/db.ts"]);
+    expect(appToLib.points.length).toBeGreaterThanOrEqual(2);
+    expect(l.bundles.find((b) => b.from === "d:app" && b.to === "d:ui")!.count).toBe(1);
+    // Every cross-folder import belongs to exactly one bundle.
+    const crossing = l.edges.filter((e) => e.routed === false).map((e) => e.id).sort();
+    expect(l.bundles.flatMap((b) => b.members).sort()).toEqual(crossing);
+    // Collapsed folders need no bundles: their edges are routed directly.
+    const flat = await layoutGraph(aggregate(g, { expanded: [] }), { hierarchy: "separate", cache: false });
+    expect(flat.bundles).toEqual([]);
+    expect(flat.edges.every((e) => e.routed === undefined)).toBe(true);
+  });
+
   it("reuses cached geometry for the same structure but returns the current node data", async () => {
     clearLayoutCache();
     const v1 = aggregate(g, { expanded: ["app"] });

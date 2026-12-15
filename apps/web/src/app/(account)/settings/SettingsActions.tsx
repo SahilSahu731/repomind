@@ -4,10 +4,6 @@ import { signOut } from "next-auth/react";
 import { useState } from "react";
 import { Button, ConfirmDialog } from "@repomind/ui";
 
-export function SignOutButton() {
-  return <Button onClick={() => void signOut({ callbackUrl: "/" })}>Sign out</Button>;
-}
-
 export function DangerZone() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -26,7 +22,7 @@ export function DangerZone() {
   };
   return (
     <div className="acct-row">
-      <Button variant="danger" onClick={() => setOpen(true)}>
+      <Button variant="danger" size="sm" onClick={() => setOpen(true)}>
         Delete account…
       </Button>
       {error && (

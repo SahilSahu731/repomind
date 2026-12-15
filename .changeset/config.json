@@ -16,6 +16,9 @@
     "@repomind/db",
     "@repomind/storage",
     "@repomind/github",
-    "@repomind/config"
+    "@repomind/config",
+    "@repomind/live",
+    "@repomind/app",
+    "@repomind/agent-bench"
   ]
 }

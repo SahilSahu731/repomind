@@ -15,6 +15,8 @@ export interface TarEntry {
   size?: number;
   linkpath?: string;
   mtime?: Date;
+  /** Permission bits in the header (default 0o644). */
+  mode?: number;
 }
 
 const TYPEFLAG: Record<TarType, string> = { file: "0", hardlink: "1", symlink: "2", char: "3", block: "4", dir: "5", fifo: "6" };
@@ -23,10 +25,10 @@ function octal(n: number, width: number): string {
   return n.toString(8).padStart(width - 1, "0") + "\0";
 }
 
-function header(name: string, typeflag: string, size: number, mtime: Date, linkpath = ""): Buffer {
+function header(name: string, typeflag: string, size: number, mtime: Date, linkpath = "", mode = 0o644): Buffer {
   const h = Buffer.alloc(512, 0);
   h.write(name.slice(0, 100), 0, "latin1");
-  h.write(octal(0o644, 8), 100, "latin1");
+  h.write(octal(mode, 8), 100, "latin1");
   h.write(octal(0, 8), 108, "latin1");
   h.write(octal(0, 8), 116, "latin1");
   h.write(octal(size, 12), 124, "latin1");
@@ -63,7 +65,7 @@ export function makeTarGz(entries: TarEntry[]): Buffer {
       const pax = Buffer.from(paxRecord("path", e.path) + (e.linkpath ? paxRecord("linkpath", e.linkpath) : ""));
       parts.push(header("PaxHeader", "x", pax.length, e.mtime ?? date), pad(pax));
     }
-    parts.push(header(needsPax ? "placeholder" : e.path, TYPEFLAG[type], size, e.mtime ?? date, e.linkpath ?? ""));
+    parts.push(header(needsPax ? "placeholder" : e.path, TYPEFLAG[type], size, e.mtime ?? date, e.linkpath ?? "", e.mode));
     if (size > 0) parts.push(pad(type === "file" && body.length === size ? body : Buffer.alloc(size)));
   }
   parts.push(Buffer.alloc(1024));

@@ -13,6 +13,13 @@ import { env } from "@/lib/env";
  */
 const POOL_MAX = process.env.VERCEL ? 1 : 5;
 
+/**
+ * Seconds to wait for a connection. postgres.js waits this long on every query while the database
+ * is unreachable, so it is short on the web (pages and the API must answer quickly). The worker
+ * keeps the 10 s default.
+ */
+const CONNECT_TIMEOUT_S = 4;
+
 const cache = globalThis as typeof globalThis & { __repomindDb?: { key: string; handle: DbHandle } };
 
 export function getRepomindDb(): DbHandle | null {
@@ -23,7 +30,7 @@ export function getRepomindDb(): DbHandle | null {
     const stale = cache.__repomindDb?.handle;
     cache.__repomindDb = {
       key,
-      handle: createDb({ url: env.DATABASE_URL, mode: "pooled", max: POOL_MAX, applicationName: "repomind-web" }),
+      handle: createDb({ url: env.DATABASE_URL, mode: "pooled", max: POOL_MAX, applicationName: "repomind-web", connectTimeoutSeconds: CONNECT_TIMEOUT_S }),
     };
     void stale?.close().catch(() => undefined);
   }

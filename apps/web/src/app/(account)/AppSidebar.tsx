@@ -2,222 +2,361 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { signOut, useSession } from "next-auth/react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { signOut } from "next-auth/react";
+import {
+  Activity,
+  BookMarked,
+  BookOpen,
+  ChevronsUpDown,
+  Compass,
+  GitPullRequest,
+  House,
+  LogIn,
+  LogOut,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Plus,
+  Settings,
+  UserRound,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { BrandMark } from "@/components/BrandMark";
 import { Logo } from "@/components/site/Logo";
+import { absoluteTime, useRecentMaps } from "@/lib/useRecentMaps";
+import { AccountDialogProvider, avatarUrl, useAccountDialog, type AccountProfile } from "./AccountDialog";
+import { SIDEBAR_COOKIE } from "./shell";
 
-/** Small 16 px line icons, drawn in `currentColor`. */
-function Icon({ d }: { d: ReactNode }) {
+
+const icon = (I: LucideIcon, size = 18) => <I size={size} strokeWidth={1.5} aria-hidden="true" />;
+
+type Item = { label: string; icon: LucideIcon; href?: string; soon?: boolean };
+
+const NAV: Item[] = [
+  { label: "Home", icon: House, href: "/dashboard" },
+  { label: "Explore", icon: Compass, href: "/explore" },
+  { label: "Repositories", icon: BookMarked, soon: true },
+  { label: "Pull requests", icon: GitPullRequest, soon: true },
+];
+
+/**
+ * The signed-in app frame: sidebar, page, and the Settings dialog. The sidebar collapses to an
+ * icon rail on wide screens (button or ⌘B / Ctrl+B) and is a drawer on phones.
+ */
+export function AppShell({ initialCollapsed, profile, children }: { initialCollapsed: boolean; profile: AccountProfile | null; children: ReactNode }) {
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
+
+  const toggle = useCallback(() => setCollapsed((c) => !c), []);
+
+  useEffect(() => {
+    document.cookie = `${SIDEBAR_COOKIE}=${collapsed ? "collapsed" : "open"}; path=/; max-age=31536000; samesite=lax`;
+  }, [collapsed]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggle();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [toggle]);
+
   return (
-    <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {d}
-    </svg>
+    // The dialog renders inside the root so it gets the app's dark-by-default tokens.
+    <div className="app-root rm-dark-default" data-collapsed={collapsed || undefined}>
+      <AccountDialogProvider profile={profile}>
+        <AppSidebar onToggle={toggle} profile={profile} />
+        <main id="main-content" className="acct-main">
+          {children}
+        </main>
+      </AccountDialogProvider>
+    </div>
   );
 }
 
-const ICONS = {
-  home: <path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5h-3.5V10h-3v3.5H3a.5.5 0 0 1-.5-.5V7Z" />,
-  map: (
-    <>
-      <rect x="2" y="2" width="4.5" height="4.5" rx="1" />
-      <rect x="9.5" y="9.5" width="4.5" height="4.5" rx="1" />
-      <path d="M6.5 4.25h3a2 2 0 0 1 2 2V9.5" />
-    </>
-  ),
-  explore: (
-    <>
-      <circle cx="8" cy="8" r="5.75" />
-      <path d="m10.5 5.5-1.5 3.5-3.5 1.5 1.5-3.5 3.5-1.5Z" />
-    </>
-  ),
-  repo: (
-    <>
-      <path d="M3.5 13V3a1 1 0 0 1 1-1h8v9.5h-8a1 1 0 0 0-1 1Zm0 0a1 1 0 0 0 1 1h8" />
-      <path d="M6 5h4" />
-    </>
-  ),
-  pr: (
-    <>
-      <circle cx="4" cy="3.5" r="1.5" />
-      <circle cx="4" cy="12.5" r="1.5" />
-      <circle cx="12" cy="12.5" r="1.5" />
-      <path d="M4 5v6M12 11V6.5a2 2 0 0 0-2-2H7.5m0 0L9 3m-1.5 1.5L9 6" />
-    </>
-  ),
-  docs: (
-    <>
-      <path d="M4 1.75h5.5L12.5 5v8.75a.5.5 0 0 1-.5.5H4a.5.5 0 0 1-.5-.5v-11.5a.5.5 0 0 1 .5-.5Z" />
-      <path d="M9.5 1.75V5h3M6 8.5h4M6 11h4" />
-    </>
-  ),
-  status: <path d="M1.75 8.5h2.5l1.5-4 3 8 1.75-4.5h3.75" />,
-  settings: (
-    <>
-      <circle cx="8" cy="8" r="2" />
-      <path d="M8 1.75v1.5M8 12.75v1.5M14.25 8h-1.5M3.25 8h-1.5M12.4 3.6l-1.05 1.05M4.65 11.35 3.6 12.4M12.4 12.4l-1.05-1.05M4.65 4.65 3.6 3.6" />
-    </>
-  ),
-  signout: <path d="M6 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1H6M10.5 11 13.5 8l-3-3M13.5 8H6" />,
-  menu: <path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" />,
-  close: <path d="m4 4 8 8M12 4l-8 8" />,
-};
-
-type Item = { label: string; icon: keyof typeof ICONS; href?: string; soon?: boolean };
-
-const SECTIONS: Array<{ title?: string; items: Item[] }> = [
-  {
-    items: [
-      { label: "Home", icon: "home", href: "/dashboard" },
-      { label: "Map a repo", icon: "map", href: "/dashboard#search" },
-      { label: "Explore", icon: "explore", href: "/explore" },
-    ],
-  },
-  {
-    title: "Workspace",
-    items: [
-      { label: "Repositories", icon: "repo", soon: true },
-      { label: "Pull requests", icon: "pr", soon: true },
-    ],
-  },
-  {
-    title: "Resources",
-    items: [
-      { label: "Docs", icon: "docs", href: "/-/docs" },
-      { label: "Status", icon: "status", href: "/-/status" },
-    ],
-  },
-];
-
-function NavItem({ item, current }: { item: Item; current: boolean }) {
+function NavLink({ item, current }: { item: Item; current: boolean }) {
   const body = (
     <>
-      <Icon d={ICONS[item.icon]} />
+      {icon(item.icon)}
       <span className="app-nav-label">{item.label}</span>
       {item.soon && <span className="app-soon">Soon</span>}
     </>
   );
   if (!item.href || item.soon) {
     return (
-      <span className="app-nav-item" aria-disabled="true" title="Coming soon">
+      <span className="app-nav-item" aria-disabled="true" data-tip={`${item.label} · coming soon`}>
         {body}
       </span>
     );
   }
   return (
-    <Link href={item.href} className="app-nav-item" aria-current={current ? "page" : undefined}>
+    <Link href={item.href} className="app-nav-item" aria-current={current ? "page" : undefined} data-tip={item.label}>
       {body}
     </Link>
   );
 }
 
-/** The signed-in user at the foot of the sidebar, with a sign-out button. */
-function UserRow() {
-  const { data, status } = useSession();
-  const user = data?.user;
-  if (status === "loading" || !user) return <div className="app-user app-user-skeleton" aria-hidden="true" />;
-  const name = user.name ?? user.githubUsername ?? "Account";
-  return (
-    <div className="app-user">
-      {user.image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- GitHub avatar, tiny and already sized.
-        <img src={`${user.image}${user.image.includes("?") ? "&" : "?"}s=64`} alt="" width={28} height={28} className="app-avatar" />
-      ) : (
-        <span className="app-avatar app-avatar-fallback" aria-hidden="true">
-          {name.slice(0, 1).toUpperCase()}
-        </span>
-      )}
-      <span className="app-user-text">
-        <span className="app-user-name">{name}</span>
-        {user.githubUsername && <span className="app-user-login">@{user.githubUsername}</span>}
-      </span>
-      <button type="button" className="app-icon-btn" onClick={() => void signOut({ callbackUrl: "/" })} aria-label="Sign out" title="Sign out">
-        <Icon d={ICONS.signout} />
-      </button>
-    </div>
-  );
-}
-
-/**
- * The app sidebar for signed-in pages: brand, navigation (with "Soon" placeholders for what S10
- * and S15 add), Settings, and the user. A fixed column on wide screens; a drawer on phones.
- */
-export function AppSidebar() {
+function AppSidebar({ onToggle, profile }: { onToggle: () => void; profile: AccountProfile | null }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const recent = useRecentMaps();
+  const [drawer, setDrawer] = useState(false);
   const panel = useRef<HTMLElement>(null);
-  const toggle = useRef<HTMLButtonElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
 
-  // Close the drawer when the route changes.
+  // Close the phone drawer when the route changes.
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
-    setOpen(false);
+    setDrawer(false);
   }
 
   useEffect(() => {
-    if (!open) return;
+    if (!drawer) return;
     panel.current?.querySelector<HTMLElement>("a, button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setOpen(false);
-        toggle.current?.focus();
+        setDrawer(false);
+        opener.current?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  }, [drawer]);
 
   return (
     <>
       <header className="app-mobilebar">
         <button
-          ref={toggle}
+          ref={opener}
           type="button"
           className="app-icon-btn"
           aria-label="Open navigation"
-          aria-expanded={open}
+          aria-expanded={drawer}
           aria-controls="app-sidebar"
-          onClick={() => setOpen(true)}
+          onClick={() => setDrawer(true)}
         >
-          <Icon d={ICONS.menu} />
+          {icon(Menu)}
         </button>
-        <Link href="/dashboard" aria-label="RepoMind dashboard" className="app-brand">
+        <Link href="/dashboard" aria-label="RepoMind home" className="app-brand">
           <Logo size={20} />
         </Link>
       </header>
 
-      {open && <div className="app-scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
+      {drawer && <div className="app-scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
 
-      <aside id="app-sidebar" ref={panel} className="app-side" data-open={open || undefined} aria-label="App">
+      <aside id="app-sidebar" ref={panel} className="app-side" data-open={drawer || undefined} aria-label="App">
         <div className="app-side-head">
-          <Link href="/dashboard" aria-label="RepoMind dashboard" className="app-brand">
-            <Logo size={22} />
+          <Link href="/dashboard" aria-label="RepoMind home" className="app-brand app-brand-full">
+            <Logo size={20} />
           </Link>
-          <button type="button" className="app-icon-btn app-side-close" aria-label="Close navigation" onClick={() => setOpen(false)}>
-            <Icon d={ICONS.close} />
+          {/* Collapsed: the mark, which turns into the "open" icon on hover, like Claude's rail. */}
+          <button type="button" className="app-icon-btn app-rail-open" aria-label="Expand sidebar" aria-keyshortcuts="Control+B Meta+B" data-tip="Expand sidebar · Ctrl/⌘ B" onClick={onToggle}>
+            <BrandMark tight className="app-rail-mark" style={{ width: 20, height: 20 }} />
+            <span className="app-rail-icon">{icon(PanelLeftOpen)}</span>
+          </button>
+          <button type="button" className="app-icon-btn app-side-collapse" aria-label="Collapse sidebar" aria-keyshortcuts="Control+B Meta+B" title="Collapse sidebar (Ctrl/⌘ B)" onClick={onToggle}>
+            {icon(PanelLeftClose)}
+          </button>
+          <button type="button" className="app-icon-btn app-side-close" aria-label="Close navigation" onClick={() => setDrawer(false)}>
+            {icon(X)}
           </button>
         </div>
 
+        <Link
+          href="/dashboard#search"
+          className="app-nav-item app-new"
+          data-tip="Map a repo"
+          onClick={(e) => {
+            const input = document.querySelector<HTMLInputElement>("#search input");
+            if (pathname === "/dashboard" && input) {
+              e.preventDefault();
+              setDrawer(false);
+              input.focus();
+            }
+          }}
+        >
+          <span className="app-new-icon">{icon(Plus, 16)}</span>
+          <span className="app-nav-label">Map a repo</span>
+        </Link>
+
         <nav className="app-nav" aria-label="Main">
-          {SECTIONS.map((section, i) => (
-            <div key={section.title ?? i} className="app-nav-section">
-              {section.title && <p className="app-nav-title">{section.title}</p>}
-              <ul>
-                {section.items.map((item) => (
-                  <li key={item.label}>
-                    <NavItem item={item} current={item.href === pathname} />
+          <ul>
+            {NAV.map((item) => (
+              <li key={item.label}>
+                <NavLink item={item} current={item.href === pathname} />
+              </li>
+            ))}
+          </ul>
+
+          <div className="app-recents">
+            <p className="app-nav-title" id="app-recents-title">
+              Recents
+            </p>
+            {recent.length === 0 ? (
+              <p className="app-recents-empty">Maps you open show up here.</p>
+            ) : (
+              <ul aria-labelledby="app-recents-title">
+                {recent.slice(0, 10).map((m) => (
+                  <li key={`${m.owner}/${m.repo}`}>
+                    <Link href={`/${m.owner}/${m.repo}`} className="app-recent" title={`${m.owner}/${m.repo} · viewed ${absoluteTime(m.at)}`}>
+                      <span className="app-recent-owner">{m.owner}/</span>
+                      <span className="app-recent-repo">{m.repo}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </div>
-          ))}
+            )}
+          </div>
         </nav>
 
         <div className="app-side-foot">
-          <NavItem item={{ label: "Settings", icon: "settings", href: "/settings" }} current={pathname === "/settings"} />
-          <UserRow />
+          {profile ? <UserMenu profile={profile} /> : <SignedOutFoot />}
         </div>
       </aside>
     </>
+  );
+}
+
+/** Signed out: Sign in, and a gear for the settings that work without an account (Appearance). */
+function SignedOutFoot() {
+  const pathname = usePathname();
+  const openSettings = useAccountDialog();
+  return (
+    <div className="app-signin-row">
+      <Link href={`/login?callbackUrl=${encodeURIComponent(pathname || "/dashboard")}`} className="app-nav-item app-signin" data-tip="Sign in">
+        {icon(LogIn)}
+        <span className="app-nav-label">Sign in</span>
+      </Link>
+      <button type="button" className="app-icon-btn" aria-label="Settings" data-tip="Settings" onClick={() => openSettings("appearance")}>
+        {icon(Settings)}
+      </button>
+    </div>
+  );
+}
+
+type MenuEntry = { id: string; label: string; icon: LucideIcon; run: () => void; danger?: boolean } | { id: string; separator: true };
+
+/** The account button at the foot of the sidebar and its menu, which opens upward. */
+function UserMenu({ profile }: { profile: AccountProfile | null }) {
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const openSettings = useAccountDialog();
+  const name = profile?.name ?? profile?.login ?? "Account";
+
+  const close = useCallback((refocus = true) => {
+    setOpen(false);
+    if (refocus) button.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    menu.current?.querySelector<HTMLElement>("[role='menuitem']")?.focus();
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (!menu.current?.contains(t) && !button.current?.contains(t)) close(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open, close]);
+
+  const go = (href: string) => () => {
+    window.location.href = href;
+  };
+  const entries: MenuEntry[] = [
+    { id: "profile", label: "Profile", icon: UserRound, run: () => openSettings("profile") },
+    { id: "settings", label: "Settings", icon: Settings, run: () => openSettings("appearance") },
+    { id: "sep-1", separator: true },
+    { id: "docs", label: "Docs", icon: BookOpen, run: go("/-/docs") },
+    { id: "status", label: "Status", icon: Activity, run: go("/-/status") },
+    { id: "sep-2", separator: true },
+    { id: "signout", label: "Sign out", icon: LogOut, run: () => void signOut({ callbackUrl: "/" }), danger: true },
+  ];
+
+  const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const items = [...(menu.current?.querySelectorAll<HTMLElement>("[role='menuitem']") ?? [])];
+    const at = items.indexOf(document.activeElement as HTMLElement);
+    const focus = (i: number) => items[(i + items.length) % items.length]?.focus();
+    const target: Record<string, number> = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: items.length - 1 };
+    if (e.key in target) {
+      e.preventDefault();
+      focus(target[e.key]!);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+    } else if (e.key === "Tab") {
+      close(false);
+    }
+  };
+
+  return (
+    <div className="app-user-wrap">
+      {open && (
+        <div ref={menu} role="menu" aria-label={`Account menu for ${name}`} className="app-menu" onKeyDown={onMenuKey}>
+          <div className="app-menu-head">
+            <span className="app-menu-name">{name}</span>
+            <span className="app-menu-sub">{profile?.email ?? (profile ? `@${profile.login}` : "")}</span>
+          </div>
+          {entries.map((entry) =>
+            "separator" in entry ? (
+              <div key={entry.id} role="separator" className="app-menu-sep" />
+            ) : (
+              <button
+                key={entry.id}
+                type="button"
+                role="menuitem"
+                tabIndex={-1}
+                className={`app-menu-item${entry.danger ? " is-danger" : ""}`}
+                onClick={() => {
+                  close(false);
+                  entry.run();
+                }}
+              >
+                {icon(entry.icon, 16)}
+                {entry.label}
+                {entry.id === "settings" && (
+                  <kbd className="app-menu-kbd" aria-hidden="true">
+                    Ctrl/⌘ ,
+                  </kbd>
+                )}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+      <button
+        ref={button}
+        type="button"
+        className="app-user"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        data-tip={name}
+        onClick={() => setOpen((o) => !o)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            e.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        {profile?.image ? (
+          // eslint-disable-next-line @next/next/no-img-element -- GitHub avatar, tiny and already sized.
+          <img src={avatarUrl(profile.image, 64)} alt="" width={28} height={28} className="app-avatar" />
+        ) : (
+          <span className="app-avatar app-avatar-fallback" aria-hidden="true">
+            {name.slice(0, 1).toUpperCase()}
+          </span>
+        )}
+        <span className="app-user-text">
+          <span className="app-user-name">{name}</span>
+          <span className="app-user-login">{profile ? `@${profile.login}` : ""}</span>
+        </span>
+        <span className="app-user-chev">{icon(ChevronsUpDown, 16)}</span>
+      </button>
+    </div>
   );
 }

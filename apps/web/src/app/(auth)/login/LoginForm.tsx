@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
-import { Github, LoaderCircle } from "lucide-react";
+import { CircleNotch, GithubLogo } from "@phosphor-icons/react";
 import { AuthFrame } from "@/components/auth/AuthFrame";
 import { getCallbackPath } from "@/lib/authCallback";
 
@@ -43,25 +43,29 @@ export function LoginForm() {
 
   return (
     <AuthFrame
-      title="Your codebase, understood."
-      subtitle="Map the architecture, trace dependencies, and find where to start — in any repository."
+      title={
+        <>
+          Welcome to <span className="pf-faint">RepoMind.</span>
+        </>
+      }
+      subtitle="Sign in with GitHub to keep your maps and follow the repositories you care about."
     >
       <button
         type="button"
         onClick={loginWithGitHub}
         disabled={isSubmitting}
         aria-busy={isSubmitting}
-        className="auth-github"
+        className="pf-btn-brand pf-auth-github"
       >
-        {isSubmitting ? <LoaderCircle className="auth-spin" size={20} /> : <Github size={20} />}
+        {isSubmitting ? <CircleNotch className="pf-spin" size={20} aria-hidden /> : <GithubLogo size={20} weight="fill" aria-hidden />}
         {isSubmitting ? "Opening GitHub…" : "Continue with GitHub"}
       </button>
       {error && (
-        <p role="alert" className="auth-error">
+        <p role="alert" className="pf-auth-error">
           {error}
         </p>
       )}
-      <p className="auth-note">
+      <p className="pf-auth-note">
         Signing in only identifies you. Private repositories need a separate
         GitHub App installation, and you choose exactly which ones.
       </p>

@@ -1,0 +1,14 @@
+{
+  "id": "zustand-rehydrate-latest-state",
+  "repo": "zustand",
+  "kind": "bugfix",
+  "title": "onRehydrateStorage callback receives stale state",
+  "source": "https://github.com/pmndrs/zustand/commit/6213fc11bdf096301a82ae5c236b5a666a4ee3ca",
+  "prompt": "With the persist middleware, the callback returned by `onRehydrateStorage` receives the state as it was right after hydration. If a subscriber updates the store during hydration, the callback gets an outdated state. It must receive the latest state of the store.",
+  "check": {
+    "files": {
+      "tests/persistAsync.test.tsx": "check/tests__persistAsync.test.tsx.txt"
+    },
+    "command": "corepack pnpm exec vitest run tests/persistAsync.test.tsx"
+  }
+}

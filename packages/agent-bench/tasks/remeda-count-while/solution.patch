@@ -1,0 +1,76 @@
+diff --git a/packages/remeda/src/countWhile.ts b/packages/remeda/src/countWhile.ts
+new file mode 100644
+index 0000000..f642266
+--- /dev/null
++++ b/packages/remeda/src/countWhile.ts
+@@ -0,0 +1,58 @@
++/**
++ * Counts the elements at the start of the array that satisfy the predicate,
++ * stopping at the first one that doesn't.
++ *
++ * @param data - The array.
++ * @param predicate - The function called for each element.
++ * @signature
++ *    countWhile(data, predicate)
++ * @example
++ *    countWhile([1, 2, 10, 3], (x) => x < 5); //=> 2
++ * @dataFirst
++ * @category Array
++ */
++export function countWhile<T>(
++  data: readonly T[],
++  predicate: (item: T, index: number, data: readonly T[]) => boolean,
++): number;
++
++/**
++ * Counts the elements at the start of the array that satisfy the predicate,
++ * stopping at the first one that doesn't.
++ *
++ * @param predicate - The function called for each element.
++ * @signature
++ *    countWhile(predicate)(data)
++ * @example
++ *    pipe([1, 2, 10, 3], countWhile((x) => x < 5)); //=> 2
++ * @dataLast
++ * @category Array
++ */
++export function countWhile<T>(
++  predicate: (item: T, index: number, data: readonly T[]) => boolean,
++): (data: readonly T[]) => number;
++
++export function countWhile<T>(
++  dataOrPredicate: readonly T[] | Predicate<T>,
++  predicate?: Predicate<T>,
++): unknown {
++  return typeof dataOrPredicate === "function"
++    ? (data: readonly T[]) => countWhileImplementation(data, dataOrPredicate)
++    : countWhileImplementation(dataOrPredicate, predicate!);
++}
++
++type Predicate<T> = (item: T, index: number, data: readonly T[]) => boolean;
++
++function countWhileImplementation<T>(
++  data: readonly T[],
++  predicate: Predicate<T>,
++): number {
++  let count = 0;
++  for (const item of data) {
++    if (!predicate(item, count, data)) {
++      break;
++    }
++    count += 1;
++  }
++  return count;
++}
+diff --git a/packages/remeda/src/index.ts b/packages/remeda/src/index.ts
+index ed5b86a..6d221f6 100644
+--- a/packages/remeda/src/index.ts
++++ b/packages/remeda/src/index.ts
+@@ -11,6 +11,7 @@ export * from "./concat";
+ export * from "./conditional";
+ export * from "./constant";
+ export * from "./countBy";
++export * from "./countWhile";
+ export * from "./debounce";
+ export * from "./defaultTo";
+ export * from "./difference";

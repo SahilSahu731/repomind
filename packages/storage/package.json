@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "Artifact storage on R2/S3 (server-only).",
   "type": "module",
+  "license": "MIT",
   "sideEffects": false,
   "private": true,
   "exports": {

@@ -1,0 +1,35 @@
+{
+  "name": "@repomind/live",
+  "version": "0.0.0",
+  "description": "Local live process: file watcher, live graph host, session store, localhost HTTP/SSE (Node only).",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bench:mcp": "tsx bench/mcp.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@parcel/watcher": "^2.6.0",
+    "@repomind/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@repomind/config": "workspace:*",
+    "@types/node": "^22.19.0",
+    "eslint": "^9.39.1",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

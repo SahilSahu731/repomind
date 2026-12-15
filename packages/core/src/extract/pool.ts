@@ -49,7 +49,10 @@ export async function parseAll(
     maxParseBytes: options.maxParseBytes,
     maxImportsPerFile: options.maxImportsPerFile,
   };
-  const workers = Math.max(1, Math.min(Math.floor(options.concurrency) || 1, Math.ceil(jobs.length / BATCH_SIZE)));
+  const workers = Math.max(
+    1,
+    Math.min(Math.floor(options.concurrency) || 1, Math.ceil(jobs.length / BATCH_SIZE)),
+  );
   if (workers <= 1) {
     for (let i = 0; i < jobs.length; i++) {
       if (i % 256 === 0) {

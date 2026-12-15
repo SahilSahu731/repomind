@@ -4,7 +4,7 @@
  */
 
 /** Bump whenever the engine's output can change for the same input (05 §3.11). */
-export const ENGINE_COMPAT = 2;
+export const ENGINE_COMPAT = 3;
 
 export const GRAPH_FORMAT = "repomind-graph";
 export const GRAPH_VERSION = 1;
@@ -159,6 +159,7 @@ export const DIAGNOSTIC_CODES = [
   "UNRESOLVED_RELATIVE",
   "UNRESOLVED_ALIAS",
   "UNRESOLVED_WORKSPACE",
+  "BUILT_WORKSPACE_ENTRY",
   "DYNAMIC_EXPRESSION",
   "UNSUPPORTED_PATTERN",
   "TSCONFIG_EXTENDS_MISSING",

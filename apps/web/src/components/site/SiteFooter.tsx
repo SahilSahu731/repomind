@@ -9,9 +9,10 @@ const COLS: { title: string; links: L[] }[] = [
   {
     title: "Product",
     links: [
+      { t: "For coding agents", href: "/#agents" },
+      { t: "Health checks", href: "/#flags" },
       { t: "Map a repo", href: "/#search" },
       { t: "Explore maps", href: "/explore" },
-      { t: "Lenses", href: "/#lenses" },
       { t: "About", href: "/about" },
     ],
   },
@@ -83,7 +84,7 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           <div className="col-span-2 md:col-span-1">
             <Logo size={22} />
             <p className="font-hm-mono mt-6 text-[11px] tracking-[0.14em] text-gold-2 uppercase">What it is</p>
-            <p className="mt-2 max-w-[280px] text-[14px] leading-relaxed text-white/65">{siteConfig.tagline} Exact import maps of public GitHub repositories, free and open source.</p>
+            <p className="mt-2 max-w-[280px] text-[14px] leading-relaxed text-white/65">The exact import graph of your code, for the agents that write it and the people who review it. Free and open source.</p>
           </div>
           {COLS.map((c) => (
             <nav key={c.title} aria-label={c.title}>

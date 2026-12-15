@@ -1,8 +1,4 @@
-## Ticket
-
-RM-XXXX · <title> (link to the stage file)
-
-## What changed
+## What changed and why
 
 -
 
@@ -12,10 +8,9 @@ RM-XXXX · <title> (link to the stage file)
 
 ## Checklist
 
-- [ ] "Done when" boxes in the ticket are all true
-- [ ] Tests added or updated
-- [ ] Docs in roadmap/ updated (if behavior or interfaces changed)
-- [ ] ENGINE_COMPAT bumped (if engine output changed)
-- [ ] New env vars documented (.env.example + 05 §19)
-- [ ] Security checklist (07 §9) done, if this touches auth, webhooks, fetching, or rendering
-- [ ] Screenshots or recording (UI changes)
+- [ ] `pnpm check` passes
+- [ ] Tests added or updated; a bug fix has a test that failed before it
+- [ ] Docs updated, if behavior changed
+- [ ] `ENGINE_COMPAT` bumped, if engine output changed
+- [ ] `pnpm changeset` run, if a published package changed
+- [ ] Screenshots, if the interface changed

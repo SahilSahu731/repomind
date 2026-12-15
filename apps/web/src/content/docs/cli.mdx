@@ -1,0 +1,210 @@
+The `repomind` command line runs the engine on your machine. It needs Node.js 22.5 or later; `npx` runs it without installing anything.
+
+```bash
+npx repomind --help
+```
+
+On its own, it opens the map of the current folder:
+
+```bash
+npx repomind
+```
+
+Every command except `diff` takes an optional folder (the current one by default).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `repomind [dir]` | Opens the live map of the folder in your browser. `repomind open` does the same |
+| `repomind init [dir]` | Sets the repository up for coding agents: MCP config, agent instructions, and with `--ci` a pull request check |
+| `repomind mcp [dir]` | Runs the MCP server over stdio for your coding agent. See [Coding agents](/-/docs/coding-agents) |
+| `repomind live [dir]` | Watches the repository: a live map in your browser, plus every structural change and problem as it happens |
+| `repomind overview [dir]` | Prints a token-budgeted overview: layers, areas, core files, entry points, cycles |
+| `repomind export [dir]` | Writes the graph as JSON, or a diagram as SVG, PNG, Mermaid or DOT |
+| `repomind diff <base> [head]` | Structure changes between two git refs, or between one and your working tree |
+| `repomind dupes [dir]` | Lists near-duplicate functions: the same code under different names |
+| `repomind report [dir]` | Problems and structural changes since the latest agent session, a session id, or a git ref |
+| `repomind check [dir]` | Import cycles and broken imports; with `--base`, every problem a change introduced |
+| `repomind fix [dir]` | The problems since the latest session (or `--since` a session id or git ref) as an instruction to paste into an agent |
+| `repomind hooks install [dir]` | Adds Claude Code hooks: sessions follow Claude's, problems go back to Claude after each edit. See [Coding agents](/-/docs/coding-agents#hooks-problems-come-back-without-asking) |
+| `repomind hook <event> [dir]` | What those hooks call, with the hook's JSON on stdin. Always exits 0 |
+
+Global options: `-h, --help`, `-v, --version`, `--no-color` (`NO_COLOR` is respected too).
+
+## open
+
+```bash
+npx repomind                  # this folder
+npx repomind ../other-repo
+```
+
+Analyzes the folder, opens its map in your browser and keeps the map current until you press Ctrl+C. Select a file to read its source or open it in your editor.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--port <n>` | `4400` | Falls back to a free port when taken |
+| `--no-open` | off | Print the link instead of opening a browser |
+| `--editor <name>` | `vscode` | Editor for **Open file**: `vscode`, `cursor`, `windsurf` or `zed` |
+
+## export
+
+```bash
+npx repomind export > graph.json
+npx repomind export --out map.svg
+npx repomind export --format mermaid --focus src/auth --depth 2
+```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--format` | `json`, or the type of the `--out` file | `json`, `mermaid`, `svg`, `png` or `dot` |
+| `--out <file>` | standard output | Needed for `png` |
+| `--focus <path>` | none | Only this file or folder and what it's connected to |
+| `--depth <n>` | `1` | With `--focus`: how many steps away, 1 to 5 |
+| `--items <n>` | `40` (`25` for mermaid) | Most boxes in a diagram |
+| `--hide <list>` | `tests,stories,config,packages` | What to leave out. Also `types`, `generated`, `assets`, `type-only`, or `none` |
+| `--theme` | `light` | `light`, `dark` or `auto`, for `svg` and `png` |
+
+JSON always holds the whole graph; the other options apply to diagrams.
+
+## diff
+
+```bash
+npx repomind diff main                     # your working tree against main
+npx repomind diff v1.0.0 v2.0.0            # two refs
+npx repomind diff main --format markdown   # with a Mermaid diagram, for a pull request
+```
+
+Lists files, imports, packages and cycles added or removed, after any problems the change introduced. Uncommitted changes count when you give one ref. Both sides are read from git into temporary folders, so your checkout is never touched. `--dir` sets the repository, and `--max-lines` caps the text output (default 60).
+
+`diff` always exits with 0 when it works. To fail a build, use [`check`](#check).
+
+## overview
+
+```bash
+npx repomind overview --budget 800
+```
+
+`--budget <tokens>` sets the approximate size (default 2,000). The overview fills tier by tier, most useful first, and says what it left out. `--json` prints `{ text, tokens, omitted }`. Paste it into a prompt, or let your agent call `repomind_overview`.
+
+## dupes
+
+```bash
+npx repomind dupes
+```
+
+Lists groups of functions that are near-copies of each other, with file, lines and how alike they are. Matching ignores variable names and literal values, so renamed copies are found. Tests, type declarations and generated files are left out. `--threshold <0.5–1>` sets how alike functions must be (default 0.7), `--min-tokens <n>` skips smaller functions (default 50), and `--json` prints `{ groups }`.
+
+## live
+
+```bash
+npx repomind live
+```
+
+The same map as [`open`](#open), without opening a browser (`--open` does). It prints one line per structural change, such as `files +1 · imports +2 · 1 NEW CYCLE`, and a line for every problem raised in an open session. Saves that change nothing structural stay silent. It also serves a local API on `127.0.0.1` (port 4400 by default, `--port` to change it), protected by a token written to `.repomind/live.json`.
+
+Without agent hooks, `live` infers sessions: the first structural change after 5 quiet minutes opens one, and 5 quiet minutes close it.
+
+### The live map
+
+`live` prints a link to the map, such as `http://127.0.0.1:4400/?token=…`. Open it while your agent works:
+
+- **Nothing jumps.** Boxes keep their places as files change. New files appear beside their folder-mates, and the folder grows to fit them.
+- **Recent edits glow.** Files the agent touched light up and fade over about 90 seconds.
+- **Problems get a badge.** A file with an open problem, such as a new cycle or an import that doesn't resolve, shows a red count. Select it to read the problems. **Fix this** copies an instruction you can paste back to your agent.
+- **A session timeline.** Scrub back through the session's snapshots. **Compare from here** pins one point; move the slider to another to see what was added, removed and changed between them.
+
+The link carries the run's access token. The page drops it from the address bar and keeps it for that browser tab only. The map is served from your machine and makes no outside requests.
+
+## report
+
+```bash
+npx repomind report                  # since the latest agent session
+npx repomind report --since main     # since a branch, tag or commit
+```
+
+`--since` takes `session` (the default), a session id, or any git ref. The report lists problems to fix first, then files and imports added or removed, cycles, entry points and packages. `--json` prints `{ since, flags, diff }`; `--max-lines` caps the text (default 60).
+
+On a sub-folder of a git repository, the same sub-folder is compared at the ref.
+
+## fix
+
+```bash
+npx repomind fix                     # since the latest agent session
+npx repomind fix --since main
+```
+
+Prints the problems introduced since then as a numbered instruction, each with where it is and how to fix it, ready to paste into your agent. Prints nothing to stdout when there's nothing to fix. `--max <n>` caps the list (default 10); `--json` prints `{ since, flags, prompt }`.
+
+## hooks
+
+```bash
+npx repomind hooks install           # .claude/settings.json
+npx repomind hooks install --local   # .claude/settings.local.json (not committed)
+npx repomind hooks uninstall
+```
+
+`--dry-run` shows what would change. `repomind init --hooks` does the same as part of setup.
+
+## check
+
+```bash
+npx repomind check                       # every cycle and broken import
+npx repomind check --base origin/main    # only what this branch introduced
+```
+
+Without `--base`, `check` lists every import cycle and every import that doesn't resolve. With `--base`, it runs the [health checks](/-/docs/health-checks) against that ref and lists every problem the change introduced, each with a fix.
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--base <ref>` | none | Compare against a git ref or `session` |
+| `--format` | `text` (`github` when `GITHUB_ACTIONS=true`) | `text`, `json`, or `github` annotations |
+| `--max-findings <n>` | `0` | Fail only when there are more errors than this |
+
+Only errors fail the check. Warnings and notes are printed but never change the exit code.
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | `check` found more errors than `--max-findings` |
+| `2` | Usage error: a bad option, an unknown git ref |
+| `3` | The analysis failed |
+
+## In GitHub Actions
+
+```yaml
+name: structure
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  repomind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: SahilSahu731/repomind/action@main
+```
+
+The [action](https://github.com/SahilSahu731/repomind/tree/main/action) runs `check` against the pull request's base branch and writes a diagram of the changes to the job summary. Or run the command yourself:
+
+```yaml
+name: structure
+on: pull_request
+jobs:
+  repomind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx -y repomind check --base origin/${{ github.base_ref }}
+```
+
+`fetch-depth: 0` lets `check` read the base branch. Each problem shows up as an annotation on the line of the pull request where it was introduced: errors as errors, warnings as warnings, notes as notices.

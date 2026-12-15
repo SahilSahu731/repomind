@@ -27,29 +27,56 @@
 .rmv-canvas:active { cursor: grabbing; }
 .rmv-svg { display: block; }
 .rmv-node { cursor: pointer; transition: transform 280ms var(--rm-ease-out), opacity 150ms; outline: none; }
-.rmv-node .rmv-box { fill: var(--rm-surface); stroke: var(--rm-border); stroke-width: 1; }
-.rmv-group > .rmv-box { fill-opacity: var(--rm-group-tint, .14); }
-.rmv-open > .rmv-box { fill-opacity: .06; }
+.rmv-node .rmv-box { fill: var(--rm-surface-raised, var(--rm-surface)); stroke: var(--rm-border); stroke-width: 1; transition: stroke 150ms, fill-opacity 150ms; }
+/* Folders: a whisper of their colour inside, a clear outline, a coloured dot before the name. */
+.rmv-group > .rmv-box { fill-opacity: var(--rm-group-tint, .12); stroke-opacity: .55; }
+.rmv-open > .rmv-box { fill-opacity: .04; stroke-opacity: .32; stroke-dasharray: none; }
+.rmv-open:hover > .rmv-box { stroke-opacity: .6; }
+.rmv-group:not(.rmv-open):hover > .rmv-box { fill-opacity: .2; stroke-opacity: .9; }
+.rmv-dot { pointer-events: none; }
+.rmv-stripe { pointer-events: none; opacity: .9; }
+.rmv-file > .rmv-box { filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .25)); }
 .rmv-packages > .rmv-box { fill: var(--rm-bg-subtle); stroke: var(--rm-border-strong); }
 .rmv-package > .rmv-box, .rmv-more > .rmv-box { fill: none; stroke: var(--rm-external); stroke-dasharray: 4 3; }
 .rmv-file.rmv-cyc > .rmv-box { stroke: var(--rm-cycle); stroke-width: 2; }
-.rmv-node:hover > .rmv-box { stroke: var(--rm-edge-strong); }
+.rmv-file:hover > .rmv-box, .rmv-package:hover > .rmv-box { stroke: var(--rm-edge-strong); }
 .rmv-sel > .rmv-box, .rmv-node:focus-visible > .rmv-box { stroke: var(--rm-accent-strong); stroke-width: 2; }
 .rmv-onpath > .rmv-box { stroke: var(--rm-accent-strong); stroke-width: 2.5; }
 .rmv-incycle > .rmv-box { stroke: var(--rm-cycle); stroke-width: 2.5; }
-.rmv-node.rmv-fade { opacity: .35; }
-.rmv-t { fill: var(--rm-text); font-size: 14px; font-weight: 600; pointer-events: none; }
-.rmv-tf { fill: var(--rm-text); font-size: 13px; font-weight: 500; pointer-events: none; }
-.rmv-tm { fill: var(--rm-text-muted); font-size: 11px; pointer-events: none; }
+.rmv-node.rmv-fade { opacity: .3; }
+.rmv-t { fill: var(--rm-text); font-size: 14px; font-weight: 600; letter-spacing: -.01em; pointer-events: none; }
+.rmv-tf { fill: var(--rm-text); font-family: var(--rm-font-mono); font-size: 12.5px; font-weight: 500; pointer-events: none; }
+.rmv-tm { fill: var(--rm-text-muted); font-size: 11px; font-variant-numeric: tabular-nums; pointer-events: none; }
 .rmv-tp { fill: var(--rm-text-2); font-family: var(--rm-font-mono); font-size: 12px; pointer-events: none; }
-.rmv-chip { fill: var(--rm-surface); fill-opacity: .85; }
+.rmv-chip { fill: var(--rm-bg, var(--rm-surface)); fill-opacity: .7; }
+.rmv-griddot { fill: var(--rm-border-strong); opacity: .45; }
 .rmv-entry { fill: var(--rm-accent-strong); }
 .rmv-hot { fill: var(--rm-cycle); }
-.rmv-edge { fill: none; stroke: var(--rm-edge); transition: opacity 150ms; }
+.rmv-edge { fill: none; stroke: var(--rm-edge); stroke-linecap: round; stroke-linejoin: round; opacity: .75; transition: opacity 150ms, stroke 150ms; }
+.rmv-ehover, .rmv-eout, .rmv-ein, .rmv-epath, .rmv-ecyc { opacity: 1; }
+/* Pointing at a file: its imports light up, everything else steps back. */
+.rmv-hovering .rmv-edge:not(.rmv-ehover):not(.rmv-eout):not(.rmv-ein):not(.rmv-epath) { opacity: .25; }
 .rmv-edyn { stroke-dasharray: 6 4; }
 .rmv-etype { stroke-dasharray: 1 4; stroke-opacity: .6; }
 .rmv-ecyc { stroke: var(--rm-cycle); }
-.rmv-ehover { stroke: var(--rm-edge-strong); }
+.rmv-ehover { stroke: var(--rm-edge-strong); stroke-width: 2px; }
+/* Folder-to-folder bundles: the default way imports between folders are drawn. */
+.rmv-bundle { stroke: var(--rm-edge-strong); opacity: .7; }
+.rmv-bundle.rmv-bsel { stroke: var(--rm-accent-strong); opacity: 1; }
+.rmv-bundle.rmv-ehover { opacity: 1; }
+.rmv-hovering .rmv-bundle:not(.rmv-ehover):not(.rmv-bsel) { opacity: .25; }
+.rmv-bcount { pointer-events: none; }
+.rmv-bcount rect { fill: var(--rm-bg, var(--rm-surface)); stroke: var(--rm-border-strong); stroke-width: 1; }
+.rmv-bcount text { fill: var(--rm-text-2); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rmv-z0 .rmv-bcount, .rmv-z1 .rmv-bcount { display: none; }
+/* How to read the map: one line, dismissible. */
+.rmv-hint { position: absolute; left: 16px; top: 12px; right: 16px; width: fit-content; max-width: calc(100% - 32px); display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; font-size: 12px; line-height: 1.35; color: var(--rm-text-2); background: color-mix(in srgb, var(--rm-surface-raised, var(--rm-surface)) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--rm-border); border-radius: 14px; box-shadow: var(--rm-shadow-sm); cursor: default; }
+.rmv-hint > span { display: inline-flex; align-items: center; gap: 8px; }
+.rmv-hint svg path { fill: none; stroke: var(--rm-edge-strong); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.rmv-hint svg { flex-shrink: 0; }
+.rmv-hint button { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border: 0; border-radius: 50%; background: none; color: var(--rm-text-muted); font-size: 15px; cursor: pointer; }
+.rmv-hint button:hover { background: var(--rm-bg-subtle); color: var(--rm-text); }
+.rmv-hint button:focus-visible { outline: 2px solid var(--rm-accent-strong); outline-offset: 1px; }
 .rmv-eout { stroke: var(--rm-dep-out); stroke-width: 2; }
 .rmv-ein { stroke: var(--rm-dep-in); stroke-width: 2; }
 .rmv-epath { stroke: var(--rm-accent-strong); stroke-width: 2.5 !important; }
@@ -65,20 +92,23 @@
 .rmv-z2 .rmv-sub, .rmv-z1 .rmv-sub, .rmv-z0 .rmv-sub { display: none; }
 .rmv-z1 .rmv-file text, .rmv-z0 .rmv-file text, .rmv-z1 .rmv-package text, .rmv-z0 .rmv-package text { display: none; }
 .rmv-z0 .rmv-file, .rmv-z0 .rmv-package, .rmv-z0 .rmv-more { display: none; }
-.rmv-minimap { position: absolute; right: 12px; bottom: 12px; background: var(--rm-surface-raised); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); cursor: pointer; }
-.rmv-mm-node { fill: var(--rm-border-strong); }
-.rmv-mm-view { fill: var(--rm-accent); fill-opacity: .12; stroke: var(--rm-accent-strong); stroke-width: 1; }
-.rmv-controls { position: absolute; right: 12px; bottom: 124px; display: flex; flex-direction: column; background: var(--rm-surface-raised); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-md); overflow: hidden; }
+.rmv-minimap { position: absolute; right: 16px; bottom: 16px; padding: 0; background: color-mix(in srgb, var(--rm-surface-raised, var(--rm-surface)) 82%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-lg, 12px); box-shadow: var(--rm-shadow-md); cursor: pointer; overflow: hidden; opacity: .85; transition: opacity 150ms; }
+.rmv-minimap:hover { opacity: 1; }
+.rmv-mm-group { fill-opacity: .1; stroke-opacity: .5; stroke-width: .75; }
+.rmv-mm-node { fill: var(--rm-text-muted); fill-opacity: .55; }
+.rmv-mm-view { fill: var(--rm-accent); fill-opacity: .1; stroke: var(--rm-accent-strong); stroke-width: 1.25; rx: 2px; }
+.rmv-controls { position: absolute; right: 16px; bottom: 132px; display: flex; flex-direction: column; background: color-mix(in srgb, var(--rm-surface-raised, var(--rm-surface)) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-lg, 12px); box-shadow: var(--rm-shadow-md); overflow: hidden; }
 .rmv-controls button { display: grid; place-items: center; width: 34px; height: 34px; border: 0; background: none; color: var(--rm-text-2); cursor: pointer; }
 .rmv-controls button:hover { color: var(--rm-text); }
 .rmv-controls button + button { border-top: 1px solid var(--rm-border); }
 .rmv-controls button:hover { background: var(--rm-bg-subtle); }
-.rmv-legend { position: absolute; left: 12px; bottom: 12px; background: var(--rm-surface-raised); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); box-shadow: var(--rm-shadow-sm); font-size: 12px; }
+.rmv-legend { position: absolute; left: 16px; bottom: 16px; background: color-mix(in srgb, var(--rm-surface-raised, var(--rm-surface)) 88%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-lg, 12px); box-shadow: var(--rm-shadow-md); font-size: 12px; color: var(--rm-text-2); }
+.rmv-legend li { display: flex; gap: 8px; align-items: center; }
 .rmv-legend button { border: 0; background: none; color: var(--rm-text); padding: 6px 10px; cursor: pointer; font: inherit; font-weight: 600; }
 .rmv-legend ul { list-style: none; margin: 0; padding: 0 10px 8px; display: grid; gap: 4px; }
 .rmv-lg { display: inline-block; width: 16px; height: 10px; vertical-align: middle; border-radius: 3px; }
 .rmv-lg-group { background: var(--rm-group-1); opacity: .5; }
-.rmv-lg-file { background: var(--rm-surface); border: 1px solid var(--rm-border-strong); }
+.rmv-lg-file { background: var(--rm-surface); border: 1px solid var(--rm-border-strong); box-shadow: inset 3px 0 0 var(--rm-group-1); }
 .rmv-lg-pkg { border: 1px dashed var(--rm-external); border-radius: 6px; }
 .rmv-lg-edge, .rmv-lg-dyn, .rmv-lg-type, .rmv-lg-cyc { height: 0; border-top: 2px solid var(--rm-edge-strong); border-radius: 0; }
 .rmv-lg-dyn { border-top-style: dashed; }
@@ -129,7 +159,23 @@
   .rmv-side { position: absolute; inset: 0 auto auto 0; width: 100%; max-height: 45%; z-index: 2; border-right: 0; border-bottom: 1px solid var(--rm-border); }
   .rmv-details { position: fixed; left: 0; right: 0; bottom: 0; width: auto; max-height: 60vh; z-index: var(--rm-z-sheet, 40); border-left: 0; border-top: 1px solid var(--rm-border); border-radius: var(--rm-radius-xl) var(--rm-radius-xl) 0 0; box-shadow: var(--rm-shadow-lg); }
   .rmv-minimap, .rmv-legend { display: none; }
-  .rmv-controls { bottom: 12px; }
+  .rmv-controls { bottom: 16px; }
+  .rmv-hint-more { display: none; }
   .rmv-toolbar .rm-tabs { overflow-x: auto; max-width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .rmv-node, .rmv-edge { transition: none; } }
+
+/* Live map (RM-1811): recently touched files glow and fade over 90 s; flags carry a badge. */
+.rmv-glow { fill: var(--rm-gold); fill-opacity: 0; stroke: var(--rm-gold); stroke-width: 3; pointer-events: none; animation: rmv-glow 90s linear forwards; }
+@keyframes rmv-glow {
+  0% { fill-opacity: .32; stroke-opacity: 1; }
+  10% { fill-opacity: .2; stroke-opacity: .9; }
+  100% { fill-opacity: 0; stroke-opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rmv-glow { animation-timing-function: steps(3, end); }
+}
+.rmv-flag circle { fill: var(--rm-danger); stroke: var(--rm-surface); stroke-width: 2; }
+.rmv-flag text { fill: #fff; font: 700 10px/1 var(--rm-font-sans); pointer-events: none; }
+.rmv-liveflags { display: grid; gap: 8px; justify-items: start; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--rm-border-strong); border-left: 3px solid var(--rm-danger); border-radius: var(--rm-radius-md); background: color-mix(in srgb, var(--rm-danger) 8%, var(--rm-surface)); font-size: 13px; color: var(--rm-text-2); }
+.rmv-liveflags ul { margin: 0; padding: 0 0 0 16px; display: grid; gap: 4px; }

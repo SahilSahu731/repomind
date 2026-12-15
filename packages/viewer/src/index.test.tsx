@@ -187,4 +187,38 @@ describe("<Viewer>", () => {
     expect(items.length).toBeGreaterThan(0);
     expect(items[0]!.getAttribute("aria-level")).toBe("1");
   });
+
+  it("live mode: keeps boxes in place as files appear, glows touched files, and offers Fix this (RM-1811)", async () => {
+    const s = initialState();
+    s.expand = ["src", "src/lib"];
+    s.sel = "src/b.ts";
+    const fixes: string[] = [];
+    const live = (touched: Array<[string, number]>) => ({
+      touched: new Map(touched),
+      flags: new Map([["src/b.ts", ["src/b.ts imports a file that does not exist: ./gone"]]]),
+      now: 10_000,
+      onFix: (p: string) => fixes.push(p),
+    });
+    act(() => root.render(<Viewer graph={g} initial={s} live={live([])} />));
+    await waitFor(() => host.querySelector('[data-id="f:src/a.ts"]') !== null);
+    const where = (id: string) => host.querySelector(`[data-id="${id}"]`)?.getAttribute("style");
+    const before = where("f:src/a.ts");
+
+    const next = graph(["src/a.ts", "src/b.ts", "src/c.ts", "src/lib/<img src=x onerror=alert(1)>.ts", "src/a.test.ts"], [
+      ["src/a.ts", "src/b.ts"],
+      ["src/c.ts", "src/b.ts"],
+      ["src/b.ts", "src/lib/<img src=x onerror=alert(1)>.ts"],
+    ]);
+    act(() => root.render(<Viewer graph={next} initial={s} live={live([["src/c.ts", 9_000]])} />));
+    await waitFor(() => host.querySelector('[data-id="f:src/c.ts"]') !== null);
+    // Patched in place: the old box did not move, the new file glows a second into its fade.
+    expect(where("f:src/a.ts")).toBe(before);
+    const glow = host.querySelector('[data-id="f:src/c.ts"] .rmv-glow') as SVGElement | null;
+    expect(glow?.style.animationDelay).toBe("-1s");
+    expect(host.querySelector('[data-id="f:src/b.ts"]')!.getAttribute("aria-label")).toContain("1 health flag");
+
+    const fix = [...host.querySelectorAll("button")].find((b) => b.textContent === "Fix this")!;
+    act(() => fix.click());
+    expect(fixes).toEqual(["src/b.ts"]);
+  });
 });

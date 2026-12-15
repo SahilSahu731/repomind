@@ -10,22 +10,22 @@ import { SectionHead } from "../_components/ui/SectionHead";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Why RepoMind exists, what it believes, and how it is being built.",
+  description: "Why RepoMind exists: code is now written faster than anyone can read it. What it believes, and how it is being built.",
   alternates: { canonical: "/about" },
 };
 
 const BELIEFS: [string, string][] = [
-  ["Evidence over theatre", "Every arrow on a RepoMind map is an import statement you can open and read. No summaries invented by a model, no vibes."],
-  ["Maps before directions", "Before you change a file you should know what depends on it. The map answers that in seconds instead of an afternoon."],
-  ["Built for the first hour", "RepoMind doesn’t replace reading code. It makes the first hour of reading deliberate: where to start, what matters, what to leave alone."],
-  ["Fast, or it doesn’t exist", "If a map takes minutes, nobody waits for it. The engine is tuned so most repositories are mapped before your coffee cools."],
+  ["Evidence over theatre", "Every answer is an import statement you can open and read. No summaries invented by a model, no vibes. Same code in, same graph out."],
+  ["Agents need facts, not hunches", "A model that guesses what depends on a file will guess wrong eventually. Give it the graph and it stops guessing."],
+  ["Flag the change, not the past", "Every repository has debt. RepoMind only speaks up about what this change introduced, and says how to fix it."],
+  ["Fast, or it doesn’t exist", "If an answer takes seconds, an agent won’t ask. Every tool answers in milliseconds, and the graph updates as files are saved."],
 ];
 
 const STACK: [string, string][] = [
-  ["Engine", "Deterministic TypeScript parser and resolver. Same input, same map, every time."],
-  ["Layout", "Layered graph layout with folders as groups, so arrows mostly flow one way."],
-  ["Pipeline", "A queue in Postgres and workers that clone, analyse, render and store."],
-  ["Output", "Interactive viewer, plus SVG, PNG, Mermaid, DOT and badges."],
+  ["Engine", "Deterministic TypeScript parser and resolver with a parse cache, a live graph, diffs and health checks. Pure: no network, no randomness."],
+  ["Live host", "Watches the folder, records sessions locally in .repomind/, and serves the MCP server and a token-guarded local API."],
+  ["CLI", "repomind mcp, live, overview, report and check: the same engine in your terminal and in CI."],
+  ["Web", "The URL-swap map viewer for public repositories, with layered layouts and SVG, PNG, Mermaid and DOT output."],
 ];
 
 export default function AboutPage() {
@@ -43,13 +43,13 @@ export default function AboutPage() {
             About RepoMind
           </p>
           <h1 className="lx-display lx-about-title" data-reveal="words">
-            <SplitWords text="Codebases should" />
+            <SplitWords text="Code is written faster" />
             <br />
-            <SplitWords text="introduce themselves." start={2} className="lx-serif" />
+            <SplitWords text="than it is read." start={4} className="lx-serif" />
           </h1>
           <p className="lx-lede lx-enter" style={{ "--d": 400 } as React.CSSProperties}>
-            Every engineer knows the feeling: a new repository, two hundred folders, and no idea where anything starts. RepoMind exists for
-            that moment.
+            AI agents now write a large share of the code in many repositories. Nobody, including the agent, holds the whole structure in
+            their head. RepoMind keeps it visible, for the agent while it works and for you when it&rsquo;s done.
           </p>
         </div>
       </section>
@@ -58,7 +58,7 @@ export default function AboutPage() {
         <div className="lx-wrap">
           <ScrollWords
             className="lx-story"
-            text="A codebase is more than a file tree. It’s a set of boundaries, flows and decisions that piled up over years. RepoMind draws them, so you can ask better questions and change code with context."
+            text="A codebase is more than a file tree. It’s a set of boundaries, flows and decisions that piled up over years, and that an agent can quietly undo in an afternoon. RepoMind reads every import, so the structure is a fact you can check instead of a memory you hope is right."
           />
         </div>
       </section>
@@ -85,7 +85,7 @@ export default function AboutPage() {
             label="Roadmap"
             title="Built in the"
             accent="open."
-            lede="Eleven stages from groundwork to launch. Hover or tap a stage to see what it delivers."
+            lede="From the engine to the agent tools to launch. Hover or tap a stage to see what it delivers."
           />
           <Roadmap />
         </div>

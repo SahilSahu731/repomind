@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { RepoGraph } from "@repomind/core/graph";
-import { aggregate, createWorkerElk, layoutGraph, type Layout, type PositionedNode, type VisibleGraph } from "@repomind/layout";
+import { aggregate, createWorkerElk, layoutGraph, patchLayout, type Layout, type LayoutDiff, type PositionedNode, type VisibleGraph } from "@repomind/layout";
 import { exportJson, renderMermaid, renderSvg } from "@repomind/render";
 import { Button, DropdownMenu, Kbd, Tabs } from "@repomind/ui";
-import { Canvas, type CanvasHandle, type Highlight } from "./Canvas";
+import { Canvas, type CanvasDecor, type CanvasHandle, type Highlight } from "./Canvas";
 import { Details } from "./Details";
 import type { HostAdapter } from "./host";
 import type { RepoRef } from "./links";
@@ -40,6 +40,25 @@ export interface ViewerProps {
   onViewChange?: (view: ViewName) => void;
   /** Hide the built-in view tabs when the host page renders its own. */
   hideViewTabs?: boolean;
+  /**
+   * Live map (RM-1811). The graph is expected to change often: boxes keep their positions, new
+   * ones are placed beside their neighbours without a full relayout, recently touched files glow,
+   * and flagged files carry a badge.
+   */
+  live?: LiveOverlay;
+  /** Draw `graph` as the head of this diff (added, removed and changed files and imports). */
+  compare?: LayoutDiff | null;
+}
+
+export interface LiveOverlay {
+  /** File path → when an agent last touched it (ms since epoch). */
+  touched: ReadonlyMap<string, number>;
+  /** When `touched` was read (ms since epoch): glows start this far into their fade. */
+  now: number;
+  /** File path → the open health flags on it, as one line each. */
+  flags: ReadonlyMap<string, readonly string[]>;
+  /** "Fix this": copy the instruction for the flags on a file. Hidden when absent. */
+  onFix?: (path: string) => void;
 }
 
 const FILTER_LABELS: Record<FilterName, string> = {
@@ -176,7 +195,10 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateChange, restoreKey = 0, view, onViewChange, hideViewTabs = false }: ViewerProps) {
+/** Boxes in the first view of a repository (the layout's own default is 60). */
+const INITIAL_ITEMS = 24;
+
+export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateChange, restoreKey = 0, view, onViewChange, hideViewTabs = false, live, compare = null }: ViewerProps) {
   const model = useMemo(() => buildModel(graph), [graph]);
   const [state, rawDispatch] = useReducer(reduce, undefined, () => initial ?? initialState());
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -235,24 +257,50 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
   }, [state.view, onViewChange]);
 
   const hide = useMemo(() => hideOptions(state), [state]);
+  // Live: the first view's folders stay open as the graph changes, so an added file doesn't
+  // reshuffle which folders the initial view picks.
+  const [pinned, setPinned] = useState<string[] | null>(null);
+  const isLive = live !== undefined;
   const visible: VisibleGraph = useMemo(() => {
     const focus = state.focus ?? undefined;
-    return aggregate(
+    const expand = state.expand ?? (isLive ? pinned : null);
+    const v = aggregate(
       graph,
       {
-        ...(state.expand ? { expanded: state.expand } : {}),
+        ...(expand ? { expanded: expand } : {}),
+        ...(compare ? { mode: "diff" as const, diff: compare } : {}),
         ...(focus ? { focus, depth: state.depth, mode: "focus" as const } : {}),
         hide,
         packagesExpanded: false,
+        // Start mostly folded: ~24 boxes read at a glance; folders open on click.
+        initialItems: INITIAL_ITEMS,
       },
       { index: model.index },
     );
-  }, [graph, model, state.expand, state.focus, state.depth, hide]);
+    return v;
+  }, [graph, model, state.expand, state.focus, state.depth, hide, isLive, compare, pinned]);
+  // Adjusting state during render (not in an effect): React re-renders before painting.
+  if (isLive && !state.expand && pinned === null) setPinned(visible.expanded);
 
   const elk = useMemo(() => (host.elkWorker ? createWorkerElk(host.elkWorker) : undefined), [host]);
+  const lastLayout = useRef<Layout | null>(null);
+  useEffect(() => {
+    lastLayout.current = layout;
+  }, [layout]);
   useEffect(() => {
     let live = true;
-    layoutGraph(visible, { direction: state.dir === "down" ? "DOWN" : "RIGHT", ...(elk ? { elk } : {}) })
+    const direction = state.dir === "down" ? "DOWN" : "RIGHT";
+    // Live: patch the previous layout when the change allows it (no ELK, nothing moves).
+    const prev = lastLayout.current;
+    if (isLive && prev && prev.direction === direction) {
+      const patched = patchLayout(prev, visible);
+      if (patched) {
+        lastLayout.current = patched;
+        setLayout(patched);
+        return;
+      }
+    }
+    layoutGraph(visible, { direction, ...(elk ? { elk } : {}) })
       .then((l) => {
         if (!live) return;
         setLayout(l);
@@ -266,7 +314,7 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
     return () => {
       live = false;
     };
-  }, [visible, state.dir, elk, track]);
+  }, [visible, state.dir, elk, track, isLive]);
 
   const ids = useMemo(() => new Set(visible.nodes.map((n) => n.id)), [visible]);
   const toId = useCallback((p: string) => visibleIdFor(visible, ids, p), [visible, ids]);
@@ -317,6 +365,22 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
     }
     return h;
   }, [pathFiles, toId, model, state.view, state.sel, cycleIx, graph.cycles, visible.edges]);
+
+  const decor: CanvasDecor | undefined = useMemo(() => {
+    if (!live) return undefined;
+    const touched = new Map<string, number>();
+    for (const [p, at] of live.touched) {
+      const id = toId(p);
+      if (id) touched.set(id, Math.max(at, touched.get(id) ?? 0));
+    }
+    const flags = new Map<string, number>();
+    for (const [p, list] of live.flags) {
+      const id = toId(p);
+      if (id && list.length) flags.set(id, (flags.get(id) ?? 0) + list.length);
+    }
+    return { touched, flags, now: live.now };
+  }, [live, toId]);
+  const selFlags = state.sel && live ? live.flags.get(state.sel) : undefined;
 
   const expandTo = useCallback(
     (path: string) => {
@@ -565,7 +629,7 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
             </p>
           ) : (
             <>
-              <Canvas layout={layout} highlight={highlight} onActivate={onActivate} onBackground={() => dispatch({ type: "select", path: null })} handle={canvas} label={repo ? `Dependency map of ${repo.owner}/${repo.repo}` : "Dependency map"} />
+              <Canvas layout={layout} highlight={highlight} onActivate={onActivate} onBackground={() => dispatch({ type: "select", path: null })} handle={canvas} label={repo ? `Dependency map of ${repo.owner}/${repo.repo}` : "Dependency map"} decor={decor} />
               <div className="rmv-controls" role="toolbar" aria-label="Map controls">
                 <button type="button" onClick={() => canvas.current?.zoomBy(1.25)} aria-label="Zoom in" title="Zoom in">
                   <Icon d="M8 3.5v9M3.5 8h9" />
@@ -636,6 +700,8 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
             onExpand={(p) => expandTo(p)}
             onPathFrom={(p) => dispatch({ type: "pathFrom", path: p })}
             onClose={() => dispatch({ type: "select", path: null })}
+            flags={selFlags}
+            onFix={live?.onFix && state.sel ? () => live.onFix!(state.sel!) : undefined}
           />
         )}
       </div>

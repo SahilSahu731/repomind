@@ -27,7 +27,7 @@ Order (05 §3.6):
 4. `#subpath` → nearest `package.json` `imports`.
 5. Nearest tsconfig `paths` (exact keys first, then longest prefix; every target tried in order), then `baseUrl`.
 6. `.repomind.yml` `analysis.aliases` (longest key first).
-7. Workspace packages (and a package importing itself by name): `exports` (the nearest tsconfig's `customConditions` first, then `source`, `development`, `import`, `require`, `types`, `default`, then `node`, `module`, `browser`), else `source`, `module`, `main`, `types`, `typings`; built paths are mapped back: `dist|build|lib|out|esm|cjs/` → `src/` (root-level output → `src/`), `.js/.d.ts` → `.ts/.tsx`.
+7. Workspace packages (and a package importing itself by name): `exports` (the nearest tsconfig's `customConditions` first, then `source`, `development`, `import`, `require`, `types`, `default`, then `node`, `module`, `browser`), else `source`, `module`, `main`, `types`, `typings`; built paths are mapped back: `dist|build|lib|out|esm|cjs/` → `src/` (root-level output → `src/`), `.js/.d.ts` → `.ts/.tsx`. An entry declared in a build folder that isn't in the repository, with no source file of that name (`dist/graph.js` built from `src/browser.ts`), is `BUILT_WORKSPACE_ENTRY`: not followed, and not called broken.
 8. Anything else with a valid npm name → `npm` package. `@/x`, `~/x`, `$x` without a matching alias → `UNRESOLVED_ALIAS`.
 
 File lookup: exact file; `.js` → `.ts`, `.tsx`, `.d.ts`, `.js`, `.jsx` (and `.mjs`/`.cjs`/`.jsx` equivalents); then extensions `.ts .tsx .mts .cts .d.ts .js .jsx .mjs .cjs .json`; then a directory's `package.json` entry, then `index.*`.
@@ -52,6 +52,6 @@ The closest `tsconfig.json` (then `jsconfig.json`) whose `include`/`files` cover
 
 The benchmark report lists every remaining disagreement (`bench/reports/accuracy.json`).
 
-## Benchmark result (2026-11-29, engine compat 1)
+## Benchmark result (2026-12-15, engine compat 3)
 
 20 pinned repositories, 224,348 compared imports: **99.95% agreement** (224,229). Per repository: 100% on 17 of 20; vitest 99.86%, shadcn-ui/ui 99.98%, vercel/next.js 99.38% (declaration-file preference above). Every repository produced byte-identical graphs at concurrency 1 and 4.

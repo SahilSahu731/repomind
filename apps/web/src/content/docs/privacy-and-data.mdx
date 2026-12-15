@@ -1,3 +1,11 @@
+## The CLI and MCP server
+
+They run on your machine and make no network requests: no uploads, no telemetry, no account. Sessions are kept in `.repomind/` inside your repository, which git ignores. The local map is served on `127.0.0.1` only, behind a token that changes on every run, and shows source only for files in the graph.
+
+Your coding agent sends what the tools answer to its own model provider, as it does with any file it reads.
+
+## The website
+
 The short version: **RepoMind doesn't store your source code.** It keeps the map (file paths and which file imports which) and nothing else from the repository. The full legal text is in the [privacy policy](/-/privacy).
 
 ## What happens to a repository we map

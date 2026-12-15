@@ -15,8 +15,9 @@ import {
   upsertRepositoryFromGitHub,
 } from "@repomind/db";
 import { getRepository, resolveRef } from "@repomind/github/server";
-import { artifactStoreFromEnv, type ArtifactStore } from "@repomind/storage";
+import { artifactStoreFromEnv, fsStoreDirFromEnv, type ArtifactStore } from "@repomind/storage";
 import { CodedError } from "@repomind/db";
+import { dbRecentlyDown } from "@/lib/dbOutage";
 import { getRepomindDb } from "@/lib/repomindDb";
 import type { ApiDeps } from "./service";
 
@@ -40,10 +41,11 @@ export function analysisEnabled(): boolean {
   return !/^(false|0|off)$/i.test(process.env.ANALYSIS_ENABLED ?? "true");
 }
 
-/** The real dependencies: pooled Postgres, GitHub, and R2. Throws UPSTREAM_UNAVAILABLE without a database. */
+/** The real dependencies: pooled Postgres, GitHub, and R2. Throws UPSTREAM_UNAVAILABLE without a database, or right after it failed to connect. */
 export function apiDeps(): ApiDeps {
   const handle = getRepomindDb();
-  if (!handle) throw new CodedError("UPSTREAM_UNAVAILABLE");
+  // No database, or it just failed to connect: answer at once rather than wait for another timeout.
+  if (!handle || dbRecentlyDown()) throw new CodedError("UPSTREAM_UNAVAILABLE");
   const { db } = handle;
   return {
     compat: ENGINE_COMPAT,
@@ -51,6 +53,8 @@ export function apiDeps(): ApiDeps {
     graphUrl(snapshot, repository) {
       if (!snapshot.artifactKey) return null;
       if (repository.isPrivate) return `/-/api/v1/snapshots/${snapshot.id}/graph`;
+      // The local disk store is served by this app itself: same-origin, whatever port dev runs on.
+      if (fsStoreDirFromEnv()) return `/-/dev-artifacts/public/${snapshot.artifactKey}`;
       return artifactStore()?.publicUrl(snapshot.artifactKey) ?? null;
     },
     github: {

@@ -17,6 +17,28 @@ export interface PositionedNode extends VisibleNode {
 export interface PositionedEdge extends VisibleEdge {
   /** Absolute polyline from the source box to the target box (start, bends, end). */
   points: Array<[number, number]>;
+  /**
+   * False when the ends sit in different folders and ELK did not route the edge: the line is a
+   * plain elbow that may cross other boxes. Viewers draw the folder-level `bundles` instead and
+   * show these only on demand. Absent means routed.
+   */
+  routed?: boolean;
+}
+
+/**
+ * Imports between two boxes that sit side by side in the same container, standing in for the
+ * file-level imports inside them (separate hierarchy only). Routed by ELK, so they never cross
+ * boxes. `count` is the number of file-level imports, `members` their edge ids.
+ */
+export interface PositionedBundle {
+  id: string;
+  from: string;
+  to: string;
+  count: number;
+  cycle: boolean;
+  typeOnly: boolean;
+  members: string[];
+  points: Array<[number, number]>;
 }
 
 export interface Layout {
@@ -25,6 +47,8 @@ export interface Layout {
   direction: Direction;
   nodes: PositionedNode[];
   edges: PositionedEdge[];
+  /** Folder-level stand-ins for imports between folders (separate hierarchy; empty otherwise). */
+  bundles: PositionedBundle[];
 }
 
 /** Anything with ELK's `layout()` — the bundled build in Node, or a Web Worker build in browsers. */
@@ -185,6 +209,7 @@ export async function layoutGraph(visible: VisibleGraph, options: LayoutOptions 
   }
 
   const rootEdges: ElkExtendedEdge[] = [];
+  const bundleMembers = new Map<string, { from: string; to: string; edges: VisibleEdge[] }>();
   /** Separate mode: edges that ELK routes itself (both ends are siblings). Others get an elbow. */
   const routedByElk = new Set<string>();
   if (!separate) {
@@ -213,6 +238,11 @@ export async function layoutGraph(visible: VisibleGraph, options: LayoutOptions 
       const direct = a === e.from && b === e.to;
       const id = direct ? e.id : `proxy:${a}>${b}`;
       if (direct) routedByElk.add(e.id);
+      else {
+        const m = bundleMembers.get(id) ?? { from: a, to: b, edges: [] };
+        m.edges.push(e);
+        bundleMembers.set(id, m);
+      }
       if (proxies.has(id)) continue;
       proxies.add(id);
       const edge: ElkExtendedEdge = { id, sources: [a], targets: [b] };
@@ -252,13 +282,10 @@ export async function layoutGraph(visible: VisibleGraph, options: LayoutOptions 
   walk(result, 0, 0);
 
   const round = (v: number): number => Math.round(v * 10) / 10;
-  const layoutNodes: PositionedNode[] = visible.nodes.map((n) => {
-    const box = absolute.get(n.id)!;
-    return { ...n, x: round(box.x), y: round(box.y), width: round(box.width), height: round(box.height) };
-  });
+  const layoutNodes = placeNodes(visible, absolute);
   const pointsById = new Map<string, Array<[number, number]>>();
   for (const { edge, container } of allEdges) {
-    if (!routedByElk.has(edge.id)) continue;
+    if (!routedByElk.has(edge.id) && !bundleMembers.has(edge.id)) continue;
     // INCLUDE_CHILDREN reports the frame in `container`; SEPARATE_CHILDREN uses the owning node.
     const frameId = (edge as { container?: string }).container ?? container;
     const frame = absolute.get(frameId) ?? { x: 0, y: 0 };
@@ -270,10 +297,11 @@ export async function layoutGraph(visible: VisibleGraph, options: LayoutOptions 
     pointsById.set(edge.id, points);
   }
   const layoutEdges: PositionedEdge[] = visible.edges.map((e) => {
-    const points = pointsById.get(e.id);
+    const points = routedByElk.has(e.id) ? pointsById.get(e.id) : undefined;
     if (points && points.length >= 2) return { ...e, points };
     return {
       ...e,
+      ...(separate ? { routed: false } : {}),
       points: elbow(absolute.get(e.from)!, absolute.get(e.to)!, direction).map(([x, y]) => [
         round(x),
         round(y),
@@ -281,12 +309,28 @@ export async function layoutGraph(visible: VisibleGraph, options: LayoutOptions 
     };
   });
 
+  const bundles: PositionedBundle[] = [];
+  for (const [id, m] of [...bundleMembers].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
+    const points = pointsById.get(id) ?? elbow(absolute.get(m.from)!, absolute.get(m.to)!, direction);
+    bundles.push({
+      id,
+      from: m.from,
+      to: m.to,
+      count: m.edges.reduce((sum, e) => sum + e.count, 0),
+      cycle: m.edges.some((e) => e.cycle),
+      typeOnly: m.edges.every((e) => e.typeOnly),
+      members: m.edges.map((e) => e.id),
+      points: points.map(([x, y]) => [round(x), round(y)]),
+    });
+  }
+
   const layout: Layout = {
     width: Math.ceil(result.width ?? 0),
     height: Math.ceil(result.height ?? 0),
     direction,
     nodes: layoutNodes,
     edges: layoutEdges,
+    bundles,
   };
   if (useCache) {
     cache.set(key, layout);
@@ -295,16 +339,43 @@ export async function layoutGraph(visible: VisibleGraph, options: LayoutOptions 
   return layout;
 }
 
+/** The visible nodes at these boxes (absolute coordinates), rounded to 0.1 px. */
+export function placeNodes(
+  visible: VisibleGraph,
+  boxes: ReadonlyMap<string, { x: number; y: number; width: number; height: number }>,
+): PositionedNode[] {
+  const r = (v: number): number => Math.round(v * 10) / 10;
+  return visible.nodes.map((n) => {
+    const b = boxes.get(n.id)!;
+    return { ...n, x: r(b.x), y: r(b.y), width: r(b.width), height: r(b.height) };
+  });
+}
+
 /** A cached layout carries geometry only; re-attach the current view's node and edge data. */
 function withData(layout: Layout, visible: VisibleGraph): Layout {
   const boxes = new Map(layout.nodes.map((n) => [n.id, n]));
   const lines = new Map(layout.edges.map((e) => [e.id, e.points]));
+  const routedFlag = new Map(layout.edges.map((e) => [e.id, e.routed]));
+  const edgeData = new Map(visible.edges.map((e) => [e.id, e]));
+  const bundles = layout.bundles.map((b) => {
+    const members = b.members.map((id) => edgeData.get(id)).filter((e): e is VisibleEdge => e !== undefined);
+    return {
+      ...b,
+      count: members.reduce((sum, e) => sum + e.count, 0),
+      cycle: members.some((e) => e.cycle),
+      typeOnly: members.every((e) => e.typeOnly),
+    };
+  });
   return {
     ...layout,
+    bundles,
     nodes: visible.nodes.map((n) => {
       const b = boxes.get(n.id)!;
       return { ...n, x: b.x, y: b.y, width: b.width, height: b.height };
     }),
-    edges: visible.edges.map((e) => ({ ...e, points: lines.get(e.id) ?? [] })),
+    edges: visible.edges.map((e) => {
+      const old = routedFlag.get(e.id);
+      return { ...e, ...(old === false ? { routed: false } : {}), points: lines.get(e.id) ?? [] };
+    }),
   };
 }

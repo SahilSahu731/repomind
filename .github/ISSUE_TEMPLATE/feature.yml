@@ -1,10 +1,10 @@
 name: Feature idea
-description: Suggest an improvement. Ideas go to the parking lot first and are scheduled by data.
+description: Suggest an improvement.
 labels: [idea]
 body:
   - type: markdown
     attributes:
-      value: "Thanks! We collect ideas in a parking lot and pick them up after measuring what users need. The test we apply: does it make the map more accurate, faster, or show up where developers already work?"
+      value: "Thanks! We ask one question of every idea: does it make the map more accurate, faster, or show up where developers already work?"
   - type: textarea
     id: problem
     attributes:

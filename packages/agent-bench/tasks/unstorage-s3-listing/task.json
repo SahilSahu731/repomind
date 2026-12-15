@@ -1,0 +1,14 @@
+{
+  "id": "unstorage-s3-listing",
+  "repo": "unstorage",
+  "kind": "feature",
+  "title": "Make S3 listing and clearing handle large and unusual buckets",
+  "source": "https://github.com/unjs/unstorage/commit/c9361afa5833d601cf262d137f068e3907fd8c9d",
+  "prompt": "Improve listing and clearing in the s3 driver. (1) Build the query string of list requests with RFC 3986 encoding, so a space is `%20` and never `+`, in the order `list-type`, `prefix`, `continuation-token`. (2) Decode XML entities in the keys and continuation tokens that S3 returns. (3) When a response says it is truncated but has no continuation token, or repeats the one just sent, throw an error whose message contains \"continuation token\". (4) `clear` must delete at most 1000 keys per bulk request, sending as many requests as needed. (5) With `bulkDelete: false`, delete keys one by one with at most 10 requests at the same time.",
+  "check": {
+    "files": {
+      "test/drivers/s3-list.test.ts": "check/test__drivers__s3-list.test.ts.txt"
+    },
+    "command": "corepack pnpm exec vitest run test/drivers/s3-list.test.ts"
+  }
+}

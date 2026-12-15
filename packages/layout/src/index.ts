@@ -14,12 +14,15 @@ export {
   type ElkLike,
   type Layout,
   type LayoutOptions,
+  type PositionedBundle,
   type PositionedEdge,
   type PositionedNode,
 } from "./elk";
 export { FONT, groupWidth, NODE_SIZE, textWidth, truncateMiddle, type TextStyle } from "./measure";
 export * from "./types";
+export { toLayoutDiff } from "./diff";
 export { createWorkerElk } from "./worker";
+export { patchLayout, type PatchOptions } from "./patch";
 
 /** Version of the layout algorithm; bumped when output for the same graph changes. */
-export const LAYOUT_VERSION = 1;
+export const LAYOUT_VERSION = 2;

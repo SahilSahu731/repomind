@@ -1,0 +1,84 @@
+diff --git a/docs/2.utils/1.request.md b/docs/2.utils/1.request.md
+index 1d2bd8e..7a7e120 100644
+--- a/docs/2.utils/1.request.md
++++ b/docs/2.utils/1.request.md
+@@ -160,6 +160,8 @@ app.query("/search", async (event) => {
+ 
+ Check request caching headers (`If-None-Match`, `If-Modified-Since`) and add caching headers (Last-Modified, ETag, Cache-Control).
+ 
++Matching validators set status `304` for `GET`, `HEAD`, and `QUERY`. `CONNECT`, `OPTIONS`, and `TRACE` ignore both conditional headers. Other methods ignore `If-Modified-Since` and set status `412` for a matching `If-None-Match` (without a `Cache-Control` header). When building your own response, use `event.res.status` rather than assuming `304`.
++
+ Note: `public` is added by default, but never alongside a caller-supplied `private`/`no-store` directive, so passing `cacheControls: ["private"]` no longer produces a contradictory `public, private`.
+ 
+ ### `withCacheIsolation(handler)`
+diff --git a/src/utils/cache.ts b/src/utils/cache.ts
+index a8bfd0a..9482b94 100644
+--- a/src/utils/cache.ts
++++ b/src/utils/cache.ts
+@@ -32,8 +32,10 @@ const RE_PUBLIC = /(?:^|,)\s*public(?:\s*=|\s*,|\s*$)/i;
+ /**
+  * Check request caching headers (`If-None-Match`, `If-Modified-Since`) and add caching headers (Last-Modified, ETag, Cache-Control).
+  *
++ * Matching validators set status `304` for `GET`, `HEAD`, and `QUERY`. `CONNECT`, `OPTIONS`, and `TRACE` ignore both conditional headers. Other methods ignore `If-Modified-Since` and set status `412` for a matching `If-None-Match` (without a `Cache-Control` header). When building your own response, use `event.res.status` rather than assuming `304`.
++ *
+  * Note: `public` is added by default, but never alongside a caller-supplied `private`/`no-store` directive, so passing `cacheControls: ["private"]` no longer produces a contradictory `public, private`.
+- * @returns `true` when cache headers are matching. When `true` is returned, no response should be sent anymore
++ * @returns `true` when the request should stop with the status set above. When `true` is returned, no response should be sent anymore
+  */
+ export function handleCacheHeaders(event: H3Event, opts: CacheConditions): boolean {
+   const cacheControls = [...(opts.cacheControls || [])];
+@@ -69,21 +71,30 @@ export function handleCacheHeaders(event: H3Event, opts: CacheConditions): boole
+     event.res.headers.set("last-modified", lastModified.toUTCString());
+   }
+ 
+-  event.res.headers.set("cache-control", cacheControls.join(", "));
+-
+-  if (
++  const method = event.req.method;
++  const cacheable = method === "GET" || method === "HEAD" || method === "QUERY";
++  const matched =
++    method !== "CONNECT" &&
++    method !== "OPTIONS" &&
++    method !== "TRACE" &&
+     isCacheMatch(event.req.headers, {
+       etag: opts.etag,
+-      lastModified,
++      lastModified: cacheable ? lastModified : undefined,
+       ifNoneMatch: opts.ifNoneMatch,
+       ifModifiedSince: opts.ifModifiedSince,
+-    })
+-  ) {
+-    event.res.status = 304;
+-    return true;
++    });
++
++  // A `412` describes a failed precondition, not the representation, so it
++  // must not carry the representation's freshness directives.
++  if (!matched || cacheable) {
++    event.res.headers.set("cache-control", cacheControls.join(", "));
++  }
++
++  if (matched) {
++    event.res.status = cacheable ? 304 : 412;
+   }
+ 
+-  return false;
++  return matched;
+ }
+ 
+ /**
+diff --git a/src/utils/internal/cache.ts b/src/utils/internal/cache.ts
+index 0ab4bd2..78daa00 100644
+--- a/src/utils/internal/cache.ts
++++ b/src/utils/internal/cache.ts
+@@ -18,8 +18,8 @@ export function matchETag(ifNoneMatch: string, etag: string): boolean {
+ 
+ /**
+  * Evaluate an incoming conditional request against the current representation's
+- * validators, returning `true` when it matches and a `304 Not Modified` should
+- * be sent.
++ * validators, returning `true` when it matches. The caller determines the
++ * applicable validators and response status for the request method.
+  *
+  * RFC 9110 §13.1.3: a recipient MUST ignore `If-Modified-Since` when the request
+  * contains an `If-None-Match` header field. `If-None-Match` takes precedence;

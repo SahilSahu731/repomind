@@ -22,6 +22,8 @@ export interface DbOptions {
   max?: number;
   /** Shown in pg_stat_activity. */
   applicationName?: string;
+  /** Seconds to wait for a connection before a query fails with CONNECT_TIMEOUT. Default 10. */
+  connectTimeoutSeconds?: number;
 }
 
 export interface DbHandle {
@@ -38,7 +40,7 @@ export function createDb(options: DbOptions): DbHandle {
     max: options.max ?? (pooled ? 1 : 10),
     prepare: !pooled,
     idle_timeout: pooled ? 20 : 60,
-    connect_timeout: 10,
+    connect_timeout: options.connectTimeoutSeconds ?? 10,
     // Keep logs quiet: NOTICEs from `create extension if not exists` and friends.
     onnotice: () => undefined,
     connection: { application_name: options.applicationName ?? `repomind-${options.mode}` },

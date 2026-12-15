@@ -1,0 +1,14 @@
+{
+  "id": "unstorage-prefix-watch",
+  "repo": "unstorage",
+  "kind": "bugfix",
+  "title": "prefixStorage watch reports unrelated keys",
+  "source": "https://github.com/unjs/unstorage/commit/e6be6135832f350ca16f9a77432e1d4f0aa85ed7",
+  "prompt": "Calling `watch` on a storage made with `prefixStorage(storage, \"foo\")` reports changes to every key of the parent storage, with the prefix still in the key. It must report only keys under the prefix, with the prefix removed (a change to `foo:x` is reported as `x`).",
+  "check": {
+    "files": {
+      "test/storage.test.ts": "check/test__storage.test.ts.txt"
+    },
+    "command": "corepack pnpm exec vitest run test/storage.test.ts"
+  }
+}

@@ -18,7 +18,7 @@ export default async function HomeLayout({ children }: { children: React.ReactNo
       </a>
       <SiteNav stars={stars === null ? null : formatStars(stars)} tone="dark" />
       <main id="main-content">{children}</main>
-      <SiteFooter />
+      <SiteFooter cta={false} />
     </div>
   );
 }

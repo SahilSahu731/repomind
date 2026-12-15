@@ -1,0 +1,16 @@
+{
+  "id": "h3-cache-methods",
+  "repo": "h3",
+  "kind": "bugfix",
+  "title": "handleCacheHeaders ignores the request method",
+  "source": "https://github.com/unjs/h3/commit/060121a0ad76b2d9b50f23f0530b7129f2446662",
+  "prompt": "The `handleCacheHeaders` utility answers 304 whatever the request method is. Make it follow RFC 9110: for GET, HEAD and QUERY a match gives 304 as now. CONNECT, OPTIONS and TRACE ignore both conditional headers. Every other method ignores `If-Modified-Since`, and a matching `If-None-Match` gives status 412 instead of 304. The same rules apply when the values come from the `ifNoneMatch` and `ifModifiedSince` options. In every matching case the function returns `true`. A 412 must not set the `cache-control` header (leave one that is already there), but keeps `etag` and `last-modified`.",
+  "check": {
+    "files": {
+      "test/query.test.ts": "check/test__query.test.ts.txt",
+      "test/unit/cache.test.ts": "check/test__unit__cache.test.ts.txt",
+      "test/utils.test.ts": "check/test__utils.test.ts.txt"
+    },
+    "command": "corepack pnpm@11.28.6 exec vitest --run test/query.test.ts test/unit/cache.test.ts test/utils.test.ts"
+  }
+}

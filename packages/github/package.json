@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "GitHub URL parsing (isomorphic) and, under /server, GitHub App access (server-only).",
   "type": "module",
+  "license": "MIT",
   "sideEffects": false,
   "private": true,
   "exports": {

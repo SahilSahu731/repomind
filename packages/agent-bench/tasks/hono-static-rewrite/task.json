@@ -1,0 +1,14 @@
+{
+  "id": "hono-static-rewrite",
+  "repo": "hono",
+  "kind": "bugfix",
+  "title": "serveStatic must check rewritten paths",
+  "source": "https://github.com/honojs/hono/commit/e15d4f63d2335a62be249f9e5c315047ff5ac5dc",
+  "prompt": "The serve-static middleware checks the request path for traversal, but not the path returned by the `rewriteRequestPath` option, so a rewrite can reach files outside the root. If the rewritten path has a `..` segment or a backslash, treat it like a missing file: call `onNotFound` with the request path and the context, continue to the next handler, and never call `getContent`. Names that only contain dots, such as `/assets/..hello.txt` or `./.static/hello.txt`, must still be served. `rewriteRequestPath` must still not apply when the `path` option is set.",
+  "check": {
+    "files": {
+      "src/middleware/serve-static/index.test.ts": "check/src__middleware__serve-static__index.test.ts.txt"
+    },
+    "command": "corepack pnpm exec vp test --run src/middleware/serve-static/index.test.ts"
+  }
+}

@@ -55,6 +55,7 @@ When the engine can't fully handle a file or an import, it records a diagnostic 
 | `UNRESOLVED_RELATIVE` | A relative import points to a file that doesn't exist |
 | `UNRESOLVED_ALIAS` | A `tsconfig` path or configured alias matched, but no file exists |
 | `UNRESOLVED_WORKSPACE` | A workspace package's entry couldn't be mapped to a source file |
+| `BUILT_WORKSPACE_ENTRY` | A workspace package's entry is build output that isn't in the repository, and its source file can't be told from the name. Not counted as broken. Add an alias below to draw its arrow |
 | `DYNAMIC_EXPRESSION` | `import()` was called with a computed value |
 | `UNSUPPORTED_PATTERN` | `import.meta.glob` or `require.context` |
 | `TSCONFIG_EXTENDS_MISSING` | A `tsconfig` `extends` target isn't in the repository |

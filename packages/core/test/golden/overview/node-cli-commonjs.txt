@@ -1,0 +1,21 @@
+# node-cli-commonjs
+6 files · 5 source · 14 lines · js 83%, json 17%
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: lib
+L1: bin
+
+## Areas (files, lines, what they import)
+lib — 3 files, 8 lines
+bin — 2 files, 6 lines; imports lib (2)
+
+## Core files (most imported)
+lib/run.js — 3 importers
+lib/util.js — 2 importers
+
+## Entry points
+package-bin: bin/cli.js, bin/dev.js
+package-main: lib/index.js
+
+## Packages (source files importing them)
+node built-ins: fs, path

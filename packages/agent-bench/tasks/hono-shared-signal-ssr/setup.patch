@@ -1,0 +1,196 @@
+diff --git b/runtime-tests/bun/index.test.tsx a/runtime-tests/bun/index.test.tsx
+index 1005fe8..340ccad 100644
+--- b/runtime-tests/bun/index.test.tsx
++++ a/runtime-tests/bun/index.test.tsx
+@@ -140,7 +140,7 @@ describe('JSX Signal', () => {
+     })
+     expect(effectCount).toBe(0)
+     const res = await app.request('http://localhost/about')
+-    expect(await res.text()).toBe('<p title="&lt;Hono&gt; - /about">&lt;Hono&gt; - /about 1</p>')
++    expect(await res.text()).toBe('<p title="Hono - /about">Hono - /about 1</p>')
+   })
+ })
+ 
+diff --git b/src/jsx/base.ts a/src/jsx/base.ts
+index bd73cc8..16d10af 100644
+--- b/src/jsx/base.ts
++++ a/src/jsx/base.ts
+@@ -45,8 +45,6 @@ export type SignalLike<T = unknown> = {
+   readonly [SIGNAL]: true
+ }
+ type SignalChild = SignalLike<string | number | boolean | null | undefined>
+-const readSignal = <T>(signal: SignalLike<T>): T =>
+-  signalHook.r ? signalHook.r(() => signal.value) : signal.value
+ type WithSignal<T> = {
+   [K in keyof T]: K extends 'children' | 'ref' | 'dangerouslySetInnerHTML' | `on${string}`
+     ? T[K]
+@@ -257,7 +255,7 @@ const childrenToStringToBuffer = (children: Child[], buffer: StringBufferWithCal
+     } else if (Array.isArray(child)) {
+       childrenToStringToBuffer(child, buffer)
+     } else if ((child as SignalLike)[SIGNAL]) {
+-      childrenToStringToBuffer([readSignal(child as SignalLike<Child>)], buffer)
++      childrenToStringToBuffer([(child as SignalLike<Child>).value], buffer)
+     }
+   }
+ }
+@@ -354,7 +352,7 @@ export class JSXNode implements HtmlEscaped {
+         continue
+       }
+       if (typeof v === 'object' && v !== null && v[SIGNAL]) {
+-        v = readSignal(v)
++        v = v.value
+       }
+       if (key === 'children') {
+         // skip children
+diff --git b/src/jsx/signal/index.test.tsx a/src/jsx/signal/index.test.tsx
+index c499072..086d161 100644
+--- b/src/jsx/signal/index.test.tsx
++++ a/src/jsx/signal/index.test.tsx
+@@ -624,79 +624,6 @@ describe('SSR', () => {
+     expect((<Counter initial={2} />).toString()).toBe('<p>2 * 2 = 4</p>')
+   })
+ 
+-  describe('a signal created outside a component and written on the server', () => {
+-    let warn: ReturnType<typeof vi.spyOn>
+-    beforeEach(() => {
+-      warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+-    })
+-    afterEach(() => {
+-      warn.mockRestore()
+-    })
+-
+-    it('should ignore the written value in a component, and warn once', () => {
+-      const user = signal('nobody')
+-      const Hello = () => (
+-        <p>
+-          hello {user.value} {user.peek()}
+-        </p>
+-      )
+-      expect((<Hello />).toString()).toBe('<p>hello nobody nobody</p>')
+-      expect(warn).not.toHaveBeenCalled()
+-      user.value = 'alice'
+-      expect((<Hello />).toString()).toBe('<p>hello nobody nobody</p>')
+-      expect((<Hello />).toString()).toBe('<p>hello nobody nobody</p>')
+-      expect(warn).toHaveBeenCalledTimes(1)
+-      expect(warn.mock.calls[0][0]).toMatch(/written on the server/)
+-      expect(user.value).toBe('alice')
+-    })
+-
+-    it('should ignore the written value passed as a child or an attribute', () => {
+-      const text = signal('a')
+-      text.value = 'b'
+-      expect((<p title={text}>{text}</p>).toString()).toBe('<p title="a">a</p>')
+-    })
+-
+-    it('should ignore the written value read through a computed', () => {
+-      const items = signal<string[]>([])
+-      const count = computed(() => items.value.length)
+-      items.value = ['apple']
+-      expect(count.value).toBe(1)
+-      const Badge = () => <span>{count.value}</span>
+-      expect((<p>{count}</p>).toString()).toBe('<p>0</p>')
+-      expect((<Badge />).toString()).toBe('<span>0</span>')
+-      expect(count.value).toBe(1)
+-    })
+-
+-    it('should compute a computed created outside a component for each read', () => {
+-      const items = signal<string[]>(['apple'])
+-      let tax = 1
+-      const count = computed(() => items.value.length * tax)
+-      const Badge = () => <span>{count.value}</span>
+-      expect((<Badge />).toString()).toBe('<span>1</span>')
+-      items.value = []
+-      tax = 2
+-      expect((<Badge />).toString()).toBe('<span>2</span>')
+-      expect((<p>{count}</p>).toString()).toBe('<p>2</p>')
+-      expect(count.value).toBe(0)
+-    })
+-
+-    it('should not ignore the value written to a signal created in the component', () => {
+-      const Counter = ({ initial }: { initial: number }) => {
+-        const count = signal(0)
+-        const double = computed(() => count.value * 2)
+-        count.value = initial
+-        return (
+-          <p>
+-            {count} {double}
+-          </p>
+-        )
+-      }
+-      expect((<Counter initial={1} />).toString()).toBe('<p>1 2</p>')
+-      expect((<Counter initial={2} />).toString()).toBe('<p>2 4</p>')
+-      expect(warn).not.toHaveBeenCalled()
+-    })
+-  })
+-
+   it('should not run the effect in a component', () => {
+     const count = signal(0)
+     const fn = vi.fn(() => {
+diff --git b/src/jsx/signal/index.ts a/src/jsx/signal/index.ts
+index fb978c9..cd2cff5 100644
+--- b/src/jsx/signal/index.ts
++++ a/src/jsx/signal/index.ts
+@@ -184,30 +184,10 @@ const createSubscribe =
+     })
+   }
+ 
+-// A signal created outside a component is shared by all requests on the server. The server render
+-// reads it as it was created.
+-let hasWarned = false
+-const warnSharedWrite = (): void => {
+-  if (!hasWarned) {
+-    hasWarned = true
+-    console.warn(
+-      'A signal created outside a component was written on the server. The server render ignores ' +
+-        'the written value, because the signal is shared by all requests. Write to it only in the browser.'
+-    )
+-  }
+-}
+-
+ const createSignal = <T>(initialValue: T): Signal<T> => {
+   let value = initialValue
+   const reactive: Reactive = { v: 0, s: new Set() }
+-  const shared = !isServerRender
+   const read = () => {
+-    if (shared && isServerRender) {
+-      if (reactive.v) {
+-        warnSharedWrite()
+-      }
+-      return initialValue
+-    }
+     track(reactive)
+     return value
+   }
+@@ -224,7 +204,7 @@ const createSignal = <T>(initialValue: T): Signal<T> => {
+         notify(reactive)
+       }
+     },
+-    peek: () => (shared && isServerRender ? initialValue : value),
++    peek: () => value,
+     subscribe: createSubscribe(read),
+   }
+ }
+@@ -274,11 +254,7 @@ const createComputed = <T>(fn: () => T): ReadonlySignal<T> => {
+       checkedAt = globalVersion
+     },
+   }
+-  const shared = !isServerRender
+   const read = () => {
+-    if (shared && isServerRender) {
+-      return fn()
+-    }
+     reactive.r!()
+     track(reactive)
+     if (state === 3) {
+@@ -415,11 +391,6 @@ signalHook.r = (fn) => {
+  * unmounted. `signal()`, `computed()` and `effect()` have to be called in the same order in every
+  * render, so do not call them in a condition or a loop. It throws if the order changes.
+  *
+- * A signal created outside a component is shared by all requests on the server. So the server
+- * render reads it as it was created, and ignores a value written to it. Write to it only in the
+- * browser. A signal created after `await` in an async component is treated in the same way, so
+- * create it before `await`.
+- *
+  * @experimental
+  * `signal` is an experimental feature.
+  * The behavior in a component might be changed.

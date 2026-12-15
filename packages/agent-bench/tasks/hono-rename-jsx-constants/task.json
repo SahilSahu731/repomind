@@ -1,0 +1,13 @@
+{
+  "id": "hono-rename-jsx-constants",
+  "repo": "hono",
+  "kind": "refactor",
+  "title": "Rename the JSX constants module",
+  "prompt": "Rename the module `src/jsx/constants.ts` to `src/jsx/symbols.ts` and update everything that uses it, tests included. Do not leave a file or re-export at the old path, and do not touch other modules named `constants`. Behavior must not change.",
+  "check": {
+    "files": {
+      "agent-bench-verify.mjs": "check/agent-bench-verify.mjs.txt"
+    },
+    "command": "node agent-bench-verify.mjs && corepack pnpm exec tsc -p tsconfig.spec.json --noEmit && corepack pnpm exec vp test --run src/jsx"
+  }
+}

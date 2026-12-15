@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./auth.css";
+import "../pf.css";
 
 export const metadata: Metadata = {
   title: "Sign in",
@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="auth-root">
-      <a href="#auth-content" className="auth-skip">
+    <div className="pf-frame">
+      <a href="#auth-content" className="pf-skip">
         Skip to sign in
       </a>
       {children}

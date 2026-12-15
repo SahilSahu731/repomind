@@ -1,48 +1,56 @@
 # Contributing to RepoMind
 
-> Draft. Published when the repository is open-sourced (RM-1101).
+Thanks for helping. Wrong edges, bug reports, docs fixes and code are all useful.
 
-## Setup
+## Set up
+
+You need Node.js 22.5 or later and pnpm 10, which Corepack installs for you.
 
 ```sh
-corepack enable          # pnpm 10, pinned in package.json
+corepack enable
 pnpm install
-pnpm check               # lint, typecheck, test, build — must be green
+pnpm check               # lint, typecheck, test, build: must pass before a pull request
 ```
 
-Node.js 22 is required (`.nvmrc`).
+You don't need a database, Docker or any credentials for the engine, the CLI or the local map. The [README](README.md#develop) explains how to run the website.
 
-## How work is organized
+## What to work on
 
-Work is planned as **stages** (S00–S17) made of **tickets** with ids like `RM-0206`. Each ticket has a _Why_, a _Do_ list, and _Done when_ boxes.
+- **Small, ready tasks:** [docs/good-first-issues.md](docs/good-first-issues.md).
+- **A wrong or missing edge:** open an accuracy issue with the repository, the file and the import. A failing fixture is even better.
+- **A new feature:** open an issue first. We ask one question of every idea: does it make the graph more accurate, faster, or show up where developers already work?
 
-1. Pick the lowest-numbered `todo` ticket in the current stage whose dependencies are done.
-2. Do only what the ticket says. New ideas go to the parking lot (or a "Possible follow-ups" section in your PR), not into the code.
-3. A ticket is done when every _Done when_ box is checked, CI is green, and tests include a failure case.
+Comment on an issue before you start so two people don't do the same work.
 
-## Branches, commits, and pull requests
+## Pull requests
 
-- **Branch:** `rm-<ticket>-<short-name>`, e.g. `rm-0206-workspace-resolution`. Short-lived (≤ 3 days).
-- **Commits:** `RM-0206: Resolve workspace packages to source files` — imperative mood, first line ≤ 72 characters; the body says _why_ when it isn't obvious.
-- **PR title:** `RM-0206 · Workspace package resolution`. Fill in the PR template. Aim for ≤ 400 changed lines.
-- **Merging:** squash merge once CI is green and the review is done. `main` is protected.
+- Keep each one to a single change. Under 400 changed lines is easiest to review.
+- Use an imperative title: "Resolve `typesVersions` in workspace packages".
+- Say why the change is needed and how you tested it.
+- A bug fix starts with a test that fails without it.
+- Run `pnpm changeset` when you change a published package (`repomind`, `@repomind/core`, `@repomind/layout`, `@repomind/render`).
 
-## Code rules (short version)
+We squash-merge once CI passes and the review is done.
 
-- TypeScript strict (`noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), no `any`.
-- The engine is pure and deterministic: no network, no clocks (except `analyzedAt`), no randomness, no dependence on file order. If engine output changes, bump `ENGINE_COMPAT` in the same PR.
-- Never run repository code (no `npm install`, `eval`, or `require()` of repo files).
-- Escape everything that came from a repository before putting it in HTML, SVG, Markdown, or logs.
-- No `console.log` in app code — use the logger. No secrets in code, logs, or analytics.
-- Respect package boundaries (ESLint enforces them).
-- A changed published package needs a changeset (`pnpm changeset`).
+## Code rules
+
+- TypeScript is strict. No `any`.
+- The engine (`packages/core`) is pure and deterministic: no network, no randomness, no clock except `analyzedAt`, and no dependence on file order. When its output changes, bump `ENGINE_COMPAT` in the same pull request.
+- Never run code from an analyzed repository: no `npm install`, `eval` or `require()` of its files. Config files are parsed, not executed.
+- Escape everything that came from a repository before it goes into HTML, SVG, Markdown or a log. File names can contain anything.
+- Nothing imports from `apps/*`, and browser packages never import server-only ones. ESLint checks this.
+- No secrets in code, logs or analytics.
 
 ## Tests
 
-- Vitest for unit, fixture, and integration tests; Playwright for end-to-end.
-- A bug fix starts with a failing test.
-- Engine fixtures live in `packages/core/test/fixtures/<case-name>/` with golden graphs in `packages/core/test/golden/`. Update goldens with `pnpm --filter @repomind/core test -- -u` and review the diff.
+- Unit and fixture tests use Vitest. Browser tests use Playwright.
+- Engine fixtures are small repositories in `packages/core/test/fixtures/<name>/`, with the expected graph in `packages/core/test/golden/`. Update the expected graphs with `pnpm --filter @repomind/core test -- -u`, and read the diff: every changed line should be one you meant to change.
+- `pnpm bench:accuracy` compares the engine with the TypeScript compiler on 20 repositories. Run it when you change how imports are resolved. It downloads those repositories.
 
-## Security
+## Licensing
 
-Report vulnerabilities privately through GitHub security advisories, never in a public issue.
+By contributing, you agree that your work is released under the license of the folder it's in: AGPL-3.0 for `apps/web` and `apps/worker`, MIT for everything else.
+
+## Conduct and security
+
+Everyone follows the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities [privately](SECURITY.md), never in a public issue.

@@ -1,0 +1,15 @@
+{
+  "id": "unstorage-atomic-writes",
+  "repo": "unstorage",
+  "kind": "feature",
+  "title": "Atomic writes for the fs drivers",
+  "source": "https://github.com/unjs/unstorage/commit/d72c1e5a5676e7557a507c27416a5235a3721a9e",
+  "prompt": "Add an `atomic` option (off by default) to both file system drivers, `fs` and `fs-lite`. When it is on, `setItem` and `setItemRaw` write to a temporary file in the same folder and rename it over the destination, so a reader never sees a partly written value. Requirements: overwriting keeps the file mode; keys with very long names still work; temporary files never show up in `getKeys` and never cause watch events in the `fs` driver; a temporary file is removed when the write fails. The name of every temporary file must start with `.unstorage-tmp-`. `writeFile` in `src/drivers/utils/node-fs.ts` takes the option as a fourth argument, `atomic?: boolean`. When the option is off, files are written in place as now. Document the option.",
+  "check": {
+    "files": {
+      "test/drivers/fs-lite.test.ts": "check/test__drivers__fs-lite.test.ts.txt",
+      "test/drivers/fs.test.ts": "check/test__drivers__fs.test.ts.txt"
+    },
+    "command": "corepack pnpm exec vitest run test/drivers/fs-lite.test.ts test/drivers/fs.test.ts"
+  }
+}

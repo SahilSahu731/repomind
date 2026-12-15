@@ -3,7 +3,7 @@ import { expectNoSeriousA11yViolations } from "./axe";
 
 // S08: the public pages, in both themes and at phone width (RM-0801..0808).
 const PAGES = [
-  { path: "/", heading: "See how code is" },
+  { path: "/", heading: "Your agent writes the code" },
   { path: "/explore", heading: "Explore" },
   { path: "/-/docs", heading: "Docs" },
   { path: "/-/docs/getting-started", heading: "Getting started" },
@@ -20,7 +20,7 @@ for (const scheme of ["light", "dark"] as const) {
         const res = await page.goto(path);
         expect(res?.status()).toBe(200);
         await expect(page.getByRole("heading", { level: 1 })).toContainText(heading);
-        await expectNoSeriousA11yViolations(page);
+        await expectNoSeriousA11yViolations(page, { reload: true });
       });
     }
   });
@@ -60,14 +60,11 @@ test.describe("phone width", () => {
   });
 });
 
-test("the theme toggle switches the marketing pages", async ({ page }) => {
+// The public pages are dark by design; the saved theme is for maps and signed-in pages.
+test("public pages stay dark, whatever theme is saved", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "rm-theme", value: "light", url: baseURL! }]);
   await page.goto("/-/docs");
-  await page.getByRole("radio", { name: "Light" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  const bg = await page.locator(".lx").evaluate((n) => getComputedStyle(n).backgroundColor);
-  expect(bg).toBe("rgb(255, 255, 255)");
-  await page.getByRole("radio", { name: "Dark" }).click();
-  expect(await page.locator(".lx").evaluate((n) => getComputedStyle(n).backgroundColor)).toBe("rgb(0, 0, 0)");
+  expect(await page.locator(".lx").first().evaluate((n) => getComputedStyle(n).backgroundColor)).toBe("rgb(0, 0, 0)");
 });
 
 test("the landing search opens a map", async ({ page }) => {

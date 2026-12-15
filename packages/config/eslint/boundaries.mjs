@@ -32,6 +32,8 @@ export const browserRestrictedPatterns = [
       "@repomind/storage/**",
       "@repomind/github/server",
       "@repomind/github/server/**",
+      "@repomind/live",
+      "@repomind/live/**",
     ],
     message: "Browser-safe packages must not import server-only packages (03 §4 rules 2 and 6).",
   },

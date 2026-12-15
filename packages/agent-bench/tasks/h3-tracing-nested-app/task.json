@@ -1,0 +1,14 @@
+{
+  "id": "h3-tracing-nested-app",
+  "repo": "h3",
+  "kind": "bugfix",
+  "title": "Nested apps break when tracing is on",
+  "source": "https://github.com/unjs/h3/commit/3444ff78970e95c65e481ed2ff9a7d43c880ab1c",
+  "prompt": "With the tracing plugin enabled, passing an H3 app to `use()` (`app.use(\"/api\", nestedApp)`, or without a route) no longer mounts it, and requests to it fail. Without the plugin it works like `mount()`. Fix the plugin so nested apps passed to `use()` are mounted, and their routes are traced like those of any mounted app.",
+  "check": {
+    "files": {
+      "test/tracing.test.ts": "check/test__tracing.test.ts.txt"
+    },
+    "command": "corepack pnpm@11.28.6 exec vitest --run test/tracing.test.ts"
+  }
+}

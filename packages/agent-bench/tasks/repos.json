@@ -1,0 +1,37 @@
+[
+  {
+    "name": "h3",
+    "url": "https://github.com/unjs/h3",
+    "commit": "13f2211349a16ba0cf04531691acf70ed177489b",
+    "install": "corepack pnpm@11.28.6 install --frozen-lockfile --ignore-scripts",
+    "build": "corepack pnpm@11.28.6 exec tsc --noEmit"
+  },
+  {
+    "name": "hono",
+    "url": "https://github.com/honojs/hono",
+    "commit": "aa9467bcdbb4fc82e2b94c12d6d7cf2692c432d6",
+    "install": "corepack pnpm install --frozen-lockfile --ignore-scripts",
+    "build": "corepack pnpm exec tsc -p tsconfig.spec.json --noEmit"
+  },
+  {
+    "name": "remeda",
+    "url": "https://github.com/remeda/remeda",
+    "commit": "800d4e823054b7ee999bc8b7c061f65b6be5805a",
+    "install": "npm ci --ignore-scripts",
+    "build": "cd packages/remeda && npx tsc --project tsconfig.source.json"
+  },
+  {
+    "name": "unstorage",
+    "url": "https://github.com/unjs/unstorage",
+    "commit": "5781aae96f7f34820a99e447df29ceead97e9210",
+    "install": "corepack pnpm install --frozen-lockfile --ignore-scripts && corepack pnpm exec obuild",
+    "build": "corepack pnpm exec tsc --noEmit --skipLibCheck"
+  },
+  {
+    "name": "zustand",
+    "url": "https://github.com/pmndrs/zustand",
+    "commit": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+    "install": "corepack pnpm install --frozen-lockfile --ignore-scripts",
+    "build": "corepack pnpm exec tsc --noEmit"
+  }
+]

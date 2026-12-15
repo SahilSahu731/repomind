@@ -1,0 +1,14 @@
+{
+  "id": "zustand-devtools-cleanup",
+  "repo": "zustand",
+  "kind": "bugfix",
+  "title": "devtools cleanup closes a connection other stores still use",
+  "source": "https://github.com/pmndrs/zustand/commit/a1fea2e2a28297afa16d1fe773fd81f7c7bac0c5",
+  "prompt": "Stores using the devtools middleware with the same `name` and different `store` options share one connection. Calling `store.devtools.cleanup()` on one of them unsubscribes the whole connection, so the others stop receiving messages. Cleanup must stop only the store it is called on, and close the shared connection once no store uses it any more. If a newer store was registered under the same `name` and `store`, cleaning up the older one must not affect the newer one. Calling cleanup more than once must be safe. Stores without a `store` option keep closing their own connection.",
+  "check": {
+    "files": {
+      "tests/devtools.test.tsx": "check/tests__devtools.test.tsx.txt"
+    },
+    "command": "corepack pnpm exec vitest run tests/devtools.test.tsx"
+  }
+}

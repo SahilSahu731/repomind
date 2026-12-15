@@ -6,7 +6,7 @@ export interface DocPage {
   slug: string;
   title: string;
   description: string;
-  section: "Basics" | "Reference";
+  section: "Basics" | "Agents and CLI" | "Reference";
 }
 
 export const DOCS: readonly DocPage[] = [
@@ -15,6 +15,24 @@ export const DOCS: readonly DocPage[] = [
     title: "Getting started",
     description: "Swap github.com for RepoMind in a repository URL and get its import map. Every URL shape, explained.",
     section: "Basics",
+  },
+  {
+    slug: "coding-agents",
+    title: "Coding agents (MCP)",
+    description: "Give Claude Code, Cursor or VS Code the exact import graph: set up the MCP server, the eight tools, and sessions.",
+    section: "Agents and CLI",
+  },
+  {
+    slug: "health-checks",
+    title: "Health checks",
+    description: "The problems RepoMind flags when a change introduces them: cycles, broken imports, layer violations, oversized and unused files.",
+    section: "Agents and CLI",
+  },
+  {
+    slug: "cli",
+    title: "CLI and CI",
+    description: "Every repomind command and option, exit codes, and a GitHub Actions workflow that fails on new cycles and broken imports.",
+    section: "Agents and CLI",
   },
   {
     slug: "reading-the-map",

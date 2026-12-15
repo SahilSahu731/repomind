@@ -1,0 +1,13 @@
+{
+  "id": "zustand-split-json-storage",
+  "repo": "zustand",
+  "kind": "refactor",
+  "title": "Move the JSON storage out of persist.ts",
+  "prompt": "`src/middleware/persist.ts` holds two things. Move `createJSONStorage` and the types `StateStorage`, `StorageValue` and `PersistStorage` into a new module `src/middleware/jsonStorage.ts`. `persist.ts` must import what it needs from there and must not define or re-export them, and the new module must not import from `persist.ts`. The public exports of `zustand/middleware` and all behavior stay the same.",
+  "check": {
+    "files": {
+      "agent-bench-verify.mjs": "check/agent-bench-verify.mjs.txt"
+    },
+    "command": "node agent-bench-verify.mjs && corepack pnpm exec tsc --noEmit && corepack pnpm exec vitest run"
+  }
+}

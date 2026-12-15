@@ -1,0 +1,14 @@
+{
+  "id": "zustand-clear-storage-race",
+  "repo": "zustand",
+  "kind": "bugfix",
+  "title": "clearStorage does not stop a pending rehydration",
+  "source": "https://github.com/pmndrs/zustand/commit/3febf8c6d4f6670f886cc6b628b01a128d2888bd",
+  "prompt": "With the persist middleware and an asynchronous storage, calling `store.persist.clearStorage()` while a `rehydrate()` is still reading lets the old value come back: the read finishes later and puts the cleared state into the store. After `clearStorage()`, a rehydration that was already in progress must not change the state.",
+  "check": {
+    "files": {
+      "tests/persistAsync.test.tsx": "check/tests__persistAsync.test.tsx.txt"
+    },
+    "command": "corepack pnpm exec vitest run tests/persistAsync.test.tsx"
+  }
+}

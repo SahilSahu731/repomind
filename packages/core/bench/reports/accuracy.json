@@ -1,5 +1,5 @@
 {
-  "engineCompat": 1,
+  "engineCompat": 3,
   "overall": 0.9994695740545938,
   "compared": 224348,
   "agreed": 224229,
@@ -24,7 +24,7 @@
         "cycles": 0,
         "entryPoints": 16
       },
-      "analyzeMs": 332.4967099999999
+      "analyzeMs": 164.54579200000012
     },
     {
       "deterministic": true,
@@ -46,7 +46,7 @@
         "cycles": 0,
         "entryPoints": 36
       },
-      "analyzeMs": 492.730411
+      "analyzeMs": 170.7769719999999
     },
     {
       "deterministic": true,
@@ -68,7 +68,7 @@
         "cycles": 0,
         "entryPoints": 50
       },
-      "analyzeMs": 538.32339
+      "analyzeMs": 323.87975900000015
     },
     {
       "deterministic": true,
@@ -90,7 +90,7 @@
         "cycles": 7,
         "entryPoints": 38
       },
-      "analyzeMs": 1051.870554
+      "analyzeMs": 762.5914359999997
     },
     {
       "deterministic": true,
@@ -112,7 +112,7 @@
         "cycles": 0,
         "entryPoints": 180
       },
-      "analyzeMs": 1005.8676500000001
+      "analyzeMs": 789.6726550000003
     },
     {
       "deterministic": true,
@@ -159,7 +159,7 @@
         "cycles": 11,
         "entryPoints": 77
       },
-      "analyzeMs": 1316.6822230000016
+      "analyzeMs": 830.5253050000001
     },
     {
       "deterministic": true,
@@ -181,7 +181,7 @@
         "cycles": 0,
         "entryPoints": 371
       },
-      "analyzeMs": 1284.7433660000006
+      "analyzeMs": 1064.2691129999985
     },
     {
       "deterministic": true,
@@ -203,7 +203,7 @@
         "cycles": 1,
         "entryPoints": 38
       },
-      "analyzeMs": 333.7296669999996
+      "analyzeMs": 192.45560599999953
     },
     {
       "deterministic": true,
@@ -225,7 +225,7 @@
         "cycles": 1,
         "entryPoints": 19
       },
-      "analyzeMs": 1362.192156000001
+      "analyzeMs": 991.1869670000015
     },
     {
       "deterministic": true,
@@ -247,7 +247,7 @@
         "cycles": 0,
         "entryPoints": 1
       },
-      "analyzeMs": 344.2802609999999
+      "analyzeMs": 185.07213099999717
     },
     {
       "deterministic": true,
@@ -269,7 +269,7 @@
         "cycles": 0,
         "entryPoints": 15
       },
-      "analyzeMs": 363.03550200000245
+      "analyzeMs": 232.34191199999987
     },
     {
       "deterministic": true,
@@ -291,7 +291,7 @@
         "cycles": 0,
         "entryPoints": 21
       },
-      "analyzeMs": 368.8252219999995
+      "analyzeMs": 202.1513840000007
     },
     {
       "deterministic": true,
@@ -313,7 +313,7 @@
         "cycles": 1,
         "entryPoints": 129
       },
-      "analyzeMs": 770.1322639999999
+      "analyzeMs": 562.3051610000002
     },
     {
       "deterministic": true,
@@ -335,7 +335,7 @@
         "cycles": 4,
         "entryPoints": 84
       },
-      "analyzeMs": 683.1333779999986
+      "analyzeMs": 426.5084360000001
     },
     {
       "deterministic": true,
@@ -357,7 +357,7 @@
         "cycles": 0,
         "entryPoints": 6
       },
-      "analyzeMs": 332.46912699999666
+      "analyzeMs": 199.94661300000007
     },
     {
       "deterministic": true,
@@ -392,7 +392,7 @@
         "cycles": 6,
         "entryPoints": 133
       },
-      "analyzeMs": 1680.4201219999995
+      "analyzeMs": 1121.5709370000004
     },
     {
       "deterministic": true,
@@ -414,7 +414,7 @@
         "cycles": 0,
         "entryPoints": 8
       },
-      "analyzeMs": 417.53349100000196
+      "analyzeMs": 266.42840199999773
     },
     {
       "deterministic": true,
@@ -436,7 +436,7 @@
         "cycles": 2,
         "entryPoints": 50
       },
-      "analyzeMs": 959.7204550000024
+      "analyzeMs": 663.1537199999984
     },
     {
       "deterministic": true,
@@ -458,7 +458,7 @@
         "cycles": 138,
         "entryPoints": 181
       },
-      "analyzeMs": 9512.673447000001
+      "analyzeMs": 8969.452245
     },
     {
       "deterministic": true,
@@ -466,7 +466,7 @@
       "category": "large",
       "sha": "fd0e5c285ba34dd2819c742ed1da5aa156d3e00f",
       "files": 27185,
-      "imports": 40674,
+      "imports": 40673,
       "compared": 18219,
       "agreed": 18106,
       "symlinks": 1,
@@ -1155,11 +1155,11 @@
         "files": 27185,
         "sourceFiles": 9244,
         "edges": 25339,
-        "packages": 1089,
+        "packages": 1088,
         "cycles": 74,
         "entryPoints": 194
       },
-      "analyzeMs": 7466.022561000005
+      "analyzeMs": 7552.463605000012
     }
   ]
 }

@@ -1,45 +1,103 @@
 # RepoMind
 
-Swap `github.com` for RepoMind in any repository URL and get an interactive map of how its files depend on each other. The map is **computed from the real import statements, not guessed by AI**, so it is exact, repeatable, and cheap to run. The same engine will post an architecture summary on every pull request, keep a diagram in your README up to date, and run locally through a CLI, an MCP server, and editor extensions.
+The exact import graph of your JavaScript or TypeScript repository, for your AI coding agent and for you.
 
-> Status: being rebuilt. The engine (`@repomind/core`) works today; the hosted map arrives in later stages.
+RepoMind parses the real import statements. No AI guesses anything, so the same code always gives the same graph. On a benchmark of 20 open-source repositories it agrees with the TypeScript compiler on 99.95% of imports (`pnpm bench:accuracy` reproduces it).
 
-## Repository structure
+## Try it
+
+You need Node.js 22.5 or later. Run this inside any repository:
+
+```sh
+npx repomind
+```
+
+It opens a map of the repository in your browser and keeps it current while you edit. Everything runs on your machine: no account, no network calls, no telemetry.
+
+## Give it to your coding agent
+
+```sh
+npx repomind init
+```
+
+This sets up the MCP server for Claude Code, Cursor and VS Code. Your agent can then:
+
+- ask what depends on a file **before** it changes it;
+- look for an existing function before it writes another copy;
+- check what it changed before it finishes: new import cycles, broken imports, imports against the layering, copied functions and unused new files, each with how to fix it.
+
+Add `--hooks` and Claude Code gets those problems back right after the edit that caused them. `npx repomind live` shows you the same session as it happens.
+
+## Check pull requests
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: SahilSahu731/repomind/action@main
+```
+
+The check fails when a branch adds an import cycle or a broken import, and marks the line. See [action/README.md](action/README.md).
+
+## More commands
+
+```sh
+npx repomind diff main                      # what changed structurally since main
+npx repomind diff main --format markdown    # the same with a Mermaid diagram, for a pull request
+npx repomind export --out map.svg           # or .png, .mmd, .dot, .json
+npx repomind dupes                          # near-copies of the same function
+npx repomind --help
+```
+
+The [CLI README](packages/cli/README.md) covers every command. To use the engine in your own tool, see [@repomind/core](packages/core/README.md).
+
+## What it can't do
+
+- It reads JavaScript and TypeScript, including JSX. It does not parse other languages, nor imports inside `.vue` and `.svelte` files.
+- It follows imports. Wiring that isn't an import, such as dependency injection by string or a computed `import(name)`, is reported as something it can't follow.
+- We haven't published results on how much it helps agents. The [benchmark](packages/agent-bench/README.md) that measures this is in the repository, so you can run it yourself.
+
+## How this repository is organized
 
 ```
-apps/
-  web/          Next.js 16 app: pages, /api, webhooks, embeds (Vercel)
-  worker/       Node service: claims jobs, fetches repos, runs the engine (Docker)
-  extension/    Browser extension (MV3, Vite + crxjs)
 packages/
-  core/         @repomind/core — the engine: discover, parse, resolve, graph, queries (MIT)
-  layout/       @repomind/layout — folder aggregation + ELK layout (MIT)
-  render/       @repomind/render — SVG, Mermaid, DOT, PNG, badges (MIT)
-  viewer/       React map component (internal)
-  ui/           Design tokens + React primitives (internal)
-  db/           Postgres schema, queries, job queue (internal, server-only)
-  storage/      Artifact storage on R2 (internal, server-only)
-  github/       GitHub URL parsing; App auth under /server (internal)
-  config/       Shared tsconfig, ESLint, Prettier
-supabase/       Legacy database schema (sign-in only, until S07)
-scripts/        One-off scripts
+  cli/          repomind: the command line, MCP server and local map (published)
+  core/         @repomind/core: discover, parse, resolve, graph, queries (published)
+  layout/       @repomind/layout: folder aggregation and ELK layout (published)
+  render/       @repomind/render: SVG, Mermaid, DOT, PNG, badges (published)
+  live/         File watching, sessions, the MCP tools and the local server
+  app/          The local map that the CLI serves (Vite)
+  viewer/       The React map component
+  ui/           Design tokens and React primitives
+  agent-bench/  Benchmark: coding agents with and without RepoMind
+  db/ storage/ github/   Server-only parts of the website
+  config/       Shared tsconfig, ESLint and Prettier settings
+apps/
+  web/          The website (Next.js): maps of public GitHub repositories
+  worker/       Fetches repositories and runs the engine for the website
+  extension/    Browser extension
+action/         GitHub Action for pull requests
 ```
 
-Package boundaries are enforced by ESLint: nothing imports from `apps/*`, browser packages never import server-only ones, and `@repomind/core` has no internal dependencies.
+ESLint enforces the boundaries: nothing imports from `apps/*`, browser packages never import server-only ones, and `@repomind/core` depends on no other package here.
 
-## Prerequisites
+## Develop
 
-- Node.js 22 (`.nvmrc`)
-- pnpm 10 via Corepack: `corepack enable`
-- Docker (from S04, for local Postgres)
-
-## Getting started
+Node.js 22 (`.nvmrc`) and pnpm 10 through Corepack:
 
 ```sh
 corepack enable
 pnpm install
+pnpm check            # lint, typecheck, test and build everything
+```
+
+To work on the CLI, run `pnpm turbo run build --filter=repomind`, then `node packages/cli/dist/cli.js`.
+
+To run the website:
+
+```sh
 cp apps/web/.env.example apps/web/.env.local   # fill in GitHub OAuth credentials
-pnpm dev:app                                    # web on http://localhost:3000 + the worker
+pnpm dev:app                                    # http://localhost:3000 and the worker
 ```
 
 Maps are built by the worker, so run it alongside the web app: with only the web app running, a
@@ -59,7 +117,8 @@ graphs are then kept on disk and served by the web app (development only).
 | `pnpm --filter web dev`                  | Run only the web app                                              |
 | `pnpm --filter @repomind/worker dev`     | Run the worker                                                    |
 | `pnpm test`                              | All Vitest projects                                               |
-| `pnpm --filter web e2e`                  | Playwright end-to-end tests                                       |
+| `pnpm --filter web e2e`                  | Playwright end-to-end tests of the website                        |
+| `pnpm --filter repomind e2e`             | Browser tests of the local map (build the CLI first)              |
 | `pnpm analyze <path>`                    | Analyze a local folder and write `graph.json`                     |
 | `pnpm analyze --github owner/repo[@ref]` | Analyze a public GitHub repository                                |
 | `pnpm bench:accuracy`                    | 20-repo accuracy benchmark against the TypeScript compiler        |
@@ -69,8 +128,8 @@ graphs are then kept on disk and served by the web app (development only).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Engineering standards and the product plan live in the maintainers' `roadmap/` folder (engineering standards: `roadmap/06-engineering-standards.md`).
+Bug reports, wrong edges and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); [docs/good-first-issues](docs/good-first-issues/README.md) has ten small tasks with clear steps. Report security problems [privately](SECURITY.md).
 
 ## License
 
-Published packages (`@repomind/core`, `@repomind/layout`, `@repomind/render`) are MIT. Licensing for the apps is decided before open-sourcing.
+Everything is [MIT](LICENSE), except the website and its worker (`apps/web`, `apps/worker`), which are [AGPL-3.0](apps/web/LICENSE). You can use the CLI, the MCP server and the packages anywhere. If you run a modified copy of the website for others, you must share its source.

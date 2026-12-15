@@ -10,9 +10,10 @@ const STAGES: { code: string; name: string; status: Status; detail: string }[] =
   { code: "S03", name: "Layout & renderers", status: "done", detail: "Readable layered layouts, plus SVG, PNG, Mermaid, DOT and badge output." },
   { code: "S04", name: "Data & storage", status: "building", detail: "Postgres schema, a job queue built on Postgres, and artifact storage. Code done, being provisioned." },
   { code: "S05", name: "Worker pipeline", status: "building", detail: "Hosted analysis from request to stored map. Code done, waiting for its first production deploy." },
-  { code: "S06", name: "Map viewer", status: "next", detail: "The URL-swap map you can pan, zoom and click through, then a private alpha." },
-  { code: "S07", name: "Accounts", status: "later", detail: "GitHub sign-in, a dashboard and settings." },
-  { code: "S09", name: "Embeds & badges", status: "later", detail: "README diagrams that redraw themselves on every push." },
+  { code: "S06", name: "Map viewer", status: "building", detail: "The URL-swap map you can pan, zoom and click through. Code done, private alpha next." },
+  { code: "S07", name: "Accounts", status: "building", detail: "GitHub sign-in, a dashboard and settings. Code done, waiting on deploy." },
+  { code: "S18", name: "AI coding", status: "building", detail: "Live graph, MCP server for coding agents, the repomind CLI and health checks: shipped. Agent hooks and a live map next." },
+  { code: "S09", name: "Embeds & badges", status: "next", detail: "README diagrams that redraw themselves on every push." },
   { code: "S10", name: "PR maps", status: "later", detail: "An architecture summary on every pull request through the GitHub App." },
   { code: "S11", name: "Launch v1.0", status: "later", detail: "Open source and public launch." },
 ];

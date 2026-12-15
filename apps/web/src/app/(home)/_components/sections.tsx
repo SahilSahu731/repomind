@@ -157,14 +157,14 @@ export function Lenses() {
       <Wrap>
         <div className="grid items-end gap-8 md:grid-cols-[1.4fr_1fr] md:gap-16">
           <Reveal>
-            <Eyebrow>Four lenses, one graph</Eyebrow>
+            <Eyebrow>For people reading code</Eyebrow>
             <h2 id="lenses-title" className="mt-5 text-[clamp(34px,4.4vw,58px)] leading-[1.06] font-medium tracking-[-0.04em] text-ink">
-              RepoMind shows what your code imports, what imports it, and why it matters.
+              The same graph, drawn as a map you can explore.
             </h2>
           </Reveal>
           <Reveal delay={120}>
             <p className="max-w-[400px] text-[16px] leading-relaxed text-ink-2">
-              One exact dependency graph, read four ways. Each lens answers a question you&rsquo;d otherwise answer with an afternoon of grep.
+              Open any public repository in the browser and read it four ways. Each lens answers a question you&rsquo;d otherwise answer with an afternoon of grep.
             </p>
           </Reveal>
         </div>
@@ -304,7 +304,8 @@ export function OpenSource() {
             <span className="text-white/45">Read every line.</span>
           </h2>
           <p className="mt-6 max-w-[460px] text-[16px] leading-relaxed text-white/70">
-            The parser, the resolver and the map are open source. If an arrow looks wrong, you can see exactly why, file an issue, or fix it yourself.
+            The parser, the resolver, the health checks and the MCP server are open source. If an answer looks wrong, you can see exactly why, file an issue, or fix it
+            yourself.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <a href={siteConfig.links.github} target="_blank" rel="noreferrer" className={`${pill} bg-cream text-coal hover:shadow-[0_0_0_4px_rgba(255,255,255,.14)]`}>
@@ -326,21 +327,21 @@ export function OpenSource() {
             <pre className="font-hm-mono overflow-x-auto px-5 py-5 text-[13px] leading-[1.9]">
               <code>
                 <span className="text-white/40">$ </span>
-                <span className="text-white">git clone {siteConfig.links.github.replace("https://", "")}</span>
+                <span className="text-white">npx repomind overview --budget 800</span>
+                {"\n"}
+                <span className="text-white/45">  # shop · 1,284 files · 6 areas in 3 layers</span>
                 {"\n"}
                 <span className="text-white/40">$ </span>
-                <span className="text-white">pnpm install && pnpm dev</span>
+                <span className="text-white">npx repomind check --base main</span>
                 {"\n"}
-                <span className="text-white/45">  ▲ ready on http://localhost:3000</span>
+                <span className="text-emerald-300">  ✓ No new problems introduced since main.</span>
                 {"\n\n"}
-                <span className="text-white/40"># the engine is pure and deterministic</span>
+                <span className="text-white/40"># or use the engine directly; it is pure and deterministic</span>
                 {"\n"}
-                <span className="text-gold-2">import</span> <span className="text-white">{"{ analyze }"}</span> <span className="text-gold-2">from</span>{" "}
+                <span className="text-gold-2">import</span> <span className="text-white">{"{ analyze, healthFlags }"}</span> <span className="text-gold-2">from</span>{" "}
                 <span className="text-[#a8c4f0]">&quot;@repomind/core&quot;</span>
                 {"\n"}
-                <span className="text-gold-2">const</span> <span className="text-white">graph = analyze(files)</span>
-                {"\n"}
-                <span className="text-white/45">{"// same commit in, same map out"}</span>
+                <span className="text-white/45">{"// same commit in, same graph out"}</span>
                 <span className="animate-hm-blink ml-1 inline-block h-3.5 w-[7px] translate-y-0.5 bg-white/80" aria-hidden />
               </code>
             </pre>
@@ -354,12 +355,12 @@ export function OpenSource() {
 /* ───────────────────────── everywhere you work ───────────────────────── */
 
 const SURFACES = [
-  { I: Globe, n: "Web", d: "Change github.com to the RepoMind host in any repo link.", how: "repomind.dev/owner/repo", live: true },
-  { I: MapIcon, n: "README embeds", d: "A diagram that redraws itself when your default branch changes.", how: "![map](…/embed.svg)" },
-  { I: GitPullRequest, n: "PR maps", d: "One comment per pull request: new dependencies, new cycles, blast radius.", how: "GitHub App" },
-  { I: Terminal, n: "CLI", d: "Private code on your machine. Fail CI when architecture rules break.", how: "npx repomind" },
-  { I: Bot, n: "MCP server", d: "Give your coding agent the real graph before it edits a file.", how: "npx @repomind/mcp" },
-];
+  { I: Globe, n: "Web", d: "Change github.com to the RepoMind host in any public repo link.", how: "repomind.dev/owner/repo", status: "live" },
+  { I: Bot, n: "MCP server", d: "Your coding agent asks the graph before it edits and checks its work after.", how: "npx repomind mcp", status: "new" },
+  { I: Terminal, n: "CLI", d: "Open the map of any folder, diff two branches, export a diagram. All on your machine.", how: "npx repomind", status: "new" },
+  { I: GitPullRequest, n: "CI check", d: "Fail the build when a branch adds cycles or broken imports; annotate the line.", how: "uses: …/repomind/action", status: "new" },
+  { I: MapIcon, n: "README embeds", d: "A diagram that redraws itself when your default branch changes.", how: "![map](…/embed.svg)", status: "soon" },
+] as const;
 
 export function Everywhere({ host }: { host: string }) {
   return (
@@ -373,7 +374,7 @@ export function Everywhere({ host }: { host: string }) {
             </h2>
           </Reveal>
           <Reveal delay={120}>
-            <p className="max-w-[400px] text-[16px] leading-relaxed text-ink-2">The same engine, wherever you read code. The web app is live today; the rest are on the way.</p>
+            <p className="max-w-[400px] text-[16px] leading-relaxed text-ink-2">One engine, wherever code gets read or written: by you in the browser, by your agent in the editor, by CI on every branch.</p>
           </Reveal>
         </div>
         <Reveal className="mt-14">
@@ -398,12 +399,16 @@ export function Everywhere({ host }: { host: string }) {
                   </span>
                   <span className="text-[14px] leading-relaxed text-ink-2">{s.d}</span>
                   <code className="font-hm-mono w-fit truncate rounded-lg bg-mist px-2.5 py-1 text-[12px] text-ink-2 ring-1 ring-line">
-                    {s.live ? `${host}/owner/repo` : s.how}
+                    {s.status === "live" ? `${host}/owner/repo` : s.how}
                   </code>
                   <span className="md:text-right">
-                    {s.live ? (
+                    {s.status === "live" ? (
                       <Link href="/#search" className="inline-flex items-center gap-1.5 rounded-full bg-plum px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:bg-plum-2">
                         <i className="size-1.5 rounded-full bg-emerald-400" aria-hidden /> Available
+                      </Link>
+                    ) : s.status === "new" ? (
+                      <Link href="/-/docs/coding-agents" className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 px-3.5 py-1.5 text-[12.5px] font-medium text-gold-2 hover:border-gold">
+                        <i className="size-1.5 rounded-full bg-gold-2" aria-hidden /> New
                       </Link>
                     ) : (
                       <span className="inline-flex rounded-full border border-line-2 px-3.5 py-1.5 text-[12.5px] text-dim">Coming soon</span>
@@ -485,13 +490,28 @@ export function Parsed() {
 /* ───────────────────────── FAQ ───────────────────────── */
 
 const FAQ: { q: string; a: ReactNode }[] = [
-  { q: "Which languages does it map?", a: "JavaScript and TypeScript, including tsconfig path aliases, workspace packages and re-exports. Python is next." },
-  { q: "Is any of this generated by AI?", a: "No. Every arrow is an import statement the parser found and resolved. The same commit always gives the same map." },
-  { q: "Is my code stored?", a: "No. Repositories are downloaded to a temporary folder, analyzed, and deleted. Only the map (file paths and imports) is kept." },
-  { q: "Can I map a private repository?", a: "Not yet. Private repositories will be supported through the RepoMind GitHub App. Today RepoMind maps public repositories." },
-  { q: "What does it cost?", a: "Mapping public repositories is free." },
   {
-    q: "Why is an arrow missing?",
+    q: "Which agents does it work with?",
+    a: (
+      <>
+        Any MCP client: Claude Code, Cursor, VS Code, Windsurf and others. For Claude Code, run{" "}
+        <code className="font-hm-mono text-ink">claude mcp add repomind -- npx -y repomind mcp</code> in your repository.
+      </>
+    ),
+  },
+  { q: "Is any of this generated by AI?", a: "No. Every answer comes from import statements the parser found and resolved. The same code always gives the same graph and the same flags." },
+  {
+    q: "Does my code leave my machine?",
+    a: "Not with the CLI or MCP server: they run locally and keep sessions in .repomind/ inside your repository. On the website, public repositories are downloaded to a temporary folder, analyzed and deleted; only the map is kept.",
+  },
+  {
+    q: "Will it flag the problems we already have?",
+    a: "No. Health checks compare against where the agent session or branch started, so only what the change introduced is flagged. Thresholds come from your own repository's sizes.",
+  },
+  { q: "Which languages does it map?", a: "JavaScript and TypeScript, including tsconfig path aliases, workspace packages and re-exports. Python is next." },
+  { q: "What does it cost?", a: "The CLI, the MCP server and mapping public repositories are free and open source." },
+  {
+    q: "Why is an import missing?",
     a: (
       <>
         Usually a bundler alias the engine can&rsquo;t see. You can declare it in <code className="font-hm-mono text-ink">.repomind.yml</code>. See{" "}

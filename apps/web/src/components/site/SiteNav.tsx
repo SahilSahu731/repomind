@@ -11,11 +11,11 @@ import { Logo } from "./Logo";
 import { listenScroll, scrollTop } from "./motion";
 
 const LINKS = [
-  { href: "/#lenses", label: "Product" },
+  { href: "/#agents", label: "For agents" },
+  { href: "/#lenses", label: "Map" },
   { href: "/explore", label: "Explore" },
   { href: "/-/docs", label: "Docs" },
   { href: "/about", label: "About" },
-  { href: "/-/status", label: "Status" },
 ] as const;
 
 /**

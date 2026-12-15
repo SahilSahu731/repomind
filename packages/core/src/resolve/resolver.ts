@@ -170,7 +170,9 @@ export class Resolver {
         (own.pkg?.name === split[0] ? { dir: own.dir, pkg: own.pkg } : undefined);
       if (ws) {
         const hit = this.resolveWorkspace(ws.dir, ws.pkg, split[1], tsconfig?.customConditions ?? []);
-        return hit ? { kind: "file", path: hit } : { kind: "unresolved", code: "UNRESOLVED_WORKSPACE" };
+        if (hit) return { kind: "file", path: hit };
+        const built = this.pointsAtBuildOutput(ws.dir, ws.pkg, split[1], tsconfig?.customConditions ?? []);
+        return { kind: "unresolved", code: built ? "BUILT_WORKSPACE_ENTRY" : "UNRESOLVED_WORKSPACE" };
       }
     }
     if (aliasMatched) return { kind: "unresolved", code: "UNRESOLVED_ALIAS" };
@@ -236,6 +238,23 @@ export class Resolver {
     }
     // No exports entry: a deep import into the package folder, with build→source fallbacks.
     return this.mapToSource(dir, subpath.slice(2));
+  }
+
+  /**
+   * Whether the package does declare this entry, as a file in a build folder that isn't in the
+   * repository. Only the build config knows its source (tsup's `{ graph: "src/browser.ts" }`), so
+   * the import can't be followed, but nothing says it's broken.
+   */
+  private pointsAtBuildOutput(dir: string, pkg: PackageJson, subpath: string, conditions: readonly string[]): boolean {
+    let target: string | null | undefined;
+    if (pkg.exports !== undefined && pkg.exports !== null) target = resolveExportsTarget(pkg.exports, subpath, conditions);
+    else if (subpath === ".") target = [pkg.source, pkg.module, pkg.main, pkg.types].find((v): v is string => typeof v === "string" && v !== "");
+    else target = subpath;
+    if (!target) return false;
+    const local = normalizePath(target.replace(/^\.\//, ""));
+    if (local === null || !BUILD_DIRS.test(local)) return false;
+    // A build folder that is checked in shows what exists: a missing file there is a real mistake.
+    return !this.ctx.dirs.has(joinPath(dir, local.split("/")[0]!));
   }
 
   /** Resolves package.json `exports` (or legacy fields for "."), mapping built output to source. */

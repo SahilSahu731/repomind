@@ -14,11 +14,13 @@ No. Repositories are downloaded to a temporary folder, analyzed, and deleted. On
 
 ## Can I map a private repository?
 
-Not yet. Private repositories will be supported through the RepoMind GitHub App, which lets you choose which repositories it can read. Until then, RepoMind maps public repositories only.
+Yes, on your machine: run `npx repomind` in it. Nothing is uploaded.
+
+Not yet on the website. Private repositories will be supported through the RepoMind GitHub App, which lets you choose which repositories it can read. Until then, the website maps public repositories only.
 
 ## What does it cost?
 
-Mapping public repositories is free.
+The CLI, the MCP server and mapping public repositories are free.
 
 ## Why is my map taking a while?
 
@@ -30,7 +32,7 @@ Usually it's an import the engine can't resolve on its own, such as a bundler al
 
 ## Is RepoMind open source?
 
-Yes. The engine and the website are on [GitHub](https://github.com/SahilSahu731/repomind).
+Yes, all of it, on [GitHub](https://github.com/SahilSahu731/repomind). The CLI, the MCP server and the engine are MIT. The website and its worker are AGPL-3.0: if you run a modified copy for others, you must share its source.
 
 ## Getting help
 

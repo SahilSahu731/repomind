@@ -1,12 +1,14 @@
 import { availableParallelism } from "node:os";
 import { statSync } from "node:fs";
+import { type FileStamp, type ParseCache } from "./extract/cache";
 import path from "node:path";
 import { findCycles } from "./algorithms/scc";
 import { findEntryPoints } from "./algorithms/entryPoints";
 import { classify, isParseable, languageOf } from "./classify";
 import { loadConfig, type ConfigDiagnostic, type RepoMindConfig } from "./config/loadConfig";
-import { discoverFiles } from "./discovery/discover";
+import { discoverFiles, type DiscoveryResult } from "./discovery/discover";
 import type { Extracted } from "./extract/extractJs";
+
 import { parseAll } from "./extract/pool";
 import {
   DIAGNOSTICS_LIST_CAP,
@@ -29,7 +31,7 @@ import {
 } from "./graph/types";
 import { HOSTED_LIMITS, LOCAL_LIMITS, type Limits } from "./limits";
 import { basename, compareBytes } from "./paths";
-import { buildProjectContext } from "./project/context";
+import { buildProjectContext, type ProjectContext } from "./project/context";
 import { Resolver } from "./resolve/resolver";
 import { ENGINE_VERSION } from "./version";
 
@@ -54,6 +56,11 @@ export interface AnalyzeOptions {
   respectGitignore?: boolean;
   /** Overrides `source.analyzedAt` (for reproducible output in tests). */
   now?: () => Date;
+  /**
+   * Parse results from earlier analyses of the same root (RM-1801). Unchanged files are not
+   * parsed again; the graph is identical either way. The cache is updated in place.
+   */
+  cache?: ParseCache;
 }
 
 export interface Progress {
@@ -66,6 +73,19 @@ export interface AnalyzeResult {
   graph: RepoGraph;
   timings: Record<Progress["step"], number>;
   configDiagnostics: ConfigDiagnostic[];
+  /** Source files parsed in this run, and files whose cached result was reused (always 0 without a cache). */
+  parse: { parsed: number; reused: number };
+}
+
+/** Size and nanosecond times, or null when the file can't be read (it vanished). */
+/** @internal A file's change stamp, or null when it doesn't exist (or isn't readable). */
+export function stampOf(abs: string): FileStamp | null {
+  try {
+    const st = statSync(abs, { bigint: true });
+    return { size: st.size, mtimeNs: st.mtimeNs, ctimeNs: st.ctimeNs };
+  } catch {
+    return null;
+  }
 }
 
 /** Thrown when an analysis is aborted or exceeds `limits.timeoutMs`. */
@@ -82,8 +102,60 @@ function mergeFlags(existing: number | undefined, next: number): number {
   return ((existing | next) & TYPE_ONLY_MASK) | typeOnly;
 }
 
+/**
+ * @internal What the live graph (RM-1802) hands from one analysis to the next. Each part is
+ * reused only when the caller knows it is still valid:
+ * - `discovered`: the file list, already patched for the changes;
+ * - `config`: `.repomind.yml` as loaded last time (it didn't change);
+ * - `ctx` and `resolver`: valid while the file set, the folders and every file the context read
+ *   are unchanged. The resolver keeps its resolution cache, so unchanged imports resolve from it.
+ */
+export interface AnalysisReuse {
+  discovered?: DiscoveryResult;
+  config?: { config: RepoMindConfig; diagnostics: ConfigDiagnostic[] };
+  ctx?: ProjectContext;
+  resolver?: Resolver;
+  /** Used only together with `ctx` and `resolver`. */
+  resolved?: ResolvedByFile;
+}
+
+/** One resolved import site. Shared between analyses: never mutated. */
+interface Resolved {
+  from: string;
+  specifier: string;
+  flags: number;
+  line: number;
+  column: number;
+  target?: string;
+  pkg?: { name: string; kind: PackageNode["kind"] };
+  code?: DiagnosticCode;
+}
+
+/**
+ * Resolutions per file, keyed by the file's parsed import list. While the resolver is reused
+ * (same context), an identical import list resolves to the same targets.
+ */
+type ResolvedByFile = Map<string, { imports: Extracted["imports"]; resolved: Resolved[] }>;
+
+/** @internal The state an analysis leaves behind for the next one. */
+export interface AnalysisState {
+  discovered: DiscoveryResult;
+  config: { config: RepoMindConfig; diagnostics: ConfigDiagnostic[] };
+  ctx: ProjectContext;
+  resolver: Resolver;
+  resolved: ResolvedByFile;
+}
+
 /** Analyzes a folder of JS/TS code into a RepoMind graph (05 §3.1). Pure apart from reading files. */
 export async function analyze(options: AnalyzeOptions): Promise<AnalyzeResult> {
+  return (await analyzeWith(options)).result;
+}
+
+/** @internal `analyze()` that can reuse earlier work and returns its state (RM-1802). */
+export async function analyzeWith(
+  options: AnalyzeOptions,
+  reuse: AnalysisReuse = {},
+): Promise<{ result: AnalyzeResult; state: AnalysisState }> {
   const root = path.resolve(options.root);
   const mode = options.mode ?? "local";
   const limits: Limits = { ...(mode === "hosted" ? HOSTED_LIMITS : LOCAL_LIMITS), ...options.limits };
@@ -112,19 +184,21 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalyzeResult> {
     // Config.
     let configDiagnostics: ConfigDiagnostic[] = [];
     let config = options.config;
-    if (!config) ({ config, diagnostics: configDiagnostics } = await loadConfig(root));
+    if (!config) ({ config, diagnostics: configDiagnostics } = reuse.config ?? (await loadConfig(root)));
     const analysis = config.analysis ?? {};
 
     // 1. Discovery.
     let t = performance.now();
     progress({ step: "discovering", done: 0, total: 0 });
-    const discovered = await discoverFiles({
-      root,
-      maxFiles: limits.maxFiles,
-      signal,
-      respectGitignore: options.respectGitignore ?? mode === "local",
-      ...(analysis.exclude ? { exclude: analysis.exclude } : {}),
-    });
+    const discovered =
+      reuse.discovered ??
+      (await discoverFiles({
+        root,
+        maxFiles: limits.maxFiles,
+        signal,
+        respectGitignore: options.respectGitignore ?? mode === "local",
+        ...(analysis.exclude ? { exclude: analysis.exclude } : {}),
+      }));
     timings.discovering = performance.now() - t;
     const totals: Partial<Record<DiagnosticCode, number>> = {};
     const count = (code: DiagnosticCode, n = 1): void => {
@@ -137,7 +211,7 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalyzeResult> {
     if (discovered.truncated) count("LIMIT_FILES");
 
     const allPaths = discovered.files.map((f) => f.path);
-    const ctx = buildProjectContext({ root, files: allPaths, dirs: discovered.dirs, analysis });
+    const ctx = reuse.ctx ?? buildProjectContext({ root, files: allPaths, dirs: discovered.dirs, analysis });
 
     // 2. Parsing.
     t = performance.now();
@@ -151,53 +225,79 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalyzeResult> {
     const jobs = parseCandidates
       .slice(0, parsedCount)
       .map((f, index) => ({ index, abs: path.join(root, f.path), rel: f.path }));
-    const extracted = await parseAll(jobs, {
+    const extractOptions = {
       maxParseBytes: limits.maxParseBytes,
       maxImportsPerFile: limits.maxImportsPerFile,
+    };
+    const cache = options.cache;
+    cache?.useLimits(extractOptions);
+    const extractedByPath = new Map<string, Extracted>();
+    const stamps = new Map<string, FileStamp | null>();
+    let toParse = jobs;
+    if (cache) {
+      toParse = [];
+      for (const job of jobs) {
+        const stamp = stampOf(job.abs);
+        stamps.set(job.rel, stamp);
+        const hit = cache.lookup(job.rel, stamp);
+        if (hit) extractedByPath.set(job.rel, hit);
+        else toParse.push(job);
+      }
+    }
+    const reused = jobs.length - toParse.length;
+    const extracted = await parseAll(toParse, {
+      ...extractOptions,
       concurrency,
       signal,
-      onProgress: (done) => progress({ step: "parsing", done, total: parsedCount }),
+      onProgress: (done) => progress({ step: "parsing", done: reused + done, total: parsedCount }),
     });
     timings.parsing = performance.now() - t;
     signal.throwIfAborted();
-
-    const extractedByPath = new Map<string, Extracted>();
-    jobs.forEach((job, i) => extractedByPath.set(job.rel, extracted[i]!));
+    toParse.forEach((job, i) => {
+      extractedByPath.set(job.rel, extracted[i]!);
+      cache?.store(job.rel, stamps.get(job.rel) ?? null, extracted[i]!);
+    });
+    cache?.retain(new Set(jobs.map((j) => j.rel)));
     const discoveredByPath = new Map(discovered.files.map((f) => [f.path, f]));
 
     // 3. Resolution.
     t = performance.now();
-    const resolver = new Resolver(ctx);
+    const resolver = reuse.ctx && reuse.resolver ? reuse.resolver : new Resolver(ctx);
     for (const d of ctx.diagnostics) count(d.code);
     const codePaths = parseCandidates
       .map((f) => f.path)
       .filter((p) => extractedByPath.get(p)?.binary !== true);
-    type Resolved = {
-      from: string;
-      specifier: string;
-      flags: number;
-      line: number;
-      column: number;
-      target?: string;
-      pkg?: { name: string; kind: PackageNode["kind"] };
-      code?: DiagnosticCode;
-    };
     const resolvedImports: Resolved[] = [];
     const assetTargets = new Set<string>();
     const codeSet = new Set(codePaths);
     let resolvedDone = 0;
+    const previous = reuse.ctx && reuse.resolver ? reuse.resolved : undefined;
+    const resolvedByFile: ResolvedByFile = new Map();
     for (const from of codePaths) {
       const ex = extractedByPath.get(from);
       if (!ex) continue;
-      for (const imp of ex.imports) {
-        const r = resolver.resolve(imp.specifier, from);
-        const base = { from, specifier: imp.specifier, flags: imp.flags, line: imp.line, column: imp.column };
-        if (r.kind === "file") {
-          if (!codeSet.has(r.path)) assetTargets.add(r.path);
-          resolvedImports.push({ ...base, target: r.path });
-        } else if (r.kind === "package")
-          resolvedImports.push({ ...base, pkg: { name: r.name, kind: r.pkgKind } });
-        else resolvedImports.push({ ...base, code: r.code });
+      let entry = previous?.get(from);
+      if (entry?.imports !== ex.imports) {
+        const resolved: Resolved[] = [];
+        for (const imp of ex.imports) {
+          const r = resolver.resolve(imp.specifier, from);
+          const base = {
+            from,
+            specifier: imp.specifier,
+            flags: imp.flags,
+            line: imp.line,
+            column: imp.column,
+          };
+          if (r.kind === "file") resolved.push({ ...base, target: r.path });
+          else if (r.kind === "package") resolved.push({ ...base, pkg: { name: r.name, kind: r.pkgKind } });
+          else resolved.push({ ...base, code: r.code });
+        }
+        entry = { imports: ex.imports, resolved };
+      }
+      resolvedByFile.set(from, entry);
+      for (const r of entry.resolved) {
+        if (r.target !== undefined && !codeSet.has(r.target)) assetTargets.add(r.target);
+        resolvedImports.push(r);
       }
       if (++resolvedDone % 1000 === 0) {
         signal.throwIfAborted();
@@ -402,7 +502,16 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalyzeResult> {
     }
     timings.building = performance.now() - t;
     progress({ step: "building", done: 1, total: 1 });
-    return { graph, timings, configDiagnostics };
+    return {
+      result: { graph, timings, configDiagnostics, parse: { parsed: toParse.length, reused } },
+      state: {
+        discovered,
+        config: { config, diagnostics: configDiagnostics },
+        ctx,
+        resolver,
+        resolved: resolvedByFile,
+      },
+    };
   } catch (error) {
     if (signal.aborted) {
       const reason: unknown = signal.reason;

@@ -66,7 +66,10 @@ describe("extractSource (05 §3.5 syntax table)", () => {
 
   it("never returns an empty specifier, even from error recovery (Flow files)", () => {
     // oxc rejects Flow and used to recover a bogus "" import, which became a package named "".
-    const r = extract('// @flow\nimport React, { type Node } from "react";\ntype P = { c: Node };\n', "src/Page.js");
+    const r = extract(
+      '// @flow\nimport React, { type Node } from "react";\ntype P = { c: Node };\n',
+      "src/Page.js",
+    );
     expect(r.parseError).toBeTruthy();
     expect(r.imports.every((i) => i.specifier !== "")).toBe(true);
   });

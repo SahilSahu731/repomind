@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
-import type { Layout, PositionedEdge, PositionedNode } from "@repomind/layout";
+import type { Layout, PositionedBundle, PositionedEdge, PositionedNode } from "@repomind/layout";
 
 /** The interactive map canvas (RM-0606): SVG with pan, zoom, fit, minimap, and zoom-based density. */
 
@@ -36,11 +36,47 @@ const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const compact = (n: number): string =>
   n >= 10_000 ? `${Math.round(n / 1000)}k` : n >= 1000 ? `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k` : String(n);
 
+/** An orthogonal route as a path with rounded corners: easier to follow than hard right angles. */
+export function roundedPath(points: ReadonlyArray<readonly [number, number]>, radius = 10): string {
+  if (points.length < 2) return "";
+  const [x0, y0] = points[0]!;
+  let d = `M${x0} ${y0}`;
+  for (let i = 1; i < points.length - 1; i++) {
+    const [px, py] = points[i - 1]!;
+    const [x, y] = points[i]!;
+    const [nx, ny] = points[i + 1]!;
+    const inLen = Math.hypot(x - px, y - py);
+    const outLen = Math.hypot(nx - x, ny - y);
+    const r = Math.min(radius, inLen / 2, outLen / 2);
+    if (r < 0.5) {
+      d += `L${x} ${y}`;
+      continue;
+    }
+    const ax = x - ((x - px) / inLen) * r;
+    const ay = y - ((y - py) / inLen) * r;
+    const bx = x + ((nx - x) / outLen) * r;
+    const by = y + ((ny - y) / outLen) * r;
+    d += `L${ax} ${ay}Q${x} ${y} ${bx} ${by}`;
+  }
+  const [xl, yl] = points[points.length - 1]!;
+  return `${d}L${xl} ${yl}`;
+}
+
 function density(k: number): string {
   if (k < 0.2) return "rmv-z0";
   if (k < 0.35) return "rmv-z1";
   if (k < 0.6) return "rmv-z2";
   return "rmv-z3";
+}
+
+/** Live map overlays (RM-1811): keyed by visible box id. */
+export interface CanvasDecor {
+  /** When an agent last touched something in the box (ms since epoch). */
+  touched: ReadonlyMap<string, number>;
+  /** Open health flags in the box. */
+  flags: ReadonlyMap<string, number>;
+  /** When `touched` was read (ms since epoch). */
+  now: number;
 }
 
 interface NodeProps {
@@ -49,12 +85,42 @@ interface NodeProps {
   animate: boolean;
   onActivate: (n: PositionedNode, how: "click" | "double" | "space" | "enter") => void;
   onHover: (id: string | null) => void;
+  /** Live map: how long ago an agent touched this box (ms), keyed by when. */
+  touchedAt?: number | undefined;
+  touchedAge?: number | undefined;
+  /** Live map: open health flags on this box. */
+  flagCount?: number | undefined;
 }
 
-const NodeView = memo(function NodeView({ n, state, animate, onActivate, onHover }: NodeProps) {
+const NodeView = memo(function NodeView({ n, state, animate, onActivate, onHover, touchedAt, touchedAge = 0, flagCount = 0 }: NodeProps) {
   const tint = n.color >= 0 ? `var(--rm-group-${(n.color % 8) + 1})` : "var(--rm-border-strong)";
-  const label =
+  const base =
     n.kind === "file" ? `${n.path}` : n.kind === "group" ? `Folder ${n.path || n.label}, ${n.count} files` : n.label;
+  const label = flagCount > 0 ? `${base}, ${flagCount} health ${flagCount === 1 ? "flag" : "flags"}` : base;
+  const extras = (
+    <>
+      {touchedAt !== undefined && (
+        // Remounted on every touch (key), so the fade restarts; the delay skips the time already passed.
+        <rect
+          key={touchedAt}
+          width={n.width}
+          height={n.height}
+          rx={n.expanded ? 14 : 10}
+          className="rmv-glow"
+          style={{ animationDelay: `${-Math.max(0, touchedAge / 1000)}s` }}
+          aria-hidden="true"
+        />
+      )}
+      {flagCount > 0 && (
+        <g className="rmv-flag" transform={`translate(${n.width - 2} 2)`} aria-hidden="true">
+          <circle r={9} />
+          <text y={4} textAnchor="middle">
+            {flagCount > 9 ? "9+" : flagCount}
+          </text>
+        </g>
+      )}
+    </>
+  );
   const common = {
     className: `rmv-node rmv-${n.kind}${n.expanded ? " rmv-open" : ""}${n.cycle ? " rmv-cyc" : ""} ${state}`,
     style: { transform: `translate(${n.x}px, ${n.y}px)`, transition: animate ? undefined : "none" },
@@ -85,13 +151,15 @@ const NodeView = memo(function NodeView({ n, state, animate, onActivate, onHover
   if (n.expanded) {
     return (
       <g {...common} {...interactive}>
-        <rect width={n.width} height={n.height} rx={12} style={{ fill: tint, stroke: tint }} className="rmv-box" />
-        <text x={12} y={23} className="rmv-t">
+        <rect width={n.width} height={n.height} rx={14} style={{ fill: tint, stroke: tint }} className="rmv-box" />
+        <circle cx={18} cy={19} r={4} style={{ fill: tint }} className="rmv-dot" />
+        <text x={30} y={23} className="rmv-t">
           {n.label}
         </text>
-        <text x={n.width - 12} y={23} className="rmv-tm" textAnchor="end">
+        <text x={n.width - 14} y={23} className="rmv-tm" textAnchor="end">
           {compact(n.count)} {n.count === 1 ? "file" : "files"}
         </text>
+        {extras}
       </g>
     );
   }
@@ -101,13 +169,15 @@ const NodeView = memo(function NodeView({ n, state, animate, onActivate, onHover
     return (
       <g {...common} {...interactive}>
         <rect width={n.width} height={n.height} rx={12} className="rmv-box" style={n.kind === "group" ? { fill: tint, stroke: tint } : undefined} />
-        <text x={16} y={n.height / 2 + 5} className="rmv-t">
+        {n.kind === "group" && <circle cx={16} cy={n.height / 2} r={4} style={{ fill: tint }} className="rmv-dot" />}
+        <text x={n.kind === "group" ? 28 : 16} y={n.height / 2 + 5} className="rmv-t">
           {n.label}
         </text>
         <rect x={n.width - chipW - 12} y={n.height / 2 - 10} width={chipW} height={20} rx={10} className="rmv-chip" />
         <text x={n.width - 12 - chipW / 2} y={n.height / 2 + 4} className="rmv-tm" textAnchor="middle">
           {chip}
         </text>
+        {extras}
       </g>
     );
   }
@@ -115,17 +185,19 @@ const NodeView = memo(function NodeView({ n, state, animate, onActivate, onHover
     return (
       <g {...common} {...interactive}>
         <title>{n.path}</title>
-        <rect width={n.width} height={n.height} rx={4} className="rmv-box" />
-        <text x={12} y={n.sublabel ? 19 : 27} className="rmv-tf">
+        <rect width={n.width} height={n.height} rx={8} className="rmv-box" />
+        <rect x={0} y={8} width={3} height={Math.max(4, n.height - 16)} rx={1.5} style={{ fill: tint }} className="rmv-stripe" />
+        <text x={14} y={n.sublabel ? 19 : 27} className="rmv-tf">
           {n.label}
         </text>
         {n.sublabel && (
-          <text x={12} y={34} className="rmv-tm rmv-sub">
+          <text x={14} y={34} className="rmv-tm rmv-sub">
             {n.sublabel}
           </text>
         )}
         {n.entry && <circle cx={0} cy={n.height / 2} r={4} className="rmv-entry" />}
         {n.hotspot && <circle cx={n.width - 8} cy={8} r={3} className="rmv-hot" />}
+        {extras}
       </g>
     );
   }
@@ -135,6 +207,7 @@ const NodeView = memo(function NodeView({ n, state, animate, onActivate, onHover
       <text x={n.width / 2} y={n.height / 2 + 4} className="rmv-tp" textAnchor="middle">
         {n.label}
       </text>
+      {extras}
     </g>
   );
 });
@@ -159,8 +232,11 @@ export function Canvas({
   onBackground,
   handle,
   label,
+  decor,
 }: {
   layout: Layout;
+  /** Live map overlays, by visible box id. */
+  decor?: CanvasDecor | undefined;
   highlight: Highlight;
   onActivate: NodeProps["onActivate"];
   onBackground: () => void;
@@ -171,6 +247,7 @@ export function Canvas({
   const [t, setT] = useState<Transform>({ x: 0, y: 0, k: 1 });
   const [size, setSize] = useState({ w: 800, h: 600 });
   const [hover, setHover] = useState<string | null>(null);
+  const [hint, setHint] = useState(true);
   const drag = useRef<{ x: number; y: number; tx: number; ty: number; moved: boolean } | null>(null);
   const animate = layout.nodes.length <= 300;
 
@@ -235,6 +312,27 @@ export function Canvas({
     };
   }, [zoomAt]);
 
+  const edgeById = useMemo(() => new Map(layout.edges.map((e) => [e.id, e])), [layout.edges]);
+  /** A bundle is "touched" by a node when it is one of its ends or the end of one of its imports. */
+  const touches = (b: PositionedBundle, id: string | null): boolean =>
+    id !== null &&
+    (b.from === id || b.to === id || b.members.some((m) => { const e = edgeById.get(m); return e !== undefined && (e.from === id || e.to === id); }));
+  /** Cross-folder imports are drawn one by one only for the file in focus; folders carry the rest. */
+  const showEdge = (e: PositionedEdge): boolean =>
+    e.routed !== false ||
+    highlight.path.has(e.id) ||
+    (highlight.selected !== null && (e.from === highlight.selected || e.to === highlight.selected)) ||
+    (hover !== null && (e.from === hover || e.to === hover));
+  const bundleClass = (b: PositionedBundle): string => {
+    const c = ["rmv-edge", "rmv-bundle"];
+    if (b.cycle) c.push("rmv-ecyc");
+    if (b.typeOnly) c.push("rmv-etype");
+    const sel = touches(b, highlight.selected);
+    if (sel) c.push("rmv-bsel");
+    else if (highlight.related || highlight.path.size) c.push("rmv-fade");
+    if (touches(b, hover)) c.push("rmv-ehover");
+    return c.join(" ");
+  };
   const containers = layout.nodes.filter((n) => n.expanded);
   const leaves = layout.nodes.filter((n) => !n.expanded);
   const nodeState = (id: string): string => {
@@ -246,6 +344,10 @@ export function Canvas({
     return c.join(" ");
   };
 
+  // Background dots every 24 map units, coarser when zoomed far out so they never turn to noise.
+  let grid = 24 * t.k;
+  while (grid < 12) grid *= 4;
+
   // Minimap
   const mmW = 160;
   const mmH = 100;
@@ -255,9 +357,9 @@ export function Canvas({
   return (
     <div
       ref={wrap}
-      className={`rmv-canvas ${density(t.k)}`}
+      className={`rmv-canvas ${density(t.k)}${hover ? " rmv-hovering" : ""}`}
       onPointerDown={(e) => {
-        if ((e.target as Element).closest(".rmv-minimap, .rmv-node")) return;
+        if ((e.target as Element).closest(".rmv-minimap, .rmv-node, .rmv-hint")) return;
         drag.current = { x: e.clientX, y: e.clientY, tx: t.x, ty: t.y, moved: false };
         (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
       }}
@@ -277,19 +379,55 @@ export function Canvas({
     >
       <svg className="rmv-svg" role="group" aria-label={label} width="100%" height="100%">
         <defs>
+          <pattern
+            id="rmv-grid"
+            patternUnits="userSpaceOnUse"
+            width={grid}
+            height={grid}
+            x={t.x % grid}
+            y={t.y % grid}
+          >
+            <circle cx={1} cy={1} r={1} className="rmv-griddot" />
+          </pattern>
           {(["a", "acyc", "aout", "ain", "apath"] as const).map((id) => (
-            <marker key={id} id={`rmv-${id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+            <marker key={id} id={`rmv-${id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto">
               <path d="M0 0L10 5L0 10z" className={`rmv-m-${id}`} />
             </marker>
           ))}
         </defs>
+        <rect width="100%" height="100%" fill="url(#rmv-grid)" aria-hidden="true" />
         <g transform={`translate(${t.x} ${t.y}) scale(${t.k})`}>
           {containers.map((n) => (
-            <NodeView key={n.id} n={n} state={nodeState(n.id)} animate={animate} onActivate={onActivate} onHover={setHover} />
+            <NodeView key={n.id} n={n} state={nodeState(n.id)} animate={animate} onActivate={onActivate} onHover={setHover} touchedAt={decor?.touched.get(n.id)} touchedAge={decor ? decor.now - (decor.touched.get(n.id) ?? decor.now) : 0} flagCount={decor?.flags.get(n.id)} />
           ))}
           <g className="rmv-edges" aria-hidden="true">
+            {(layout.bundles ?? []).map((b) => {
+              if (b.points.length < 2) return null;
+              const cls = bundleClass(b);
+              const mid = b.points[Math.floor((b.points.length - 1) / 2)]!;
+              const next = b.points[Math.floor((b.points.length - 1) / 2) + 1] ?? mid;
+              const label = compact(b.count);
+              return (
+                <g key={b.id}>
+                  <path
+                    d={roundedPath(b.points, 14)}
+                    className={cls}
+                    strokeWidth={Math.min(7, 1.5 + Math.log2(Math.max(1, b.count)))}
+                    markerEnd={`url(#rmv-${b.cycle ? "acyc" : "a"})`}
+                  />
+                  {b.count > 1 && (
+                    <g transform={`translate(${(mid[0] + next[0]) / 2} ${(mid[1] + next[1]) / 2})`} className="rmv-bcount">
+                      <rect x={-(label.length * 3.5 + 7)} y={-9} width={label.length * 7 + 14} height={18} rx={9} />
+                      <text y={4} textAnchor="middle">
+                        {label}
+                      </text>
+                    </g>
+                  )}
+                </g>
+              );
+            })}
             {layout.edges.map((e) => {
-              if (e.points.length < 2) return null;
+              if (e.points.length < 2 || !showEdge(e)) return null;
               const cls = edgeClass(e, highlight, hover);
               const marker = cls.includes("rmv-epath")
                 ? "apath"
@@ -300,12 +438,12 @@ export function Canvas({
                     : e.cycle
                       ? "acyc"
                       : "a";
-              const d = e.points.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("");
+              const d = roundedPath(e.points);
               const step = highlight.path.get(e.id);
               const mid = e.points[Math.floor(e.points.length / 2)]!;
               return (
                 <g key={e.id}>
-                  <path d={d} className={cls} strokeWidth={e.count > 1 ? Math.min(6, 1 + Math.log2(e.count)) : 1.25} markerEnd={`url(#rmv-${marker})`} />
+                  <path d={d} className={cls} strokeWidth={e.count > 1 ? Math.min(5, 1 + Math.log2(e.count)) : 1.25} markerEnd={`url(#rmv-${marker})`} />
                   {step !== undefined && (
                     <g transform={`translate(${mid[0]} ${mid[1]})`} className="rmv-step">
                       <circle r={9} />
@@ -319,10 +457,26 @@ export function Canvas({
             })}
           </g>
           {leaves.map((n) => (
-            <NodeView key={n.id} n={n} state={nodeState(n.id)} animate={animate} onActivate={onActivate} onHover={setHover} />
+            <NodeView key={n.id} n={n} state={nodeState(n.id)} animate={animate} onActivate={onActivate} onHover={setHover} touchedAt={decor?.touched.get(n.id)} touchedAge={decor ? decor.now - (decor.touched.get(n.id) ?? decor.now) : 0} flagCount={decor?.flags.get(n.id)} />
           ))}
         </g>
       </svg>
+      {hint && (
+        <div className="rmv-hint" role="note">
+          <span>
+            <svg width="22" height="8" viewBox="0 0 22 8" aria-hidden="true">
+              <path d="M1 4h17" />
+              <path d="M15 1l4 3-4 3" />
+            </svg>
+            <span>
+              Arrows point to what a folder or file imports<span className="rmv-hint-more">. Numbers count the imports. Click a folder to open it</span>.
+            </span>
+          </span>
+          <button type="button" aria-label="Hide this hint" onClick={() => setHint(false)}>
+            ×
+          </button>
+        </div>
+      )}
       <svg
         className="rmv-minimap"
         width={mmW}
@@ -336,6 +490,18 @@ export function Canvas({
           setT((p) => ({ ...p, x: size.w / 2 - x * p.k, y: size.h / 2 - y * p.k }));
         }}
       >
+        {containers.map((n) => (
+          <rect
+            key={n.id}
+            x={n.x * mk}
+            y={n.y * mk}
+            width={Math.max(1, n.width * mk)}
+            height={Math.max(1, n.height * mk)}
+            rx={2}
+            className="rmv-mm-group"
+            style={n.color >= 0 ? { fill: `var(--rm-group-${(n.color % 8) + 1})`, stroke: `var(--rm-group-${(n.color % 8) + 1})` } : undefined}
+          />
+        ))}
         {leaves.map((n) => (
           <rect key={n.id} x={n.x * mk} y={n.y * mk} width={Math.max(1, n.width * mk)} height={Math.max(1, n.height * mk)} className="rmv-mm-node" />
         ))}

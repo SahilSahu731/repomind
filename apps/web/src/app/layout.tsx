@@ -23,7 +23,7 @@ const brandSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-brand-
 
 export const metadata: Metadata = {
   title: {
-    default: "RepoMind · See how any repo is really wired",
+    default: "RepoMind · The import graph for AI coding agents",
     template: "%s · RepoMind",
   },
   description: siteConfig.description,
@@ -52,13 +52,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: siteConfig.name,
     locale: siteConfig.locale,
-    title: "RepoMind · See how any repo is really wired",
+    title: "RepoMind · The import graph for AI coding agents",
     description: siteConfig.description,
     url: siteConfig.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: "RepoMind · See how any repo is really wired",
+    title: "RepoMind · The import graph for AI coding agents",
     description: siteConfig.description,
   },
 };

@@ -6,10 +6,16 @@ export const siteConfig = {
   shortName: "RepoMind",
   tagline: "Understand the code before you change it.",
   description:
-    "Swap github.com for RepoMind in any repository URL to get an interactive map of how its files depend on each other, computed from the real import statements.",
+    "The exact import graph of your repository for AI coding agents: an MCP server, live structural change tracking and health checks that flag the cycles and broken imports a change introduces. Plus interactive maps of any public GitHub repository.",
   url: configuredUrl.replace(/\/$/, ""),
   locale: "en_US",
   keywords: [
+    "MCP server",
+    "AI coding agent",
+    "Claude Code",
+    "MCP server",
+    "AI coding agent",
+    "Claude Code",
     "GitHub repository analyzer",
     "import graph",
     "software architecture map",

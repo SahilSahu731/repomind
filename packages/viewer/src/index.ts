@@ -1,5 +1,5 @@
 /** @repomind/viewer — the interactive RepoMind map (React). Browser-safe. */
-export { Viewer, type ViewerProps } from "./Viewer";
+export { Viewer, type LiveOverlay, type ViewerProps } from "./Viewer";
 export type { HostAdapter } from "./host";
 export {
   dropUnknownPaths,

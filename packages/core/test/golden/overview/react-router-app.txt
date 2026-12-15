@@ -1,0 +1,22 @@
+# react-router-app
+6 files · 5 source · 9 lines · tsx 100% · frameworks: react, react-router
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: app/components
+L1: app/routes
+Standalone (no imports to or from other areas): app (top level)
+
+## Areas (files, lines, what they import)
+app (top level) — 2 files, 3 lines
+app/components — 2 files, 3 lines
+app/routes — 2 files, 3 lines; imports app/components (1)
+
+## Core files (most imported)
+app/components/Card.tsx — 2 importers
+app/root.tsx — 1 importer
+
+## Entry points
+react-router-route: 4 files across 2 folders, most in app (2), app/routes (2)
+
+## Packages (source files importing them)
+react-router (1)

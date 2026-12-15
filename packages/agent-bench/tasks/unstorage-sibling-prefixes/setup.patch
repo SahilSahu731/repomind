@@ -1,0 +1,295 @@
+diff --git b/src/drivers/cloudflare-kv-binding.ts a/src/drivers/cloudflare-kv-binding.ts
+index 84b5185..d0e2e59 100644
+--- b/src/drivers/cloudflare-kv-binding.ts
++++ a/src/drivers/cloudflare-kv-binding.ts
+@@ -21,16 +21,12 @@ const driver: DriverFactory<KVOptions, CF.KVNamespace | Promise<CF.KVNamespace>>
+   const r = (key: string = "") => (opts.base ? joinKeys(opts.base, key) : key);
+ 
+   async function getKeys(base: string = "") {
+-    // Trailing `:` so that base `app` does not also match `apple:*`
+-    const prefix = joinKeys(opts.base || "", base);
++    base = r(base);
+     const binding = await getKVBinding(opts.binding);
+     const keys: { name: string }[] = [];
+     let cursor: string | undefined = undefined;
+     do {
+-      const kvList = await binding.list({
+-        prefix: prefix ? `${prefix}:` : undefined,
+-        cursor,
+-      });
++      const kvList = await binding.list({ prefix: base || undefined, cursor });
+ 
+       keys.push(...kvList.keys);
+       cursor = (kvList.list_complete ? undefined : kvList.cursor) as string | undefined;
+diff --git b/src/drivers/cloudflare-kv-http.ts a/src/drivers/cloudflare-kv-http.ts
+index fa2c94b..9918e0c 100644
+--- b/src/drivers/cloudflare-kv-http.ts
++++ a/src/drivers/cloudflare-kv-http.ts
+@@ -172,10 +172,8 @@ const driver: DriverFactory<KVHTTPOptions> = (opts) => {
+     const keys: string[] = [];
+ 
+     const query: Record<string, string | undefined> = {};
+-    // Trailing `:` so that base `app` does not also match `apple:*`
+-    const prefix = joinKeys(opts.base || "", base || "");
+-    if (prefix) {
+-      query.prefix = `${prefix}:`;
++    if (base || opts.base) {
++      query.prefix = r(base);
+     }
+ 
+     const firstPage: KeysResponse = await kvFetch("/keys", { query }).then((res) => res.json());
+@@ -199,8 +197,8 @@ const driver: DriverFactory<KVHTTPOptions> = (opts) => {
+     return keys;
+   };
+ 
+-  const clear = async (base?: string) => {
+-    const keys: string[] = await getKeys(base);
++  const clear = async () => {
++    const keys: string[] = await getKeys();
+     // Split into chunks of 10000, as the API only allows for 10,000 keys at a time
+     // TODO: Avoid reduce
+     // eslint-disable-next-line unicorn/no-array-reduce
+diff --git b/src/drivers/cloudflare-r2-binding.ts a/src/drivers/cloudflare-r2-binding.ts
+index 3eaeb55..cd34359 100644
+--- b/src/drivers/cloudflare-r2-binding.ts
++++ a/src/drivers/cloudflare-r2-binding.ts
+@@ -18,9 +18,7 @@ const driver: DriverFactory<CloudflareR2Options, CF.R2Bucket | Promise<CF.R2Buck
+ 
+   const getKeys = async (base?: string) => {
+     const binding = await getR2Binding(opts.binding);
+-    // Trailing `:` so that base `app` does not also match `apple:*`
+-    const prefix = joinKeys(opts.base || "", base || "");
+-    const kvList = await binding.list(prefix ? { prefix: `${prefix}:` } : undefined);
++    const kvList = await binding.list(base || opts.base ? { prefix: r(base) } : undefined);
+     return kvList.objects.map((obj) => obj.key);
+   };
+ 
+diff --git b/src/drivers/vercel-blob.ts a/src/drivers/vercel-blob.ts
+index 81976ba..40f3d55 100644
+--- b/src/drivers/vercel-blob.ts
++++ a/src/drivers/vercel-blob.ts
+@@ -53,12 +53,6 @@ const driver: DriverFactory<VercelBlobOptions, Promise<typeof blob>> = (opts) =>
+ 
+   const r = (...keys: string[]) => joinKeys(optsBase, ...keys).replace(/:/g, "/");
+ 
+-  // Trailing `/` so that base `app` does not also match `apple/*`
+-  const listPrefix = (base?: string) => {
+-    const prefix = r(base || "");
+-    return prefix ? `${prefix}/` : undefined;
+-  };
+-
+   const envName = `${opts.envPrefix || "BLOB"}_READ_WRITE_TOKEN`;
+ 
+   let _blob: Promise<typeof blob> | undefined;
+@@ -140,7 +134,7 @@ const driver: DriverFactory<VercelBlobOptions, Promise<typeof blob>> = (opts) =>
+         ).list({
+           token: getToken(),
+           cursor,
+-          prefix: listPrefix(base),
++          prefix: r(base),
+         });
+         cursor = listBlobResult.cursor;
+         for (const blob of listBlobResult.blobs) {
+@@ -160,7 +154,7 @@ const driver: DriverFactory<VercelBlobOptions, Promise<typeof blob>> = (opts) =>
+         ).list({
+           token: getToken(),
+           cursor,
+-          prefix: listPrefix(base),
++          prefix: r(base),
+         });
+         blobs.push(...listBlobResult.blobs);
+         cursor = listBlobResult.cursor;
+diff --git b/test/drivers/cloudflare-kv-binding.test.ts a/test/drivers/cloudflare-kv-binding.test.ts
+index c8af4d5..399f346 100644
+--- b/test/drivers/cloudflare-kv-binding.test.ts
++++ a/test/drivers/cloudflare-kv-binding.test.ts
+@@ -35,25 +35,6 @@ describe("drivers: cloudflare-kv", async () => {
+           }
+         `);
+       });
+-      test("does not list or clear keys of sibling prefixes", async () => {
+-        const root = createStorage({ driver: CloudflareKVBinding({}) });
+-        await root.setItem("basement:a", "sibling");
+-        try {
+-          await ctx.storage.setItem("foo:a", "x");
+-          await ctx.storage.setItem("foobar:a", "x");
+-
+-          expect(await ctx.storage.getKeys("foo")).toEqual(["foo:a"]);
+-          await ctx.driver.clear!("foo:", {});
+-          expect(await ctx.storage.getKeys()).toEqual(["foobar:a"]);
+-
+-          expect(await ctx.storage.getKeys()).not.toContain("ment:a");
+-
+-          await ctx.storage.clear();
+-          expect(await root.getItem("basement:a")).toBe("sibling");
+-        } finally {
+-          await root.removeItem("basement:a");
+-        }
+-      });
+     },
+   });
+ });
+diff --git b/test/drivers/cloudflare-kv-http.test.ts a/test/drivers/cloudflare-kv-http.test.ts
+index 7299f6c..95c908e 100644
+--- b/test/drivers/cloudflare-kv-http.test.ts
++++ a/test/drivers/cloudflare-kv-http.test.ts
+@@ -99,54 +99,3 @@ describe("drivers: cloudflare-kv-http (key encoding)", async () => {
+     expect(requests).toEqual([{ method: "DELETE", url: `${nsPath}/values/a%2F..%2F..%2Fkeys` }]);
+   });
+ });
+-
+-describe("drivers: cloudflare-kv-http (list prefix)", async () => {
+-  const requests: { method: string; url: string; body: string }[] = [];
+-  const server = createServer(async (req, res) => {
+-    let body = "";
+-    for await (const chunk of req) body += chunk;
+-    requests.push({ method: req.method!, url: req.url!, body });
+-    res.setHeader("content-type", "application/json");
+-    res.end(
+-      JSON.stringify({
+-        success: true,
+-        result: req.url!.includes("/keys") ? [{ name: "app:sub:a" }] : null,
+-        result_info: {},
+-      }),
+-    );
+-  });
+-  await new Promise<void>((resolve) => server.listen(0, resolve));
+-  afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())));
+-
+-  const nsPath = "/client/v4/accounts/acc/storage/kv/namespaces/ns";
+-  const driver = cfKvHttpDriver({
+-    accountId: "acc",
+-    namespaceId: "ns",
+-    apiToken: "token",
+-    apiURL: `http://localhost:${(server.address() as AddressInfo).port}`,
+-    base: "app",
+-  });
+-
+-  it("lists keys under base with a trailing separator", async () => {
+-    requests.length = 0;
+-    await driver.getKeys("", {});
+-    await driver.getKeys("sub:", {});
+-    expect(requests.map((r) => r.url)).toEqual([
+-      `${nsPath}/keys?prefix=app%3A`,
+-      `${nsPath}/keys?prefix=app%3Asub%3A`,
+-    ]);
+-  });
+-
+-  it("clears only keys under the given base", async () => {
+-    requests.length = 0;
+-    await driver.clear!("sub:", {});
+-    expect(requests).toEqual([
+-      { method: "GET", url: `${nsPath}/keys?prefix=app%3Asub%3A`, body: "" },
+-      {
+-        method: "POST",
+-        url: `${nsPath}/bulk/delete`,
+-        body: JSON.stringify(["app:sub:a"]),
+-      },
+-    ]);
+-  });
+-});
+diff --git b/test/drivers/cloudflare-r2-binding.test.ts a/test/drivers/cloudflare-r2-binding.test.ts
+index b44617d..b5620d8 100644
+--- b/test/drivers/cloudflare-r2-binding.test.ts
++++ a/test/drivers/cloudflare-r2-binding.test.ts
+@@ -52,25 +52,6 @@ describe("drivers: cloudflare-r2-binding", async () => {
+         const nonExistentMeta = await ctx.storage.getMeta("/s1/nonexistent");
+         expect(nonExistentMeta).toEqual({});
+       });
+-      test("does not list or clear keys of sibling prefixes", async () => {
+-        const root = createStorage({ driver: CloudflareR2Binding({}) });
+-        await root.setItem("basement:a", "sibling");
+-        try {
+-          await ctx.storage.setItem("foo:a", "x");
+-          await ctx.storage.setItem("foobar:a", "x");
+-
+-          expect(await ctx.storage.getKeys("foo")).toEqual(["foo:a"]);
+-          await ctx.driver.clear!("foo:", {});
+-          expect(await ctx.storage.getKeys()).toEqual(["foobar:a"]);
+-
+-          expect(await ctx.storage.getKeys()).not.toContain("ment:a");
+-
+-          await ctx.storage.clear();
+-          expect(await root.getItem("basement:a")).toBe("sibling");
+-        } finally {
+-          await root.removeItem("basement:a");
+-        }
+-      });
+     },
+   });
+ });
+diff --git b/test/drivers/vercel-blob.test.ts a/test/drivers/vercel-blob.test.ts
+index 9e0a274..f2d0863 100644
+--- b/test/drivers/vercel-blob.test.ts
++++ a/test/drivers/vercel-blob.test.ts
+@@ -1,6 +1,4 @@
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+-import { createServer } from "node:http";
+-import type { AddressInfo } from "node:net";
++import { describe } from "vitest";
+ import { testDriver } from "./utils.ts";
+ import vercelBlobDriver from "../../src/drivers/vercel-blob.ts";
+ 
+@@ -31,62 +29,3 @@ describe.skipIf(!privateToken)("drivers: vercel-blob (private)", async () => {
+       }),
+   });
+ });
+-
+-describe("drivers: vercel-blob (list prefix)", async () => {
+-  const requests: { method: string; url: string; body: string }[] = [];
+-  const server = createServer(async (req, res) => {
+-    let body = "";
+-    for await (const chunk of req) body += chunk;
+-    requests.push({ method: req.method!, url: req.url!, body });
+-    res.setHeader("content-type", "application/json");
+-    const blob = (pathname: string) => ({
+-      url: `https://store.public.blob.vercel-storage.com/${pathname}`,
+-      downloadUrl: `https://store.public.blob.vercel-storage.com/${pathname}?download=1`,
+-      pathname,
+-      size: 1,
+-      uploadedAt: new Date(0).toISOString(),
+-      etag: "",
+-    });
+-    res.end(
+-      JSON.stringify(req.method === "GET" ? { blobs: [blob("app/sub/a")], hasMore: false } : {}),
+-    );
+-  });
+-  await new Promise<void>((resolve) => server.listen(0, resolve));
+-
+-  const originalApiURL = process.env.VERCEL_BLOB_API_URL;
+-  beforeAll(() => {
+-    process.env.VERCEL_BLOB_API_URL = `http://localhost:${(server.address() as AddressInfo).port}`;
+-  });
+-  afterAll(async () => {
+-    if (originalApiURL === undefined) {
+-      delete process.env.VERCEL_BLOB_API_URL;
+-    } else {
+-      process.env.VERCEL_BLOB_API_URL = originalApiURL;
+-    }
+-    await new Promise<void>((resolve) => server.close(() => resolve()));
+-  });
+-
+-  const driver = vercelBlobDriver({
+-    access: "public",
+-    base: "app",
+-    token: "vercel_blob_rw_store_secret",
+-  });
+-
+-  const listPrefixes = () =>
+-    requests
+-      .filter((r) => r.method === "GET")
+-      .map((r) => new URL(r.url, "http://localhost").searchParams.get("prefix"));
+-
+-  it("lists keys under base with a trailing separator", async () => {
+-    requests.length = 0;
+-    expect(await driver.getKeys("", {})).toEqual(["sub/a"]);
+-    await driver.getKeys("sub:", {});
+-    expect(listPrefixes()).toEqual(["app/", "app/sub/"]);
+-  });
+-
+-  it("clears only keys under the given base", async () => {
+-    requests.length = 0;
+-    await driver.clear!("sub:", {});
+-    expect(listPrefixes()).toEqual(["app/sub/"]);
+-  });
+-});

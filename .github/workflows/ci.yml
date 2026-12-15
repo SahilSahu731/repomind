@@ -52,6 +52,16 @@ jobs:
         env:
           REPOMIND_REQUIRE_DOT: ${{ matrix.task == 'test' && '1' || '' }}
 
+  # 07 T17: no known high or critical vulnerabilities in what we ship.
+  audit:
+    name: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - run: pnpm audit --prod --audit-level high
+
   # RM-0403: database, queue, storage, and worker tests against real Postgres 16 and MinIO.
   integration:
     name: integration
@@ -117,6 +127,11 @@ jobs:
         run: pnpm --filter web exec playwright install-deps chromium
       - run: pnpm --filter web build
       - run: pnpm --filter web e2e
+      # The map the CLI ships, served by the built CLI (RM-1303).
+      - run: pnpm turbo run build --filter=repomind
+      - run: pnpm --filter repomind e2e
+      - name: RepoMind on itself (no import cycles, no broken imports)
+        run: node packages/cli/dist/cli.js check .
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

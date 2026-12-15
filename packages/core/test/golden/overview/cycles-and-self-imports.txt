@@ -1,0 +1,20 @@
+# cycles-and-self-imports
+6 files · 6 source · 12 lines · ts 100%
+
+## Areas (files, lines, what they import)
+src — 6 files, 12 lines
+
+## Core files (most imported)
+src/a.ts — 1 importer
+src/b.ts — 1 importer
+src/c.ts — 1 importer
+src/types-a.ts — 1 importer
+src/types-b.ts — 1 importer
+
+## Entry points
+package-main: src/a.ts
+
+## Import cycles
+2 cycles (runtime imports that loop)
+src/: a.ts ↔ b.ts ↔ c.ts
+src/self.ts (imports itself)

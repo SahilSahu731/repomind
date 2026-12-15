@@ -10,3 +10,6 @@ supabase/
 roadmap/
 **/test/golden/
 **/bench/reports/
+packages/agent-bench/tasks/
+packages/agent-bench/results/
+.work/

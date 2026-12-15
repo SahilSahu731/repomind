@@ -85,6 +85,8 @@ export function Details({
   onExpand,
   onPathFrom,
   onClose,
+  flags = [],
+  onFix,
 }: {
   model: GraphModel;
   path: string;
@@ -95,6 +97,10 @@ export function Details({
   onExpand: (p: string) => void;
   onPathFrom: (p: string) => void;
   onClose: () => void;
+  /** Live map: open health flags on this file (RM-1811). */
+  flags?: readonly string[] | undefined;
+  /** Live map: copy the fix instruction for them. */
+  onFix?: (() => void) | undefined;
 }) {
   const [peekOpen, setPeekOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -146,6 +152,20 @@ export function Details({
   return (
     <aside className="rmv-details" aria-label="Details">
       {head}
+      {flags.length > 0 && (
+        <section className="rmv-liveflags" aria-label="Health flags">
+          <ul>
+            {flags.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+          {onFix && (
+            <Button size="sm" variant="primary" onClick={onFix}>
+              Fix this
+            </Button>
+          )}
+        </section>
+      )}
       <p className="rmv-drow">
         <Badge>{f.kind}</Badge>
         <Badge>{f.lang}</Badge>

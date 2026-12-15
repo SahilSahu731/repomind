@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "description": "RepoMind design tokens and React primitives.",
   "type": "module",
+  "license": "MIT",
   "sideEffects": [
     "*.css"
   ],

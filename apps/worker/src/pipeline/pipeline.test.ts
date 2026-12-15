@@ -94,6 +94,23 @@ describe("extractTarball (05 §7.4)", () => {
     expect(await walk(join(root, "job"))).toEqual(["job/src/", "job/src/fine.ts"]);
   });
 
+  it("ignores the archive's modes: nothing extracted is executable or readable by others", async () => {
+    await extract([
+      { path: `${top}/bin/`, type: "dir", mode: 0o777 },
+      { path: `${top}/bin/run.sh`, body: "x", mode: 0o4777 },
+    ]);
+    expect((await stat(join(root, "job/src/bin"))).mode & 0o7777).toBe(0o700);
+    expect((await stat(join(root, "job/src/bin/run.sh"))).mode & 0o7777).toBe(0o600);
+  });
+
+  it("stops when the job is cancelled", async () => {
+    const file = join(root, "src.tgz");
+    await writeFile(file, makeTarGz([{ path: `${top}/a.ts`, body: "x" }]));
+    const signal = AbortSignal.abort(new Error("cancelled"));
+    await expect(extractTarball({ file, cwd: join(root, "job"), signal })).rejects.not.toMatchObject({ code: "ANALYSIS_FAILED" });
+    expect(await walk(join(root, "job"))).toEqual([]);
+  });
+
   it("stops with REPO_TOO_LARGE past the file limit", async () => {
     const entries = Array.from({ length: 30 }, (_, i) => ({ path: `${top}/f${i}.ts`, body: "x" }));
     await expect(extract(entries, { maxFiles: 10 })).rejects.toMatchObject({ code: "REPO_TOO_LARGE", permanent: true });

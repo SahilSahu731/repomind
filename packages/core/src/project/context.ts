@@ -49,6 +49,8 @@ export interface ProjectContext {
   diagnostics: Array<{ code: DiagnosticCode; path: string; detail?: string }>;
   projectOf(file: string): Project;
   readText(file: string): string | undefined;
+  /** Every repo-relative path `readText` was asked for so far, present or not (RM-1802: a change to any of them invalidates this context). */
+  readPaths(): string[];
 }
 
 const FRAMEWORKS: Array<[RegExp, string]> = [
@@ -210,5 +212,6 @@ export function buildProjectContext(input: BuildContextInput): ProjectContext {
     diagnostics,
     projectOf,
     readText,
+    readPaths: () => [...textCache.keys()],
   };
 }

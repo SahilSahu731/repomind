@@ -1,0 +1,54 @@
+Health checks turn structural changes into problems a person can understand without reading code. Every check compares two graphs: the **baseline** (where an agent session or a branch started) and the code as it is now. Only what the change introduced is flagged, never the debt the repository already had.
+
+They run in three places:
+
+- During an agent session, after every structural change. The agent sees them in `repomind_session_report` and `repomind_check_change`.
+- In `repomind report`, for a session or since a git ref.
+- In `repomind check --base <ref>`, for CI.
+
+## What gets flagged
+
+| Flag | Severity | When |
+|---|---|---|
+| `cycle-introduced` | error | Files now import each other in a loop that didn't exist before |
+| `broken-import` | error | A new import points to nothing: a typo, a moved file, a missing module |
+| `cycle-grown` | warning | An existing cycle now takes in more files |
+| `layer-violation` | warning | A new import points from a lower layer to a higher one |
+| `god-file` | warning | A file crossed the repository's own size or runtime fan-in threshold |
+| `duplicate-function` | warning | A function added during the session is a near-copy of one that already exists (or of another new one) |
+| `orphan` | note | A new file nothing imports, or a file that lost its last importer |
+
+Every flag has a stable id, the files involved, the line of the import at fault where there is one, one sentence for people, and a **fix**: an instruction written so you can paste it straight back to your agent.
+
+```text
+[error] New import cycle between src/checkout/flow.ts, src/lib/fx.ts, src/lib/money.ts.
+  Fix: Break the import cycle between src/checkout/flow.ts, src/lib/fx.ts, src/lib/money.ts:
+  move the code they share into a new module that imports none of them, or invert one of
+  the imports (pass the value in instead of importing it).
+```
+
+## Layers
+
+RepoMind infers layers from the baseline. It groups files into areas (workspace packages, and the folders under your main source folder), then orders the areas by which imports which: an area that imports nothing else is at the bottom.
+
+An import is flagged only when it points up **and** the area it points to already depended on the importer's area. Two areas that never touched are siblings, not one above the other, so a first import between them is allowed. Imports of types only don't count, but a type-only import that becomes a value import does.
+
+## Oversized files
+
+Thresholds come from the baseline's own distribution, not fixed numbers: a source file is flagged when it grows past both the 99th percentile and three times the 90th percentile of the repository's files (at least 400 lines), or when its number of runtime importers does the same (at least 15). Files imported only for their types don't count toward the second, and a package's main or exported entry file is judged on size alone. Repositories with fewer than 30 source files get no size flags.
+
+## Unused files
+
+A source file that nothing imports and that isn't an entry point is flagged when it is new or just lost its last importer. Tests, configs and stories are never flagged. Neither are files run on their own by convention: anything under `scripts/`, `bin/`, `bench/`, `examples/`, `e2e/` or `tools/`, worker files (`*.worker.ts`), and `mdx-components`.
+
+## Copied functions
+
+Agents often rewrite a helper the repository already has. RepoMind fingerprints every function in your source files (tests, type declarations and generated files are left out) by its structure: variable names and literal values are set aside, so a renamed copy still matches. When a function added during a session is at least 70% the same code as an existing one, the session gets a `duplicate-function` flag that names both, with an instruction to reuse the existing function. Copies that were already there before the session aren't flagged; run `npx repomind dupes` to list those. Functions under about 50 tokens (a few lines) are ignored, because short code matches everywhere.
+
+Agents can also check first: the `repomind_similar_functions` tool takes a draft and returns the existing functions that do the same thing.
+
+## Limits
+
+- Components imported only from `.mdx` files look unused: the engine doesn't read imports in MDX yet.
+- Imports the engine can't resolve show up as broken. If your bundler has aliases that aren't in `tsconfig`, declare them in `.repomind.yml` (see [Accuracy and limits](/-/docs/accuracy-and-limits)).
+- Duplicate detection runs in `repomind live` and the MCP server, not in `repomind check --base` (CI) yet. It starts after the first analysis and indexes in the background, so a session that opens in the first seconds after start may miss copies made before indexing finished.

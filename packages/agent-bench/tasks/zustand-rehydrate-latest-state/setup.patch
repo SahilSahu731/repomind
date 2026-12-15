@@ -1,0 +1,83 @@
+diff --git b/src/middleware/persist.ts a/src/middleware/persist.ts
+index e7c0682..5de174d 100644
+--- b/src/middleware/persist.ts
++++ a/src/middleware/persist.ts
+@@ -314,7 +314,12 @@ const persistImpl: PersistImpl = (config, baseOptions) => (set, get, api) => {
+         if (currentVersion !== hydrationVersion) {
+           return
+         }
+-        postRehydrationCallback?.(get(), undefined)
++        // TODO: In the asynchronous case, it's possible that the state has changed
++        // since it was set in the prior callback. As such, it would be better to
++        // pass 'get()' to the 'postRehydrationCallback' to ensure the most up-to-date
++        // state is used. However, this could be a breaking change, so this isn't being
++        // done now.
++        postRehydrationCallback?.(stateFromStorage, undefined)
+ 
+         // It's possible that 'postRehydrationCallback' updated the state. To ensure
+         // that isn't overwritten when returning 'stateFromStorage' below
+diff --git b/tests/persistAsync.test.tsx a/tests/persistAsync.test.tsx
+index 3a7298b..2fa9377 100644
+--- b/tests/persistAsync.test.tsx
++++ a/tests/persistAsync.test.tsx
+@@ -756,60 +756,6 @@ describe('persist middleware with async configuration', () => {
+     expect(useBoundStore.getState().count).toEqual(2)
+   })
+ 
+-  it('passes latest state to post-rehydration callback after hydration-triggered updates', async () => {
+-    const onRehydrateStorageSpy = vi.fn()
+-    const storage = {
+-      getItem: async () => {
+-        await sleep(10)
+-        return JSON.stringify({
+-          state: { count: 1, bumped: false },
+-          version: 0,
+-        })
+-      },
+-      setItem: () => {},
+-      removeItem: () => {},
+-    }
+-
+-    const useBoundStore = create(
+-      persist(() => ({ count: 0, bumped: false }), {
+-        name: 'test-storage',
+-        storage: createJSONStorage(() => storage),
+-        onRehydrateStorage: () => onRehydrateStorageSpy,
+-      }),
+-    )
+-
+-    let patchedDuringHydration = false
+-    const unsubscribe = useBoundStore.subscribe((state) => {
+-      if (!patchedDuringHydration && state.count === 1 && !state.bumped) {
+-        patchedDuringHydration = true
+-        useBoundStore.setState({ bumped: true })
+-      }
+-    })
+-
+-    function Counter() {
+-      const { count, bumped } = useBoundStore()
+-      return (
+-        <div>
+-          count: {count}, bumped: {String(bumped)}
+-        </div>
+-      )
+-    }
+-
+-    render(
+-      <StrictMode>
+-        <Counter />
+-      </StrictMode>,
+-    )
+-
+-    await act(() => vi.advanceTimersByTimeAsync(10))
+-    expect(screen.getByText('count: 1, bumped: true')).toBeInTheDocument()
+-    expect(onRehydrateStorageSpy).toHaveBeenCalledWith(
+-      { count: 1, bumped: true },
+-      undefined,
+-    )
+-    unsubscribe()
+-  })
+-
+   it('can rehydrate state with custom deserialized Map', async () => {
+     const onRehydrateStorageSpy = vi.fn()
+     const storage = {

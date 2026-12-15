@@ -1,0 +1,19 @@
+diff --git a/packages/remeda/src/isShallowEqual.ts b/packages/remeda/src/isShallowEqual.ts
+index d56a91a..bce0c13 100644
+--- a/packages/remeda/src/isShallowEqual.ts
++++ b/packages/remeda/src/isShallowEqual.ts
+@@ -142,8 +142,13 @@ function isMapShallowEqual(
+   }
+ 
+   for (const entry of a) {
++    const key = entry[0];
++    if (!b.has(key)) {
++      return false;
++    }
++
+     const valueA = entry[1];
+-    const valueB = b.get(entry[0]);
++    const valueB = b.get(key);
+     if (valueA !== valueB && !Object.is(valueA, valueB)) {
+       return false;
+     }

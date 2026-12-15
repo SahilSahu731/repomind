@@ -142,7 +142,8 @@ export function extractSource(
   const isIndex = /(^|\/)index\.[^/]+$/.test(file);
   const importEquals = /\bimport\s+[\w$]+\s*=\s*require\s*\(/.test(text);
   const importCalls = countOccurrences(text, "import(");
-  const needsWalk = text.includes("require") || text.includes("import.meta") || importCalls > mod.dynamicImports.length;
+  const needsWalk =
+    text.includes("require") || text.includes("import.meta") || importCalls > mod.dynamicImports.length;
   const body = isIndex || importEquals || needsWalk ? (result.program.body as unknown as Node[]) : [];
   let onlyReexports = isIndex && body.length > 0;
   let sawReexport = false;
@@ -219,7 +220,9 @@ export function extractSource(
 
   // Triple-slash path references before the first statement.
   const references = text.includes("<reference");
-  const firstStatement = references ? ((result.program.body as unknown as Node[])[0]?.start ?? text.length) : 0;
+  const firstStatement = references
+    ? ((result.program.body as unknown as Node[])[0]?.start ?? text.length)
+    : 0;
   for (const comment of references ? result.comments : []) {
     if (comment.start > firstStatement) break;
     if (comment.type !== "Line") continue;

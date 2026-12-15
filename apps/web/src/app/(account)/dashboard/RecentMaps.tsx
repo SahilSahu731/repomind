@@ -1,45 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
-import { EmptyState } from "@repomind/ui";
-import { readRecentMaps, type RecentMap } from "@/lib/recentMaps";
+import { FolderGit2 } from "lucide-react";
+import { absoluteTime, relativeTime, useRecentMaps } from "@/lib/useRecentMaps";
 
-const when = (at: number) => new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-
-const noop = () => () => {};
-let cache: { raw: string | null; list: RecentMap[] } = { raw: null, list: [] };
-function snapshot(): RecentMap[] {
-  const raw = localStorage.getItem("rm-recent-maps");
-  if (raw !== cache.raw) cache = { raw, list: readRecentMaps() };
-  return cache.list;
-}
-const EMPTY: RecentMap[] = [];
-
+/** Recently viewed maps as cards, newest first (RM-0704). */
 export function RecentMaps() {
-  const maps = useSyncExternalStore(noop, snapshot, () => EMPTY);
+  const maps = useRecentMaps();
   if (maps.length === 0) {
     return (
-      <EmptyState
-        action={
-          <Link className="rm-btn rm-btn-secondary rm-btn-md" href="/dashboard#search">
-            Map a repository
-          </Link>
-        }
-      >
-        Maps you open in this browser show up here.
-      </EmptyState>
+      <div className="dash-empty">
+        <FolderGit2 size={24} strokeWidth={1.5} aria-hidden="true" />
+        <p>No maps yet. Map a repository above and it shows up here.</p>
+      </div>
     );
   }
   return (
-    <ul className="acct-grid">
+    <ul className="dash-recent">
       {maps.map((m) => (
         <li key={`${m.owner}/${m.repo}`}>
-          <Link href={`/${m.owner}/${m.repo}`}>
-            <strong>
-              {m.owner}/{m.repo}
-            </strong>
-            <span className="acct-muted">Viewed {when(m.at)}</span>
+          <Link href={`/${m.owner}/${m.repo}`} className="dash-recent-card">
+            <span className="dash-recent-icon" aria-hidden="true">
+              {m.repo.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="dash-recent-text">
+              <span className="dash-recent-name">
+                <span className="dash-recent-owner">{m.owner}/</span>
+                {m.repo}
+              </span>
+              <span className="dash-recent-when" title={absoluteTime(m.at)}>
+                Viewed {relativeTime(m.at)}
+              </span>
+            </span>
           </Link>
         </li>
       ))}

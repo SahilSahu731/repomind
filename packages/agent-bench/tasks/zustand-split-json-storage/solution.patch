@@ -1,0 +1,164 @@
+diff --git a/src/middleware.ts b/src/middleware.ts
+index 47cb9c1..7073b30 100644
+--- a/src/middleware.ts
++++ b/src/middleware.ts
+@@ -6,12 +6,11 @@ export {
+ } from './middleware/devtools.ts'
+ export { subscribeWithSelector } from './middleware/subscribeWithSelector.ts'
+ export { combine } from './middleware/combine.ts'
++export { persist, type PersistOptions } from './middleware/persist.ts'
+ export {
+-  persist,
+   createJSONStorage,
+   type StateStorage,
+   type StorageValue,
+   type PersistStorage,
+-  type PersistOptions,
+-} from './middleware/persist.ts'
++} from './middleware/jsonStorage.ts'
+ export { ssrSafe as unstable_ssrSafe } from './middleware/ssrSafe.ts'
+diff --git a/src/middleware/jsonStorage.ts b/src/middleware/jsonStorage.ts
+new file mode 100644
+index 0000000..7c483a9
+--- /dev/null
++++ b/src/middleware/jsonStorage.ts
+@@ -0,0 +1,58 @@
++export const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
++  typeof (value as PromiseLike<unknown>)?.then === 'function'
++
++export interface StateStorage<R = unknown> {
++  getItem: (name: string) => string | null | PromiseLike<string | null>
++  setItem: (name: string, value: string) => R
++  removeItem: (name: string) => R
++}
++
++export type StorageValue<S> = {
++  state: S
++  version?: number
++}
++
++export interface PersistStorage<S, R = unknown> {
++  getItem: (
++    name: string,
++  ) => StorageValue<S> | null | PromiseLike<StorageValue<S> | null>
++  setItem: (name: string, value: StorageValue<S>) => R
++  removeItem: (name: string) => R
++}
++
++type JsonStorageOptions = {
++  reviver?: (key: string, value: unknown) => unknown
++  replacer?: (key: string, value: unknown) => unknown
++}
++
++export function createJSONStorage<S, R = unknown>(
++  getStorage: () => StateStorage<R>,
++  options?: JsonStorageOptions,
++): PersistStorage<S, unknown> | undefined {
++  let storage: StateStorage<R> | undefined
++  try {
++    storage = getStorage()
++  } catch {
++    // prevent error if the storage is not defined (e.g. when server side rendering a page)
++    return
++  }
++  const persistStorage: PersistStorage<S, R> = {
++    getItem: (name) => {
++      const parse = (str: string | null) => {
++        if (str === null) {
++          return null
++        }
++        return JSON.parse(str, options?.reviver) as StorageValue<S>
++      }
++      const str = storage.getItem(name) ?? null
++      if (isPromiseLike(str)) {
++        return str.then(parse)
++      }
++      return parse(str)
++    },
++    setItem: (name, newValue) =>
++      storage.setItem(name, JSON.stringify(newValue, options?.replacer)),
++    removeItem: (name) => storage.removeItem(name),
++  }
++  return persistStorage
++}
+diff --git a/src/middleware/persist.ts b/src/middleware/persist.ts
+index b406f2d..63315bd 100644
+--- a/src/middleware/persist.ts
++++ b/src/middleware/persist.ts
+@@ -3,62 +3,11 @@ import type {
+   StoreApi,
+   StoreMutatorIdentifier,
+ } from '../vanilla.ts'
+-
+-export interface StateStorage<R = unknown> {
+-  getItem: (name: string) => string | null | PromiseLike<string | null>
+-  setItem: (name: string, value: string) => R
+-  removeItem: (name: string) => R
+-}
+-
+-export type StorageValue<S> = {
+-  state: S
+-  version?: number
+-}
+-
+-export interface PersistStorage<S, R = unknown> {
+-  getItem: (
+-    name: string,
+-  ) => StorageValue<S> | null | PromiseLike<StorageValue<S> | null>
+-  setItem: (name: string, value: StorageValue<S>) => R
+-  removeItem: (name: string) => R
+-}
+-
+-type JsonStorageOptions = {
+-  reviver?: (key: string, value: unknown) => unknown
+-  replacer?: (key: string, value: unknown) => unknown
+-}
+-
+-export function createJSONStorage<S, R = unknown>(
+-  getStorage: () => StateStorage<R>,
+-  options?: JsonStorageOptions,
+-): PersistStorage<S, unknown> | undefined {
+-  let storage: StateStorage<R> | undefined
+-  try {
+-    storage = getStorage()
+-  } catch {
+-    // prevent error if the storage is not defined (e.g. when server side rendering a page)
+-    return
+-  }
+-  const persistStorage: PersistStorage<S, R> = {
+-    getItem: (name) => {
+-      const parse = (str: string | null) => {
+-        if (str === null) {
+-          return null
+-        }
+-        return JSON.parse(str, options?.reviver) as StorageValue<S>
+-      }
+-      const str = storage.getItem(name) ?? null
+-      if (isPromiseLike(str)) {
+-        return str.then(parse)
+-      }
+-      return parse(str)
+-    },
+-    setItem: (name, newValue) =>
+-      storage.setItem(name, JSON.stringify(newValue, options?.replacer)),
+-    removeItem: (name) => storage.removeItem(name),
+-  }
+-  return persistStorage
+-}
++import {
++  createJSONStorage,
++  isPromiseLike,
++  type PersistStorage,
++} from './jsonStorage.ts'
+ 
+ export interface PersistOptions<
+   S,
+@@ -145,8 +94,6 @@ type StorePersist<S, Ps, Pr> = S extends {
+     }
+   : never
+ 
+-const isPromiseLike = (value: unknown): value is PromiseLike<unknown> =>
+-  typeof (value as PromiseLike<unknown>)?.then === 'function'
+ 
+ const toSyncThenable = <Value>(value: Value): PromiseLike<Value> => ({
+   then(onFulfilled) {

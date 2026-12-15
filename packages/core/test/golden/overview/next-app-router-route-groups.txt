@@ -1,0 +1,33 @@
+# next-app-router-route-groups
+18 files · 15 source · 32 lines · ts 56%, tsx 39%, css 6% · frameworks: next, react
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: src/lib
+L1: src/components
+L2: src/app
+Standalone (no imports to or from other areas): (root), src (top level), src/pages
+
+## Areas (files, lines, what they import)
+src/app — 5 files, 9 lines; imports src/components (2), src/lib (1)
+src/lib — 5 files, 8 lines
+src (top level) — 2 files, 3 lines
+src/components — 2 files, 7 lines; imports src/lib (1)
+src/pages — 2 files, 2 lines
+(root) — 1 file, 3 lines
+
+## Core files (most imported)
+src/lib/cart.ts — 3 importers
+src/components/Cart.tsx — 1 importer
+src/components/Nav.tsx — 1 importer
+src/lib/db.ts — 1 importer
+src/lib/format.ts — 1 importer
+
+## Entry points
+next-app: 5 files across 4 folders, most in src/app (2)
+next-pages: src/pages/api/hello.ts, src/pages/legacy.tsx
+next-instrumentation: src/instrumentation.ts
+next-middleware: src/middleware.ts
+
+## Packages (source files importing them)
+next (2)
+react (1)

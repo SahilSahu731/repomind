@@ -1,6 +1,6 @@
 # Changesets
 
-Every PR that changes a published package (`@repomind/core`, `@repomind/layout`, `@repomind/render`, later `repomind` and `@repomind/mcp`) adds a changeset:
+Every PR that changes a published package (`@repomind/core`, `@repomind/layout`, `@repomind/render`, `repomind`) adds a changeset:
 
 ```sh
 pnpm changeset

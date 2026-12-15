@@ -44,6 +44,7 @@
     "analyze": "tsx scripts/analyze.ts",
     "bench:accuracy": "tsx bench/accuracy.ts",
     "bench:perf": "tsx bench/perf.ts",
+    "bench:live": "tsx bench/live.ts",
     "test:perf": "REPOMIND_PERF_STRICT=1 vitest run -t \"under\""
   },
   "devDependencies": {

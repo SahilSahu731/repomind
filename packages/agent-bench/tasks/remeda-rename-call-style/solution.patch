@@ -1,0 +1,813 @@
+diff --git a/packages/remeda/src/add.ts b/packages/remeda/src/add.ts
+index 19cda7c..18a1675 100644
+--- a/packages/remeda/src/add.ts
++++ b/packages/remeda/src/add.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Adds two numbers.
+diff --git a/packages/remeda/src/addProp.ts b/packages/remeda/src/addProp.ts
+index d0471f7..9bc85e8 100644
+--- a/packages/remeda/src/addProp.ts
++++ b/packages/remeda/src/addProp.ts
+@@ -1,4 +1,4 @@
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ import type { UpsertProp } from "./internal/types/UpsertProp";
+ 
+ /**
+diff --git a/packages/remeda/src/allPass.ts b/packages/remeda/src/allPass.ts
+index 89b0ffd..692373b 100644
+--- a/packages/remeda/src/allPass.ts
++++ b/packages/remeda/src/allPass.ts
+@@ -3,7 +3,7 @@
+  * more clearly that it returns a boolean value.
+  */
+ 
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ type Predicate<T = unknown> = (data: T) => boolean;
+ 
+diff --git a/packages/remeda/src/anyPass.ts b/packages/remeda/src/anyPass.ts
+index d973126..07c5446 100644
+--- a/packages/remeda/src/anyPass.ts
++++ b/packages/remeda/src/anyPass.ts
+@@ -3,7 +3,7 @@
+  * more clearly that it returns a boolean value.
+  */
+ 
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ type Predicate<T = unknown> = (data: T) => boolean;
+ 
+diff --git a/packages/remeda/src/capitalize.ts b/packages/remeda/src/capitalize.ts
+index 5b3cd38..5fe3b46 100644
+--- a/packages/remeda/src/capitalize.ts
++++ b/packages/remeda/src/capitalize.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ /**
+  * Makes the first character of a string uppercase while leaving the rest
+diff --git a/packages/remeda/src/ceil.ts b/packages/remeda/src/ceil.ts
+index 92196ee..f013b5d 100644
+--- a/packages/remeda/src/ceil.ts
++++ b/packages/remeda/src/ceil.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import { withPrecision } from "./internal/withPrecision";
+ 
+ /**
+diff --git a/packages/remeda/src/chunk.ts b/packages/remeda/src/chunk.ts
+index 6084efe..c84f006 100644
+--- a/packages/remeda/src/chunk.ts
++++ b/packages/remeda/src/chunk.ts
+@@ -6,7 +6,7 @@ import type {
+   Subtract,
+   ValueOf,
+ } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IntRangeInclusive } from "./internal/types/IntRangeInclusive";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ import type { NTuple } from "./internal/types/NTuple";
+diff --git a/packages/remeda/src/clamp.ts b/packages/remeda/src/clamp.ts
+index 551326a..f23c108 100644
+--- a/packages/remeda/src/clamp.ts
++++ b/packages/remeda/src/clamp.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ type Limits = {
+   readonly min?: number;
+diff --git a/packages/remeda/src/clone.ts b/packages/remeda/src/clone.ts
+index 5a7c68d..94cd06c 100644
+--- a/packages/remeda/src/clone.ts
++++ b/packages/remeda/src/clone.ts
+@@ -3,7 +3,7 @@
+  * arrays.
+  */
+ 
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ /**
+  * Creates a deep copy of the value. Supported types: [plain objects](#isPlainObject),
+diff --git a/packages/remeda/src/concat.ts b/packages/remeda/src/concat.ts
+index af7c376..ea5892d 100644
+--- a/packages/remeda/src/concat.ts
++++ b/packages/remeda/src/concat.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ /**
+diff --git a/packages/remeda/src/defaultTo.ts b/packages/remeda/src/defaultTo.ts
+index 981f28f..be45348 100644
+--- a/packages/remeda/src/defaultTo.ts
++++ b/packages/remeda/src/defaultTo.ts
+@@ -1,5 +1,5 @@
+ import type { IsEqual } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { RemedaTypeError } from "./internal/types/RemedaTypeError";
+ 
+ type FallbackOf<T> =
+diff --git a/packages/remeda/src/divide.ts b/packages/remeda/src/divide.ts
+index 6feb8a2..f0e09bb 100644
+--- a/packages/remeda/src/divide.ts
++++ b/packages/remeda/src/divide.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Divides two numbers.
+diff --git a/packages/remeda/src/endsWith.ts b/packages/remeda/src/endsWith.ts
+index de34190..39eb825 100644
+--- a/packages/remeda/src/endsWith.ts
++++ b/packages/remeda/src/endsWith.ts
+@@ -8,7 +8,7 @@ import type {
+   IsStringLiteral,
+   UnionToIntersection,
+ } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { Boxed } from "./internal/types/Boxed";
+ import type { RemedaTypeError } from "./internal/types/RemedaTypeError";
+ 
+diff --git a/packages/remeda/src/entries.ts b/packages/remeda/src/entries.ts
+index 4bdbd71..c391f0f 100644
+--- a/packages/remeda/src/entries.ts
++++ b/packages/remeda/src/entries.ts
+@@ -3,7 +3,7 @@
+  * possible!
+  */
+ import type { Simplify, ValueOf } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { ToString } from "./internal/types/ToString";
+ 
+ type Entry<T> = Simplify<
+diff --git a/packages/remeda/src/evolve.ts b/packages/remeda/src/evolve.ts
+index a130c4f..f51ea45 100644
+--- a/packages/remeda/src/evolve.ts
++++ b/packages/remeda/src/evolve.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ /**
+diff --git a/packages/remeda/src/floor.ts b/packages/remeda/src/floor.ts
+index c300768..b015a02 100644
+--- a/packages/remeda/src/floor.ts
++++ b/packages/remeda/src/floor.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import { withPrecision } from "./internal/withPrecision";
+ 
+ /**
+diff --git a/packages/remeda/src/forEachObj.ts b/packages/remeda/src/forEachObj.ts
+index 74c836b..286ecc0 100644
+--- a/packages/remeda/src/forEachObj.ts
++++ b/packages/remeda/src/forEachObj.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { ObjectCallback } from "./internal/types/Callback";
+ 
+ /**
+diff --git a/packages/remeda/src/fromEntries.ts b/packages/remeda/src/fromEntries.ts
+index 88ca5e2..a4ed566 100644
+--- a/packages/remeda/src/fromEntries.ts
++++ b/packages/remeda/src/fromEntries.ts
+@@ -1,5 +1,5 @@
+ import type { IsNever, Simplify } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ import type { RemedaTypeError } from "./internal/types/RemedaTypeError";
+ import type { WidePropertyKey } from "./internal/types/WidePropertyKey";
+diff --git a/packages/remeda/src/groupByProp.ts b/packages/remeda/src/groupByProp.ts
+index 1251d98..e826dab 100644
+--- a/packages/remeda/src/groupByProp.ts
++++ b/packages/remeda/src/groupByProp.ts
+@@ -5,7 +5,7 @@ import type {
+   IsNever,
+   Simplify,
+ } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { ArrayRequiredPrefix } from "./internal/types/ArrayRequiredPrefix";
+ import type { BoundedPartial } from "./internal/types/BoundedPartial";
+ import type { FilteredArray } from "./internal/types/FilteredArray";
+diff --git a/packages/remeda/src/hasAtLeast.ts b/packages/remeda/src/hasAtLeast.ts
+index 8612bc9..ee3ee16 100644
+--- a/packages/remeda/src/hasAtLeast.ts
++++ b/packages/remeda/src/hasAtLeast.ts
+@@ -1,5 +1,5 @@
+ import type { IsNumericLiteral } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { ArrayRequiredPrefix } from "./internal/types/ArrayRequiredPrefix";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+diff --git a/packages/remeda/src/hasProp.ts b/packages/remeda/src/hasProp.ts
+index 99adbaa..c35e024 100644
+--- a/packages/remeda/src/hasProp.ts
++++ b/packages/remeda/src/hasProp.ts
+@@ -1,5 +1,5 @@
+ import type { KeysOfUnion, Simplify } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IsBounded } from "./internal/types/IsBounded";
+ 
+ // Arrays route to the `boolean`-returning overload below: their `keyof`
+diff --git a/packages/remeda/src/hasSubObject.ts b/packages/remeda/src/hasSubObject.ts
+index f0f9cf0..f0d4def 100644
+--- a/packages/remeda/src/hasSubObject.ts
++++ b/packages/remeda/src/hasSubObject.ts
+@@ -1,6 +1,6 @@
+ import type { IsNever, Simplify, Tagged } from "type-fest";
+ import { isDeepEqual } from "./internal/isDeepEqual";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ // eslint-disable-next-line @typescript-eslint/no-unused-vars -- We want to confine the typing to a specific symbol
+ declare const BRAND_HAS_SUB_OBJECT: unique symbol;
+diff --git a/packages/remeda/src/internal/purryByArity.test-d.ts b/packages/remeda/src/internal/callStyle.test-d.ts
+similarity index 97%
+rename from packages/remeda/src/internal/purryByArity.test-d.ts
+rename to packages/remeda/src/internal/callStyle.test-d.ts
+index 8b62d12..4686dbe 100644
+--- a/packages/remeda/src/internal/purryByArity.test-d.ts
++++ b/packages/remeda/src/internal/callStyle.test-d.ts
+@@ -1,5 +1,5 @@
+ import { describe, expectTypeOf, test } from "vitest";
+-import { purry1, purry2, purry3 } from "./purryByArity";
++import { purry1, purry2, purry3 } from "./callStyle";
+ 
+ declare function subtractImplementation(
+   minuend: number,
+diff --git a/packages/remeda/src/internal/purryByArity.test.ts b/packages/remeda/src/internal/callStyle.test.ts
+similarity index 98%
+rename from packages/remeda/src/internal/purryByArity.test.ts
+rename to packages/remeda/src/internal/callStyle.test.ts
+index fc11c89..1f1d6f2 100644
+--- a/packages/remeda/src/internal/purryByArity.test.ts
++++ b/packages/remeda/src/internal/callStyle.test.ts
+@@ -1,5 +1,5 @@
+ import { describe, expect, test } from "vitest";
+-import { purry1, purry2, purry3 } from "./purryByArity";
++import { purry1, purry2, purry3 } from "./callStyle";
+ 
+ describe("data-first from the arity on", () => {
+   test("purry1", () => {
+diff --git a/packages/remeda/src/internal/purryByArity.ts b/packages/remeda/src/internal/callStyle.ts
+similarity index 100%
+rename from packages/remeda/src/internal/purryByArity.ts
+rename to packages/remeda/src/internal/callStyle.ts
+diff --git a/packages/remeda/src/invert.ts b/packages/remeda/src/invert.ts
+index 5c938a9..1a1b1e0 100644
+--- a/packages/remeda/src/invert.ts
++++ b/packages/remeda/src/invert.ts
+@@ -1,5 +1,5 @@
+ import type { Simplify } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { ToString } from "./internal/types/ToString";
+ 
+ type Inverted<T extends object> = Simplify<{
+diff --git a/packages/remeda/src/isDeepEqual.ts b/packages/remeda/src/isDeepEqual.ts
+index a0cf7de..2ef1be8 100644
+--- a/packages/remeda/src/isDeepEqual.ts
++++ b/packages/remeda/src/isDeepEqual.ts
+@@ -1,5 +1,5 @@
+ import { isDeepEqual as isDeepEqualImplementation } from "./internal/isDeepEqual";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Performs a *deep structural* comparison between two values to determine if
+diff --git a/packages/remeda/src/isShallowEqual.ts b/packages/remeda/src/isShallowEqual.ts
+index bce0c13..44f7379 100644
+--- a/packages/remeda/src/isShallowEqual.ts
++++ b/packages/remeda/src/isShallowEqual.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Performs a *shallow structural* comparison between two values to determine if
+diff --git a/packages/remeda/src/isStrictEqual.ts b/packages/remeda/src/isStrictEqual.ts
+index 3a39bb3..b0ae8f1 100644
+--- a/packages/remeda/src/isStrictEqual.ts
++++ b/packages/remeda/src/isStrictEqual.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Determines whether two values are *functionally identical* in all contexts.
+diff --git a/packages/remeda/src/join.ts b/packages/remeda/src/join.ts
+index dbff351..82e985d 100644
+--- a/packages/remeda/src/join.ts
++++ b/packages/remeda/src/join.ts
+@@ -1,5 +1,5 @@
+ import type { Join } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ // Copied from type-fest, from the Join type.
+ type JoinableItem = bigint | boolean | number | string | null | undefined;
+diff --git a/packages/remeda/src/keys.ts b/packages/remeda/src/keys.ts
+index fb93e3f..2a4ff11 100644
+--- a/packages/remeda/src/keys.ts
++++ b/packages/remeda/src/keys.ts
+@@ -1,5 +1,5 @@
+ import type { IsNever } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { EnumerableStringKeyOf } from "./internal/types/EnumerableStringKeyOf";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ import type { ToString } from "./internal/types/ToString";
+diff --git a/packages/remeda/src/last.ts b/packages/remeda/src/last.ts
+index b49d154..21eb109 100644
+--- a/packages/remeda/src/last.ts
++++ b/packages/remeda/src/last.ts
+@@ -1,5 +1,5 @@
+ import type { LastArrayElement } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ /**
+diff --git a/packages/remeda/src/length.ts b/packages/remeda/src/length.ts
+index 3177f5d..2bc89f3 100644
+--- a/packages/remeda/src/length.ts
++++ b/packages/remeda/src/length.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ type Enumerable<T> = ArrayLike<T> | Iterable<T>;
+ 
+diff --git a/packages/remeda/src/mapKeys.ts b/packages/remeda/src/mapKeys.ts
+index cb5936c..438534a 100644
+--- a/packages/remeda/src/mapKeys.ts
++++ b/packages/remeda/src/mapKeys.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ import type { IsUnion } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { EnumerableStringKeyedValueOf } from "./internal/types/EnumerableStringKeyedValueOf";
+ import type { EnumerableStringKeyOf } from "./internal/types/EnumerableStringKeyOf";
+ import type { IsBounded } from "./internal/types/IsBounded";
+diff --git a/packages/remeda/src/mapValues.ts b/packages/remeda/src/mapValues.ts
+index 2851e5e..2386c7b 100644
+--- a/packages/remeda/src/mapValues.ts
++++ b/packages/remeda/src/mapValues.ts
+@@ -1,5 +1,5 @@
+ import type { Simplify } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { ObjectCallback } from "./internal/types/Callback";
+ 
+ type MappedValues<T extends object, Value> = Simplify<{
+diff --git a/packages/remeda/src/mean.ts b/packages/remeda/src/mean.ts
+index 4655083..8ccf66a 100644
+--- a/packages/remeda/src/mean.ts
++++ b/packages/remeda/src/mean.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ type Mean<T extends IterableContainer<number>> =
+diff --git a/packages/remeda/src/median.ts b/packages/remeda/src/median.ts
+index 9bb8955..eeb2cfb 100644
+--- a/packages/remeda/src/median.ts
++++ b/packages/remeda/src/median.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ type Median<T extends IterableContainer<number>> =
+diff --git a/packages/remeda/src/merge.ts b/packages/remeda/src/merge.ts
+index a506590..aabd330 100644
+--- a/packages/remeda/src/merge.ts
++++ b/packages/remeda/src/merge.ts
+@@ -1,5 +1,5 @@
+ import type { Merge } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Merges two objects into one by combining their properties, effectively
+diff --git a/packages/remeda/src/mergeDeep.ts b/packages/remeda/src/mergeDeep.ts
+index 5f2e97a..01e98ec 100644
+--- a/packages/remeda/src/mergeDeep.ts
++++ b/packages/remeda/src/mergeDeep.ts
+@@ -1,5 +1,5 @@
+ import type { MergeDeep } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- `isPlainObject` is a plain type guard with no data-first/data-last dispatch, so importing it adds only the check itself.
+ import { isPlainObject } from "./isPlainObject";
+ 
+diff --git a/packages/remeda/src/multiply.ts b/packages/remeda/src/multiply.ts
+index 7bf0f72..aa0eee5 100644
+--- a/packages/remeda/src/multiply.ts
++++ b/packages/remeda/src/multiply.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Multiplies two numbers.
+diff --git a/packages/remeda/src/objOf.ts b/packages/remeda/src/objOf.ts
+index 04b84ba..408346b 100644
+--- a/packages/remeda/src/objOf.ts
++++ b/packages/remeda/src/objOf.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Creates an object containing a single `key:value` pair.
+diff --git a/packages/remeda/src/omit.ts b/packages/remeda/src/omit.ts
+index 579f371..d2e742d 100644
+--- a/packages/remeda/src/omit.ts
++++ b/packages/remeda/src/omit.ts
+@@ -1,5 +1,5 @@
+ import type { EmptyObject, IsNever, KeysOfUnion } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IsBounded } from "./internal/types/IsBounded";
+ import type { IsBoundedRecord } from "./internal/types/IsBoundedRecord";
+ import type { PartitionByUnion } from "./internal/types/PartitionByUnion";
+diff --git a/packages/remeda/src/omitBy.ts b/packages/remeda/src/omitBy.ts
+index 8da34c3..5b7b5be 100644
+--- a/packages/remeda/src/omitBy.ts
++++ b/packages/remeda/src/omitBy.ts
+@@ -1,5 +1,5 @@
+ import type { IsNever, Simplify } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type {
+   ObjectCallback,
+   ObjectTypePredicate,
+diff --git a/packages/remeda/src/only.ts b/packages/remeda/src/only.ts
+index 86792d4..d4a703e 100644
+--- a/packages/remeda/src/only.ts
++++ b/packages/remeda/src/only.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ type Only<T extends IterableContainer> = T extends
+diff --git a/packages/remeda/src/pathOr.ts b/packages/remeda/src/pathOr.ts
+index bd2838f..a2d9e0c 100644
+--- a/packages/remeda/src/pathOr.ts
++++ b/packages/remeda/src/pathOr.ts
+@@ -1,6 +1,6 @@
+ /* eslint-disable jsdoc/require-param, jsdoc/require-example, jsdoc/require-description -- allow us to deprecate all overloads of the function, not just those that have the docblock directly above them. */
+ 
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ 
+ /**
+  * Given a union of indexable types `T`, we derive an indexable type
+diff --git a/packages/remeda/src/pick.ts b/packages/remeda/src/pick.ts
+index 555599a..fc93ac0 100644
+--- a/packages/remeda/src/pick.ts
++++ b/packages/remeda/src/pick.ts
+@@ -1,5 +1,5 @@
+ import type { EmptyObject, IsNever, KeysOfUnion, Writable } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IsBounded } from "./internal/types/IsBounded";
+ import type { IsBoundedRecord } from "./internal/types/IsBoundedRecord";
+ import type { PartitionByUnion } from "./internal/types/PartitionByUnion";
+diff --git a/packages/remeda/src/pickBy.ts b/packages/remeda/src/pickBy.ts
+index 7ddd16f..befaa99 100644
+--- a/packages/remeda/src/pickBy.ts
++++ b/packages/remeda/src/pickBy.ts
+@@ -1,5 +1,5 @@
+ import type { IsNever, Simplify } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type {
+   ObjectCallback,
+   ObjectTypePredicate,
+diff --git a/packages/remeda/src/product.ts b/packages/remeda/src/product.ts
+index ffc284a..06bbb0b 100644
+--- a/packages/remeda/src/product.ts
++++ b/packages/remeda/src/product.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ type Product<T extends IterableContainer<bigint> | IterableContainer<number>> =
+diff --git a/packages/remeda/src/randomString.ts b/packages/remeda/src/randomString.ts
+index e8f695a..1340e64 100644
+--- a/packages/remeda/src/randomString.ts
++++ b/packages/remeda/src/randomString.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ const ALPHABET =
+   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+diff --git a/packages/remeda/src/range.ts b/packages/remeda/src/range.ts
+index 0bbc148..8e53b72 100644
+--- a/packages/remeda/src/range.ts
++++ b/packages/remeda/src/range.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ const DEFAULT_STEP = 1;
+ 
+diff --git a/packages/remeda/src/reverse.ts b/packages/remeda/src/reverse.ts
+index 14d13e7..02ee85c 100644
+--- a/packages/remeda/src/reverse.ts
++++ b/packages/remeda/src/reverse.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ type Reverse<
+   T extends readonly unknown[],
+diff --git a/packages/remeda/src/round.ts b/packages/remeda/src/round.ts
+index 4c98ed1..225570e 100644
+--- a/packages/remeda/src/round.ts
++++ b/packages/remeda/src/round.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import { withPrecision } from "./internal/withPrecision";
+ 
+ /**
+diff --git a/packages/remeda/src/sample.ts b/packages/remeda/src/sample.ts
+index f7abc3e..056e14c 100644
+--- a/packages/remeda/src/sample.ts
++++ b/packages/remeda/src/sample.ts
+@@ -1,5 +1,5 @@
+ import type { IsNever, NonNegativeInteger, Writable } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { CoercedArray } from "./internal/types/CoercedArray";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ import type { NTuple } from "./internal/types/NTuple";
+diff --git a/packages/remeda/src/set.ts b/packages/remeda/src/set.ts
+index bd4dbe9..d478006 100644
+--- a/packages/remeda/src/set.ts
++++ b/packages/remeda/src/set.ts
+@@ -1,4 +1,4 @@
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ import type { UpsertProp } from "./internal/types/UpsertProp";
+ 
+ /**
+diff --git a/packages/remeda/src/setPath.ts b/packages/remeda/src/setPath.ts
+index 5e5aabf..f03ed19 100644
+--- a/packages/remeda/src/setPath.ts
++++ b/packages/remeda/src/setPath.ts
+@@ -1,5 +1,5 @@
+ import type { ValueOf } from "type-fest";
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ import type { RemedaTypeError } from "./internal/types/RemedaTypeError";
+ 
+ type Paths<T, Prefix extends readonly unknown[] = []> =
+diff --git a/packages/remeda/src/shuffle.ts b/packages/remeda/src/shuffle.ts
+index 298cce6..21384bd 100644
+--- a/packages/remeda/src/shuffle.ts
++++ b/packages/remeda/src/shuffle.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ import type { ReorderedArray } from "./internal/types/ReorderedArray";
+ 
+diff --git a/packages/remeda/src/sortedIndex.ts b/packages/remeda/src/sortedIndex.ts
+index d8dfa87..e234f2d 100644
+--- a/packages/remeda/src/sortedIndex.ts
++++ b/packages/remeda/src/sortedIndex.ts
+@@ -1,5 +1,5 @@
+ import { binarySearchCutoffIndex } from "./internal/binarySearchCutoffIndex";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Find the insertion position (index) of an item in an array with items sorted
+diff --git a/packages/remeda/src/sortedIndexBy.ts b/packages/remeda/src/sortedIndexBy.ts
+index 557246a..cce0356 100644
+--- a/packages/remeda/src/sortedIndexBy.ts
++++ b/packages/remeda/src/sortedIndexBy.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ import { binarySearchCutoffIndex } from "./internal/binarySearchCutoffIndex";
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ 
+ type ValueFunction<T = unknown> = (
+   item: T,
+diff --git a/packages/remeda/src/sortedLastIndex.ts b/packages/remeda/src/sortedLastIndex.ts
+index cb5ab7b..aac82e0 100644
+--- a/packages/remeda/src/sortedLastIndex.ts
++++ b/packages/remeda/src/sortedLastIndex.ts
+@@ -1,5 +1,5 @@
+ import { binarySearchCutoffIndex } from "./internal/binarySearchCutoffIndex";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Find the insertion position (index) of an item in an array with items sorted
+diff --git a/packages/remeda/src/sortedLastIndexBy.ts b/packages/remeda/src/sortedLastIndexBy.ts
+index 7843ead..bfe11a6 100644
+--- a/packages/remeda/src/sortedLastIndexBy.ts
++++ b/packages/remeda/src/sortedLastIndexBy.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ import { binarySearchCutoffIndex } from "./internal/binarySearchCutoffIndex";
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ 
+ type ValueFunction<T = unknown> = (
+   item: T,
+diff --git a/packages/remeda/src/splitAt.ts b/packages/remeda/src/splitAt.ts
+index 2508555..eac64db 100644
+--- a/packages/remeda/src/splitAt.ts
++++ b/packages/remeda/src/splitAt.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Splits a given array at a given index.
+diff --git a/packages/remeda/src/startsWith.ts b/packages/remeda/src/startsWith.ts
+index b3dfbbb..6997b5a 100644
+--- a/packages/remeda/src/startsWith.ts
++++ b/packages/remeda/src/startsWith.ts
+@@ -8,7 +8,7 @@ import type {
+   IsStringLiteral,
+   UnionToIntersection,
+ } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { Boxed } from "./internal/types/Boxed";
+ import type { RemedaTypeError } from "./internal/types/RemedaTypeError";
+ 
+diff --git a/packages/remeda/src/subtract.ts b/packages/remeda/src/subtract.ts
+index 773d687..1d85a0b 100644
+--- a/packages/remeda/src/subtract.ts
++++ b/packages/remeda/src/subtract.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ /**
+  * Subtracts two numbers.
+diff --git a/packages/remeda/src/sum.ts b/packages/remeda/src/sum.ts
+index 2c7389d..09b7fbb 100644
+--- a/packages/remeda/src/sum.ts
++++ b/packages/remeda/src/sum.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ type Sum<T extends IterableContainer<bigint> | IterableContainer<number>> =
+diff --git a/packages/remeda/src/swapIndices.ts b/packages/remeda/src/swapIndices.ts
+index 6973328..6eaeda2 100644
+--- a/packages/remeda/src/swapIndices.ts
++++ b/packages/remeda/src/swapIndices.ts
+@@ -1,5 +1,5 @@
+ import type { IsEqual, Join } from "type-fest";
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ type Difference<A extends number, B extends number> =
+diff --git a/packages/remeda/src/swapProps.ts b/packages/remeda/src/swapProps.ts
+index 8c408f8..7d9d64c 100644
+--- a/packages/remeda/src/swapProps.ts
++++ b/packages/remeda/src/swapProps.ts
+@@ -1,4 +1,4 @@
+-import { purry3 } from "./internal/purryByArity";
++import { purry3 } from "./internal/callStyle";
+ 
+ type SwappedProps<T, K1 extends keyof T, K2 extends keyof T> = {
+   [K in keyof T]: T[K1 extends K ? K2 : K2 extends K ? K1 : K];
+diff --git a/packages/remeda/src/takeLast.ts b/packages/remeda/src/takeLast.ts
+index f16d104..e37cd0b 100644
+--- a/packages/remeda/src/takeLast.ts
++++ b/packages/remeda/src/takeLast.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 
+ /**
+diff --git a/packages/remeda/src/tap.ts b/packages/remeda/src/tap.ts
+index 65817a2..5228f11 100644
+--- a/packages/remeda/src/tap.ts
++++ b/packages/remeda/src/tap.ts
+@@ -1,4 +1,4 @@
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ type Callback<T = unknown> = (value: T) => void;
+ 
+diff --git a/packages/remeda/src/times.ts b/packages/remeda/src/times.ts
+index 8e64094..ab71143 100644
+--- a/packages/remeda/src/times.ts
++++ b/packages/remeda/src/times.ts
+@@ -1,5 +1,5 @@
+ import type { GreaterThan } from "type-fest";
+-import { purry2 } from "./internal/purryByArity";
++import { purry2 } from "./internal/callStyle";
+ 
+ // This number was picked by trial-and-error until typescript stops failing with
+ // "Type instantiation is excessively deep and possibly infinite. (ts2589)".
+diff --git a/packages/remeda/src/toKebabCase.ts b/packages/remeda/src/toKebabCase.ts
+index 9e44af4..787a3af 100644
+--- a/packages/remeda/src/toKebabCase.ts
++++ b/packages/remeda/src/toKebabCase.ts
+@@ -1,5 +1,5 @@
+ import type { Join, Words } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import { words } from "./internal/words";
+ 
+ type KebabCase<S extends string> = string extends S
+diff --git a/packages/remeda/src/toLowerCase.ts b/packages/remeda/src/toLowerCase.ts
+index 6a646fd..e244cf8 100644
+--- a/packages/remeda/src/toLowerCase.ts
++++ b/packages/remeda/src/toLowerCase.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ /**
+  * Replaces all uppercase characters with their lowercase equivalents.
+diff --git a/packages/remeda/src/toSnakeCase.ts b/packages/remeda/src/toSnakeCase.ts
+index 5f35fd0..83915ca 100644
+--- a/packages/remeda/src/toSnakeCase.ts
++++ b/packages/remeda/src/toSnakeCase.ts
+@@ -1,5 +1,5 @@
+ import type { Join, Words } from "type-fest";
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import { words } from "./internal/words";
+ 
+ type SnakeCase<S extends string> = string extends S
+diff --git a/packages/remeda/src/toUpperCase.ts b/packages/remeda/src/toUpperCase.ts
+index ac751f4..10704b6 100644
+--- a/packages/remeda/src/toUpperCase.ts
++++ b/packages/remeda/src/toUpperCase.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ /**
+  * Replaces all lowercase characters with their uppercase equivalents.
+diff --git a/packages/remeda/src/uncapitalize.ts b/packages/remeda/src/uncapitalize.ts
+index 6aefb3c..623b897 100644
+--- a/packages/remeda/src/uncapitalize.ts
++++ b/packages/remeda/src/uncapitalize.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ 
+ /**
+  * Makes the first character of a string lowercase while leaving the rest
+diff --git a/packages/remeda/src/values.ts b/packages/remeda/src/values.ts
+index a3b18a6..f040569 100644
+--- a/packages/remeda/src/values.ts
++++ b/packages/remeda/src/values.ts
+@@ -1,4 +1,4 @@
+-import { purry1 } from "./internal/purryByArity";
++import { purry1 } from "./internal/callStyle";
+ import type { EnumerableStringKeyedValueOf } from "./internal/types/EnumerableStringKeyedValueOf";
+ import type { IterableContainer } from "./internal/types/IterableContainer";
+ 

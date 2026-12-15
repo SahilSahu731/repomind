@@ -8,7 +8,7 @@ import { decodeSegments } from "@repomind/github";
 import { isInvalidMapPath } from "@/lib/map/paths";
 
 const AUTH_PAGES = new Set(["/login"]);
-/** Account pages need a session (RM-0703). Map pages never do. */
+/** Account pages (the app with the sidebar) need a session (RM-0703). Map pages never do. */
 const PROTECTED_PREFIXES = ["/dashboard", "/settings"];
 
 export function isProtectedPath(pathname: string): boolean {

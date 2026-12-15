@@ -25,7 +25,8 @@
     "bench:perf": "pnpm --filter @repomind/core bench:perf",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "db:migrate": "pnpm --filter @repomind/db migrate"
+    "db:migrate": "pnpm --filter @repomind/db migrate",
+    "release": "turbo run build --filter=@repomind/core --filter=@repomind/layout --filter=@repomind/render --filter=repomind && changeset publish"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",

@@ -1,0 +1,21 @@
+// Structure check for a refactor task: files that must exist or be gone, text that must not remain.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
+const { exists, gone, dir, absent, present } = {"exists": ["src/middleware/jsonStorage.ts"], "gone": [], "dir": "src/middleware", "absent": ["from '\\./persist\\.ts'", "export \\{[^}]*\\} from '\\./jsonStorage"], "present": {"src/middleware/jsonStorage.ts": ["export function createJSONStorage", "StateStorage", "StorageValue", "PersistStorage"], "src/middleware/persist.ts": ["./jsonStorage.ts"], "src/middleware.ts": ["createJSONStorage", "StateStorage", "StorageValue", "PersistStorage", "PersistOptions"]}};
+const problems = [];
+for (const f of exists) if (!existsSync(f)) problems.push(`${f} is missing`);
+for (const f of gone) if (existsSync(f)) problems.push(`${f} still exists`);
+for (const [f, texts] of Object.entries(present))
+  for (const t of texts) if (!existsSync(f) || !readFileSync(f, "utf8").includes(t)) problems.push(`${f} lacks ${t}`);
+const walk = (d) =>
+  readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.name === "node_modules" ? [] : e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+for (const f of walk(dir).filter((f) => /\.[cm]?tsx?$/.test(f))) {
+  const text = readFileSync(f, "utf8");
+  for (const re of absent) if (new RegExp(re).test(text)) problems.push(`${f} still matches ${re}`);
+}
+if (/(function createJSONStorage|interface StateStorage|type StorageValue<|interface PersistStorage)/.test(readFileSync("src/middleware/persist.ts", "utf8"))) problems.push("persist.ts still defines the storage");
+if (problems.length) {
+  console.error(problems.join("\n"));
+  process.exit(1);
+}

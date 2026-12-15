@@ -1,6 +1,5 @@
 import { createReadStream } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { pipeline } from "node:stream/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ALWAYS_IGNORED_DIRS } from "@repomind/core";
 import * as tar from "tar";
@@ -83,50 +82,51 @@ export async function extractTarball(input: {
   const result: ExtractResult = { files: 0, bytes: 0, skipped: [], commitDate: null };
   let limitError: JobError | null = null;
 
-  const unpack = new tar.Unpack({
-    cwd: input.cwd,
-    strip: 1,
-    strict: true,
-    preservePaths: false,
-    preserveOwner: false,
-    noMtime: true,
-    maxDepth: 256,
-    // Never trust modes from the archive: plain files and folders only.
-    dmode: 0o700,
-    fmode: 0o600,
-    processUmask: 0o077,
-    filter: (path, entry) => {
-      const e = entry as tar.ReadEntry;
-      if (result.commitDate === null && e.mtime) result.commitDate = e.mtime;
-      const skip = checkEntry(path, e.type, e.size ?? 0, limits);
-      if (skip) {
-        if (skip.path && skip.reason !== "ignored-dir" && result.skipped.length < 1000) result.skipped.push(skip);
-        return false;
-      }
-      if (e.type === "Directory") return Boolean(path.split("/").slice(1).join("/"));
-      result.files++;
-      result.bytes += e.size ?? 0;
-      if (!limitError && (result.files > limits.maxFiles || result.bytes > limits.maxBytes)) {
-        limitError = new JobError(
-          "REPO_TOO_LARGE",
-          result.files > limits.maxFiles ? `More than ${limits.maxFiles} files` : `More than ${Math.round(limits.maxBytes / 2 ** 20)} MB of files`,
-          { permanent: true },
-        );
-        unpack.abort(limitError);
-        return false;
-      }
-      return true;
-    },
-    onwarn: (code, message) => {
-      // Strict mode turns warnings into errors; anything unexpected aborts the extraction.
-      if (!limitError) unpack.abort(new Error(`${code}: ${String(message)}`));
-    },
-  });
+  const filter = (path: string, entry: tar.ReadEntry): boolean => {
+    if (result.commitDate === null && entry.mtime) result.commitDate = entry.mtime;
+    const size = entry.size ?? 0;
+    const skip = checkEntry(path, entry.type, size, limits);
+    if (skip) {
+      if (skip.path && skip.reason !== "ignored-dir" && result.skipped.length < 1000) result.skipped.push(skip);
+      return false;
+    }
+    // Never trust modes from the archive: plain private files and folders only.
+    if (entry.type === "Directory") {
+      entry.mode = 0o700;
+      return Boolean(path.split("/").slice(1).join("/"));
+    }
+    entry.mode = 0o600;
+    result.files++;
+    result.bytes += size;
+    if (result.files > limits.maxFiles || result.bytes > limits.maxBytes) {
+      limitError = new JobError(
+        "REPO_TOO_LARGE",
+        result.files > limits.maxFiles ? `More than ${limits.maxFiles} files` : `More than ${Math.round(limits.maxBytes / 2 ** 20)} MB of files`,
+        { permanent: true },
+      );
+      // Throwing from the filter stops the extraction.
+      throw limitError;
+    }
+    return true;
+  };
 
   try {
-    await pipeline(createReadStream(input.file), unpack, ...(input.signal ? [{ signal: input.signal }] : []));
+    await tar.extract({
+      input: createReadStream(input.file, input.signal ? { signal: input.signal } : {}),
+      cwd: input.cwd,
+      strip: 1,
+      // Warnings are errors: anything unexpected stops the extraction.
+      strict: true,
+      preservePaths: false,
+      preserveOwner: false,
+      noMtime: true,
+      maxDepth: 256,
+      dmode: 0o700,
+      fmode: 0o600,
+      filter,
+    });
   } catch (error) {
-    // node-tar finishes in-flight file writes after an abort; let them land before the caller cleans up.
+    // In-flight file writes may still land after a failure; wait before the caller cleans up.
     await sleep(200);
     if (limitError) throw limitError;
     if (input.signal?.aborted) throw error;

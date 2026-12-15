@@ -1,6 +1,18 @@
 import { Host } from "@/components/docs/Host";
 
-RepoMind draws a map of how the files in a GitHub repository import each other. The map comes from parsing the real `import` and `require` statements, so every arrow is one you can open and check.
+RepoMind draws a map of how the files in a repository import each other. The map comes from parsing the real `import` and `require` statements, so every arrow is one you can open and check.
+
+## On your machine
+
+With Node.js 22.5 or later, run this inside any JavaScript or TypeScript repository, private ones included:
+
+```bash
+npx repomind
+```
+
+The map opens in your browser and follows your edits. Nothing is uploaded. To connect your coding agent, see [Coding agents](/-/docs/coding-agents); for everything else, [CLI and CI](/-/docs/cli).
+
+On the website, you can map any public GitHub repository without installing anything:
 
 ## The URL swap
 
@@ -34,7 +46,7 @@ Each GitHub URL shape has a RepoMind equivalent:
   </tbody>
 </table>
 
-Comparing two refs and pull-request maps are planned for later releases.
+To compare two refs, use [`repomind diff`](/-/docs/cli#diff). Pull request maps on the website are planned.
 
 ## What happens the first time
 
