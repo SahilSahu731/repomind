@@ -315,6 +315,8 @@ export async function check(
 
 // ── live ───────────────────────────────────────────────────────────────────────
 
+const count = (n: number, one: string) => `${n.toLocaleString("en-US")} ${n === 1 ? one : `${one}s`}`;
+
 /** One line per structural update: "+2 files · +3 imports · 1 new cycle". */
 export function updateLine(u: UpdateRecord): string {
   const d = u.diff;
@@ -368,7 +370,7 @@ export async function live(
   const g = host.graph;
   out.line(`${out.style("bold", "RepoMind live")} · ${root}`);
   out.line(
-    `  ${g.files.length} files · ${g.edges.length} imports · ${g.cycles.length} cycles · watching for changes`,
+    `  ${count(g.files.length, "file")} · ${count(g.edges.length, "import")} · ${count(g.cycles.length, "cycle")} · watching for changes`,
   );
   if (appDir) out.line(`  Map ${out.style("bold", `${server.url}/?token=${server.token}`)}`);
   out.line(`  API ${server.url}  (token in ${STATE_DIR}/live.json)`);

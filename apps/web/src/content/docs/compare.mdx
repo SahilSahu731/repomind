@@ -1,0 +1,48 @@
+import { Host } from "@/components/docs/Host";
+
+A line-by-line diff shows what text changed. RepoMind shows what that did to the **structure**: which files and imports appeared or went away, which packages are new, and whether the change added an import cycle or a broken import.
+
+## From GitHub
+
+Change `github.com` to <code><Host /></code> in either kind of link:
+
+<table>
+  <thead>
+    <tr><th>On GitHub</th><th>On RepoMind</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>github.com/owner/repo/compare/v1.0...v2.0</code></td><td><code><Host />/owner/repo/compare/v1.0...v2.0</code></td></tr>
+    <tr><td><code>github.com/owner/repo/pull/123</code></td><td><code><Host />/owner/repo/pull/123</code></td></tr>
+  </tbody>
+</table>
+
+Or open any map and choose **Compare**, then enter two branches, tags or commits.
+
+## How the two sides are chosen
+
+RepoMind follows GitHub's rules, so the numbers match what GitHub shows:
+
+- **Three dots** (`main...feature`) measure from where `feature` split off from `main`. This is what a branch adds, and it is what you usually want.
+- **Two dots** (`main..feature`) compare the two commits directly, including what changed on `main` since.
+- **One ref** (`compare/feature`) compares it with the default branch, using three dots.
+- **A pull request** compares its latest commit with where its branch started, like GitHub's *Files changed* tab. Pull requests from forks work too.
+
+Both versions need a map. Ones that were mapped before open at once; the others are mapped first, which usually takes seconds.
+
+## What the page shows
+
+- **Problems introduced**: new import cycles, cycles that grew, broken imports, imports against the layering, files that grew too large, and new files nothing imports. Each says how to fix it. These are the same checks as [Health checks](/-/docs/health-checks), and only what the change introduced is listed.
+- **Files**, **Imports**, **Packages** and **Cycles** that were added, removed or changed. A file that only had its contents edited, with the same imports, isn't listed.
+- **The map** of the newer version with the changes marked: added items in green, removed ones faded, changed ones in amber. Pick any change in the list to see it on the map.
+
+A renamed file shows as one removed and one added.
+
+**Copy as Markdown** gives a summary with a diagram, ready to paste into a pull request or a release note.
+
+## Limits
+
+Public repositories only. Each side must be small enough to map online (see [Accuracy and limits](/-/docs/accuracy-and-limits#hosted-limits)); for anything bigger, or a private repository, run the same comparison on your machine:
+
+```bash
+npx repomind diff main --format markdown
+```

@@ -155,9 +155,10 @@ const ERRORS: Array<[string, RegExp]> = [
 for (const [name, title] of ERRORS) {
   test(`error state: ${name}`, async ({ page }) => {
     await page.goto(`/${OWNER}/${name}`);
-    await expect(page.locator(".rm-error")).toContainText(title);
+    // The page asks GitHub and the database first, which can take seconds on a busy test machine.
+    await expect(page.locator(".rm-error")).toContainText(title, { timeout: 15_000 });
     if (name === "busy") await expect(page.getByRole("button", { name: /Try again in/ })).toBeDisabled();
-    if (name === "huge") await expect(page.getByText(`npx repomind https://github.com/${OWNER}/huge`)).toBeVisible();
+    if (name === "huge") await expect(page.getByText(`git clone --depth 1 https://github.com/${OWNER}/huge && npx repomind huge`)).toBeVisible();
     if (name === "broken") await expectNoSeriousA11yViolations(page);
   });
 }

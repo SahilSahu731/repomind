@@ -5,6 +5,7 @@ import {
   createAppJwt,
   createInstallationTokenProvider,
   decodePktLines,
+  getPullRequest,
   getRepository,
   GitHubError,
   lsRefsRequestBody,
@@ -237,5 +238,64 @@ describe("GitHub App auth", () => {
     expect(await provider.getToken(9)).toBe("t1");
     expect(await provider.getToken(9)).toBe("t1");
     expect(calls).toBe(1);
+  });
+});
+
+describe("pull requests (RM-1204)", () => {
+  const BASE = "a".repeat(40);
+  const HEAD = "b".repeat(40);
+  const MERGE = "c".repeat(40);
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const pull = (over: Record<string, unknown> = {}) => ({
+    number: 7,
+    title: "Add <b>things</b>",
+    state: "closed",
+    merged_at: "2026-12-01T00:00:00Z",
+    draft: false,
+    user: { login: "someone" },
+    base: { label: "acme:main", sha: BASE, repo: { full_name: "acme/widgets" } },
+    head: { label: "fork:feature", sha: HEAD, repo: { full_name: "fork/widgets" } },
+    ...over,
+  });
+  const fake = (routes: Record<string, () => Response>) => {
+    const calls: string[] = [];
+    const fn = (async (url: string | URL) => {
+      const u = String(url).replace("https://api.github.com", "");
+      calls.push(u);
+      const hit = Object.entries(routes).find(([k]) => u.startsWith(k));
+      return hit ? hit[1]() : new Response("{}", { status: 404 });
+    }) as typeof fetch;
+    return Object.assign(fn, { calls });
+  };
+
+  it("returns both sides and the merge base", async () => {
+    const f = fake({ "/repos/acme/widgets/pulls/7": () => json(pull()), [`/repos/acme/widgets/compare/${BASE}...${HEAD}`]: () => json({ merge_base_commit: { sha: MERGE } }) });
+    expect(await getPullRequest("acme", "widgets", 7, { fetch: f })).toEqual({
+      number: 7,
+      title: "Add <b>things</b>",
+      state: "merged",
+      draft: false,
+      author: "someone",
+      baseLabel: "acme:main",
+      headLabel: "fork:feature",
+      headSha: HEAD,
+      mergeBaseSha: MERGE,
+      sameRepository: false,
+    });
+  });
+
+  it("tells a missing pull request from a missing repository", async () => {
+    const missingPr = fake({ "/repos/acme/widgets/pulls/": () => json({}, 404), "/repos/acme/widgets": () => json({ id: 1 }) });
+    await expect(getPullRequest("acme", "widgets", 9, { fetch: missingPr })).rejects.toMatchObject({ code: "REF_NOT_FOUND" });
+    const missingRepo = fake({});
+    await expect(getPullRequest("acme", "nope", 9, { fetch: missingRepo })).rejects.toMatchObject({ code: "REPO_NOT_FOUND" });
+  });
+
+  it("refuses bad numbers without a request, and reports a vanished head", async () => {
+    const f = fake({});
+    await expect(getPullRequest("acme", "widgets", 0, { fetch: f })).rejects.toMatchObject({ code: "REF_NOT_FOUND" });
+    expect(f.calls).toEqual([]);
+    const gone = fake({ "/repos/acme/widgets/pulls/7": () => json(pull({ state: "open", merged_at: null })), "/repos/acme/widgets/compare/": () => json({}, 404) });
+    await expect(getPullRequest("acme", "widgets", 7, { fetch: gone })).rejects.toMatchObject({ code: "REF_NOT_FOUND" });
   });
 });

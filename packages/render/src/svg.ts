@@ -18,6 +18,8 @@ export interface SvgOptions {
   footer?: string;
   /** Space around the diagram (default 16). */
   padding?: number;
+  /** Draw on a canvas at least this wide, with the diagram centered, so small ones aren't blown up. */
+  minWidth?: number;
 }
 
 const FOOTER_HEIGHT = 28;
@@ -105,6 +107,8 @@ function leaf(n: PositionedNode): string {
       const label = truncateMiddle(n.label, n.width - chipW - 40, FONT.label);
       const cy = n.y + n.height / 2;
       return (
+        // Solid underneath: the tint is see-through, and arrows behind the box would cross its label.
+        rect(n.x, n.y, n.width, n.height, 12, "bg") +
         rect(n.x, n.y, n.width, n.height, 12, `${n.kind === "packages" ? "gx" : groupClass(n)}${stateClass(n)}`) +
         text(n.x + 16, cy + 5, "t", label) +
         rect(n.x + n.width - chipW - 12, cy - 10, chipW, 20, 10, "chip") +
@@ -163,7 +167,9 @@ export function renderSvg(layout: Layout, options: SvgOptions = {}): string {
   const theme = options.theme ?? "auto";
   const pad = options.padding ?? 16;
   const footerH = options.footer ? FOOTER_HEIGHT : 0;
-  const w = Math.max(1, layout.width + pad * 2);
+  const natural = Math.max(1, layout.width + pad * 2);
+  const w = Math.max(natural, options.minWidth ?? 0);
+  const left = pad + (w - natural) / 2;
   const h = Math.max(1, layout.height + pad * 2 + footerH);
   const outW = options.width ?? w;
   const outH = Math.round((outW * h) / w);
@@ -180,7 +186,7 @@ export function renderSvg(layout: Layout, options: SvgOptions = {}): string {
     styleBlock(theme) +
     MARKERS +
     `<rect width="100%" height="100%" class="bg"/>` +
-    `<g transform="translate(${pad} ${pad})">` +
+    `<g transform="translate(${num(left)} ${pad})">` +
     containers.join("") +
     edges.join("") +
     leaves.join("") +

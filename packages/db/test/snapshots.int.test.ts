@@ -3,9 +3,13 @@ import { expect, it } from "vitest";
 import { createDb } from "../src/client";
 import { getJob } from "../src/queue";
 import {
+  claimHeadCheck,
   ensureRepository,
+  expireRepositoryMetadata,
   getRef,
   getRepositoryByFullName,
+  getRepositoryById,
+  getStoredRef,
   putRef,
   REF_TTL_BRANCH_MS,
   setRepositoryHead,
@@ -64,6 +68,29 @@ const meta = (over: Partial<GitHubRepositoryMeta> = {}): GitHubRepositoryMeta =>
 
 describeDb("snapshots and repositories (Postgres)", () => {
   const t = useTestDatabase();
+
+  it("lets one of many concurrent head checks through per window (RM-0902)", async () => {
+    const { db } = t.handle;
+    const repo = await ensureRepository(db, "embed", "checks");
+    const window = 10 * 60 * 1000;
+    const at = new Date("2026-12-15T12:00:00Z");
+    const claim = (now: Date) => Promise.all(Array.from({ length: 10 }, () => claimHeadCheck(db, repo.id, window, now)));
+    expect((await claim(at)).filter(Boolean)).toHaveLength(1);
+    expect((await claim(new Date(at.getTime() + window - 1))).filter(Boolean)).toHaveLength(0);
+    expect((await claim(new Date(at.getTime() + window))).filter(Boolean)).toHaveLength(1);
+  });
+
+  it("returns stored refs past their cache time, and expires metadata", async () => {
+    const { db } = t.handle;
+    const repo = await upsertRepositoryFromGitHub(db, meta({ githubRepoId: 902, owner: "embed", name: "refs" }));
+    await putRef(db, repo.id, "dev", sha("dev"));
+    const later = new Date(Date.now() + 86_400_000);
+    expect(await getRef(db, repo.id, "dev", later)).toBeNull();
+    expect((await getStoredRef(db, repo.id, "dev"))?.commitSha).toBe(sha("dev"));
+    expect(await getStoredRef(db, repo.id, "none")).toBeNull();
+    await expireRepositoryMetadata(db, repo.id);
+    expect((await getRepositoryById(db, repo.id))?.metadataSyncedAt).toBeNull();
+  });
 
   it("creates one snapshot and one job for 20 concurrent requests", async () => {
     const { db } = t.handle;

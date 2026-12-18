@@ -1,7 +1,7 @@
 import type { Viewport } from "next";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
-import { formatStars, getStarCount } from "@/lib/githubStars";
+import { getStarCount, starLabel } from "@/lib/githubStars";
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark" };
 
@@ -16,7 +16,7 @@ export default async function HomeLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <SiteNav stars={stars === null ? null : formatStars(stars)} tone="dark" />
+      <SiteNav stars={starLabel(stars)} tone="dark" />
       <main id="main-content">{children}</main>
       <SiteFooter cta={false} />
     </div>

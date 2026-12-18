@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { DropdownMenu } from "@repomind/ui";
 
@@ -12,6 +12,7 @@ import { DropdownMenu } from "@repomind/ui";
 export function AccountMenu({ className }: { className?: string }) {
   const { data, status } = useSession();
   const pathname = usePathname();
+  const router = useRouter();
   const user = data?.user;
   if (status === "loading") return <span className={`rm-account-placeholder ${className ?? ""}`} aria-hidden="true" />;
   if (!user) {
@@ -41,8 +42,8 @@ export function AccountMenu({ className }: { className?: string }) {
           </span>
         }
         items={[
-          { id: "dashboard", label: "Dashboard", onSelect: () => (window.location.href = "/dashboard") },
-          { id: "settings", label: "Settings", onSelect: () => (window.location.href = "/settings") },
+          { id: "dashboard", label: "Dashboard", onSelect: () => router.push("/dashboard") },
+          { id: "settings", label: "Settings", onSelect: () => router.push("/dashboard?settings=profile") },
           { id: "signout", label: "Sign out", onSelect: () => void signOut({ callbackUrl: "/" }) },
         ]}
       />

@@ -1,4 +1,4 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
 import type { Executor } from "./client";
 import { repositories, repositoryRefs } from "./schema/core";
 
@@ -139,6 +139,30 @@ export async function setRepositoryHead(db: Executor, id: string, headSha: strin
   await db.update(repositories).set({ headSha, headCheckedAt: new Date() }).where(eq(repositories.id, id));
 }
 
+/**
+ * Takes the one head check allowed per `windowMs` for a repository (RM-0902). Returns false when
+ * another request, on any server, took it already. Claimed before asking GitHub, so a slow or
+ * failing answer can't let more checks through.
+ */
+export async function claimHeadCheck(db: Executor, id: string, windowMs: number, now = new Date()): Promise<boolean> {
+  const rows = await db
+    .update(repositories)
+    .set({ headCheckedAt: now })
+    .where(
+      and(
+        eq(repositories.id, id),
+        or(isNull(repositories.headCheckedAt), lte(repositories.headCheckedAt, new Date(now.getTime() - windowMs))),
+      ),
+    )
+    .returning({ id: repositories.id });
+  return rows.length > 0;
+}
+
+/** Forces the next page or embed to ask GitHub again, e.g. when a repository stopped being public. */
+export async function expireRepositoryMetadata(db: Executor, id: string): Promise<void> {
+  await db.update(repositories).set({ metadataSyncedAt: null, metadataEtag: null }).where(eq(repositories.id, id));
+}
+
 export async function setFeaturedRank(db: Executor, id: string, rank: number | null): Promise<void> {
   await db.update(repositories).set({ featuredRank: rank }).where(eq(repositories.id, id));
 }
@@ -160,15 +184,20 @@ export interface CachedRef {
   resolvedAt: Date;
 }
 
-/** A cached resolution of `ref`, or null if there is none or it is older than its TTL. */
-export async function getRef(db: Executor, repositoryId: string, ref: string, now = new Date()): Promise<CachedRef | null> {
+/** The last known resolution of `ref`, however old (embeds show it while they check for a newer one). */
+export async function getStoredRef(db: Executor, repositoryId: string, ref: string): Promise<CachedRef | null> {
   const [row] = await db
     .select({ commitSha: repositoryRefs.commitSha, resolvedAt: repositoryRefs.resolvedAt })
     .from(repositoryRefs)
     .where(and(eq(repositoryRefs.repositoryId, repositoryId), eq(repositoryRefs.ref, ref)))
     .limit(1);
-  if (!row) return null;
-  return now.getTime() - row.resolvedAt.getTime() <= refTtlMs(ref) ? row : null;
+  return row ?? null;
+}
+
+/** A cached resolution of `ref`, or null if there is none or it is older than its TTL. */
+export async function getRef(db: Executor, repositoryId: string, ref: string, now = new Date()): Promise<CachedRef | null> {
+  const row = await getStoredRef(db, repositoryId, ref);
+  return row && now.getTime() - row.resolvedAt.getTime() <= refTtlMs(ref) ? row : null;
 }
 
 export async function putRef(db: Executor, repositoryId: string, ref: string, commitSha: string): Promise<void> {

@@ -41,6 +41,18 @@ export const DOCS: readonly DocPage[] = [
     section: "Basics",
   },
   {
+    slug: "compare",
+    title: "Comparing versions",
+    description: "What changed in the structure between two branches, tags or commits, or in a pull request: files, imports, packages, cycles, and the problems introduced.",
+    section: "Basics",
+  },
+  {
+    slug: "embeds",
+    title: "README embeds and badges",
+    description: "Put a map of your repository in its README: every option, light and dark mode, and when the picture updates.",
+    section: "Basics",
+  },
+  {
     slug: "accuracy-and-limits",
     title: "Accuracy and limits",
     description: "What the RepoMind engine resolves, the diagnostics it reports, .repomind.yml analysis hints, and hosted limits.",

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { QueryClient, QueryClientProvider, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { RepoGraph } from "@repomind/core/graph";
@@ -246,6 +247,7 @@ function GraphView({
   onViewChange?: (view: ViewName) => void;
 }) {
   const toast = useToast();
+  const router = useRouter();
   const graph = useQuery({
     queryKey: ["graph", snapshot.id],
     queryFn: async (): Promise<RepoGraph> => {
@@ -299,6 +301,9 @@ function GraphView({
       analytics: (event, p) => emit(event as EventName, p),
       notify: (message) => toast(message, "neutral"),
       elkWorker: () => new Worker(new URL("./elk.worker.ts", import.meta.url)),
+      siteName: window.location.host,
+      // Embeds are for public repositories only.
+      ...(isPrivate ? {} : { openEmbedBuilder: () => router.push(`/${owner}/${repo}/embed`) }),
       shareLinks: (search) => {
         const q = new URLSearchParams(search);
         q.set("ref", "share");
@@ -309,7 +314,7 @@ function GraphView({
         };
       },
     }),
-    [isPrivate, owner, repo, ref, snapshot.commitSha, emit, toast],
+    [isPrivate, owner, repo, ref, snapshot.commitSha, emit, toast, router],
   );
 
   if (graph.isError) {

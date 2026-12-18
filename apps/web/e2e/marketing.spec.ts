@@ -109,3 +109,28 @@ test("sitemap, robots and docs search", async ({ page, request }) => {
   await page.getByPlaceholder("Search the docs").fill("private");
   await expect(page.getByRole("link", { name: /Privacy and data/ }).first()).toBeVisible();
 });
+
+// Sections clip their overflow, so a box wider than a phone is cut off without a scrollbar to show for it.
+test("no landing section is cut off on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const cut = await page.evaluate(() =>
+    [...document.querySelectorAll("main h2, main p, main pre")]
+      .filter((n) => !n.closest("[aria-roledescription=carousel], [aria-hidden=true], .overflow-x-auto") || n.matches("pre"))
+      .filter((n) => n.getBoundingClientRect().right > innerWidth + 1)
+      .map((n) => n.textContent!.slice(0, 60)),
+  );
+  expect(cut).toEqual([]);
+});
+
+test("docs pages start with their content on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/-/docs/cli");
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  const pages = page.getByRole("navigation", { name: "Docs pages" });
+  await expect(pages.getByRole("link", { name: "FAQ" })).toBeHidden();
+  await pages.getByRole("button", { name: "All pages" }).click();
+  await pages.getByRole("link", { name: "FAQ" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("FAQ");
+  await expect(pages.getByRole("link", { name: "Getting started" })).toBeHidden();
+});

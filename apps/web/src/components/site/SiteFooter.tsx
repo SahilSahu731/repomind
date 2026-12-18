@@ -107,8 +107,8 @@ export function SiteFooter({ cta = true }: { cta?: boolean }) {
           repomind
         </p>
 
-        <div className="font-hm-mono flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 py-6 text-[11px] tracking-[0.12em] text-white/55 uppercase">
-          <span>© {new Date().getFullYear()} RepoMind · All rights reserved</span>
+        <div className="font-hm-mono flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-white/10 py-6 text-[11px] [&_a]:py-1.5 tracking-[0.12em] text-white/55 uppercase">
+          <span>© {new Date().getFullYear()} RepoMind · Open source</span>
           <span className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/-/terms" className="hover:text-white">
               Terms of service

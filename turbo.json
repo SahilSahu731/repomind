@@ -15,7 +15,7 @@
         "!README.md"
       ],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "schema/**"],
-      "env": ["NEXT_PUBLIC_*", "NEXTAUTH_URL", "SENTRY_*", "VERCEL", "VERCEL_ENV"],
+      "env": ["NEXT_PUBLIC_*", "NEXTAUTH_URL", "ARTIFACT_PUBLIC_BASE_URL", "SENTRY_*", "VERCEL", "VERCEL_ENV"],
       "passThroughEnv": [
         "NEXTAUTH_SECRET",
         "SERVER_ENCRYPTION_KEY",

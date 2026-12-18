@@ -84,7 +84,7 @@ export function parseRef(raw: string | null | undefined): string {
 }
 
 /** Metadata from the database, synced inline when missing or older than a day (RM-0503). */
-async function loadRepository(deps: ApiDeps, owner: string, name: string): Promise<Repository> {
+export async function loadRepository(deps: ApiDeps, owner: string, name: string): Promise<Repository> {
   let row = await deps.store.findRepository(owner, name);
   if (row?.blockedReason) throw new CodedError("REPO_BLOCKED");
   const now = (deps.now?.() ?? new Date()).getTime();
@@ -158,6 +158,9 @@ export async function getRepoStatus(deps: ApiDeps, owner: string, name: string, 
 
 export interface EnsureOptions {
   userId?: string;
+  /** Who asked (default "view") and how urgent it is (default: someone is waiting). */
+  reason?: EnsureSnapshotInput["reason"];
+  priority?: number;
   /** Runs only when a new analysis would start (bot check and analysis rate limits). Throw to refuse. */
   beforeNewAnalysis?: () => Promise<void>;
 }
@@ -188,7 +191,8 @@ export async function ensureSnapshot(
     repositoryId: repo.id,
     commitSha,
     compat: deps.compat,
-    reason: "view",
+    reason: options.reason ?? "view",
+    ...(options.priority !== undefined ? { priority: options.priority } : {}),
     ...(options.userId ? { requestedByUserId: options.userId } : {}),
   });
   if (result.state === "failed") {

@@ -8,6 +8,7 @@ export const EVENTS = [
   "map_viewed",
   "map_action",
   "share_link_copied",
+  "embed_snippet_copied",
   "export_downloaded",
   "language_requested",
   "wrong_edge_reported",

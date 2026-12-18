@@ -21,6 +21,9 @@ const connectSources = [
   "https://api.github.com",
   "https://raw.githubusercontent.com",
   "https://*.ingest.sentry.io",
+  // Projects created in a region report to ingest.us / ingest.de, which the wildcard above misses.
+  "https://*.ingest.us.sentry.io",
+  "https://*.ingest.de.sentry.io",
   origin(process.env.ARTIFACT_PUBLIC_BASE_URL),
   origin(process.env.NEXT_PUBLIC_POSTHOG_HOST ?? (process.env.NEXT_PUBLIC_POSTHOG_KEY ? "https://eu.i.posthog.com" : "")),
 ].filter(Boolean);
@@ -49,12 +52,19 @@ const securityHeaders = [
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), browsing-topics=(), payment=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=()",
   },
   ...(isProduction
     ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" }]
     : []),
 ];
+
+/**
+ * Pictures other sites embed (05 §20, 07 T8). Headers set here replace a route's own, so the
+ * page policy above would otherwise loosen the one these need.
+ */
+const IMAGE_ROUTES = ["/:owner/:repo/embed.svg", "/:owner/:repo/badge.svg", "/-/api/v1/snapshots/:id/thumbnail"];
+const imageHeaders = [{ key: "Content-Security-Policy", value: "default-src 'none'; style-src 'unsafe-inline'" }];
 
 const privateAuthHeaders = [
   {
@@ -94,6 +104,7 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      ...IMAGE_ROUTES.map((source) => ({ source, headers: imageHeaders })),
       {
         source: "/login",
         headers: privateAuthHeaders,

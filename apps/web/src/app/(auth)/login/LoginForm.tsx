@@ -48,7 +48,7 @@ export function LoginForm() {
           Welcome to <span className="pf-faint">RepoMind.</span>
         </>
       }
-      subtitle="Sign in with GitHub to keep your maps and follow the repositories you care about."
+      subtitle="Sign in with GitHub for your dashboard and settings."
     >
       <button
         type="button"
@@ -66,8 +66,8 @@ export function LoginForm() {
         </p>
       )}
       <p className="pf-auth-note">
-        Signing in only identifies you. Private repositories need a separate
-        GitHub App installation, and you choose exactly which ones.
+        Signing in only identifies you. It gives RepoMind no access to your
+        private repositories.
       </p>
     </AuthFrame>
   );

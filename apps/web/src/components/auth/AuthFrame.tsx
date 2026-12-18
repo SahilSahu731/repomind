@@ -5,8 +5,8 @@ import { BlockField } from "@/components/blocks/art";
 import { Logo } from "@/components/site/Logo";
 
 const PERKS = [
-  "Your maps and recent repositories on a dashboard",
-  "Private repositories through the GitHub App, only the ones you pick",
+  "A dashboard with the maps you opened in this browser",
+  "Every public map stays open to everyone, signed in or not",
 ];
 
 const PROOF = [

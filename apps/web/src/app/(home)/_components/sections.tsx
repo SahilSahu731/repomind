@@ -10,6 +10,7 @@ import {
   CircleDot,
   FileCode2,
   Flame,
+  GitCompare,
   GitPullRequest,
   Github,
   Globe,
@@ -90,8 +91,8 @@ export function Proof() {
 
           <div className="grid grid-cols-2 gap-5">
             {STATS.map((s, i) => (
-              <Reveal key={s.t} delay={i * 90} className="flex flex-col justify-between rounded-[28px] border border-line p-6 transition-colors hover:border-line-2 hover:bg-mist/60 md:p-7">
-                <b className="block text-[clamp(34px,3.6vw,48px)] leading-none font-medium tracking-[-0.045em] text-ink">
+              <Reveal key={s.t} delay={i * 90} className="flex flex-col justify-between rounded-[28px] border border-line p-5 transition-colors sm:p-6 hover:border-line-2 hover:bg-mist/60 md:p-7">
+                <b className="block text-[clamp(26px,3.6vw,48px)] leading-none font-medium tracking-[-0.045em] text-ink">
                   <Counter to={s.n} decimals={s.d} suffix={s.suf} />
                 </b>
                 <p className="mt-6 text-[13.5px] leading-relaxed text-ink-2">{s.t}</p>
@@ -296,7 +297,7 @@ export function OpenSource() {
       <div className="hm-dots pointer-events-none absolute inset-0" aria-hidden />
       <div className="pointer-events-none absolute -top-40 left-1/3 size-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(217,119,87,.18),transparent)]" aria-hidden />
       <Wrap className="relative grid items-center gap-14 py-28 md:py-32 lg:grid-cols-2">
-        <Reveal>
+        <Reveal className="min-w-0">
           <Eyebrow dark>Open source</Eyebrow>
           <h2 id="oss-title" className="mt-5 text-[clamp(38px,5vw,64px)] leading-[1.02] font-medium tracking-[-0.045em]">
             Built in the open.
@@ -316,7 +317,7 @@ export function OpenSource() {
             </Link>
           </div>
         </Reveal>
-        <Reveal delay={140}>
+        <Reveal delay={140} className="min-w-0">
           <div className="overflow-hidden rounded-[22px] bg-black/55 shadow-[0_40px_90px_-30px_rgba(0,0,0,.8)] ring-1 ring-white/10 backdrop-blur">
             <div className="flex items-center gap-1.5 border-b border-white/[.08] px-5 py-3">
               <i className="size-2.5 rounded-full bg-white/15" />
@@ -324,7 +325,7 @@ export function OpenSource() {
               <i className="size-2.5 rounded-full bg-white/15" />
               <span className="font-hm-mono ml-3 text-[11px] text-white/40">~/repomind</span>
             </div>
-            <pre className="font-hm-mono overflow-x-auto px-5 py-5 text-[13px] leading-[1.9]">
+            <pre tabIndex={0} aria-label="Example commands" className="font-hm-mono overflow-x-auto px-5 py-5 text-[13px] leading-[1.9]">
               <code>
                 <span className="text-white/40">$ </span>
                 <span className="text-white">npx repomind overview --budget 800</span>
@@ -355,11 +356,12 @@ export function OpenSource() {
 /* ───────────────────────── everywhere you work ───────────────────────── */
 
 const SURFACES = [
-  { I: Globe, n: "Web", d: "Change github.com to the RepoMind host in any public repo link.", how: "repomind.dev/owner/repo", status: "live" },
-  { I: Bot, n: "MCP server", d: "Your coding agent asks the graph before it edits and checks its work after.", how: "npx repomind mcp", status: "new" },
-  { I: Terminal, n: "CLI", d: "Open the map of any folder, diff two branches, export a diagram. All on your machine.", how: "npx repomind", status: "new" },
-  { I: GitPullRequest, n: "CI check", d: "Fail the build when a branch adds cycles or broken imports; annotate the line.", how: "uses: …/repomind/action", status: "new" },
-  { I: MapIcon, n: "README embeds", d: "A diagram that redraws itself when your default branch changes.", how: "![map](…/embed.svg)", status: "soon" },
+  { I: Globe, n: "Web", d: "Change github.com to the RepoMind host in any public repo link.", how: "", status: "live", href: "/#search" },
+  { I: Bot, n: "MCP server", d: "Your coding agent asks the graph before it edits and checks its work after.", how: "npx repomind mcp", status: "new", href: "/-/docs/coding-agents" },
+  { I: Terminal, n: "CLI", d: "Open the map of any folder, diff two branches, export a diagram. All on your machine.", how: "npx repomind", status: "new", href: "/-/docs/cli" },
+  { I: GitPullRequest, n: "CI check", d: "Fail the build when a branch adds cycles or broken imports; annotate the line.", how: "uses: …/repomind/action", status: "new", href: "/-/docs/cli#in-github-actions" },
+  { I: GitCompare, n: "Compare", d: "What a pull request or a release did to the structure, and the problems it added.", how: "…/owner/repo/pull/123", status: "new", href: "/-/docs/compare" },
+  { I: MapIcon, n: "README embeds", d: "A diagram that redraws itself when your default branch changes.", how: "![map](…/embed.svg)", status: "new", href: "/-/docs/embeds" },
 ] as const;
 
 export function Everywhere({ host }: { host: string }) {
@@ -403,15 +405,13 @@ export function Everywhere({ host }: { host: string }) {
                   </code>
                   <span className="md:text-right">
                     {s.status === "live" ? (
-                      <Link href="/#search" className="inline-flex items-center gap-1.5 rounded-full bg-plum px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:bg-plum-2">
+                      <Link href={s.href} aria-label={`${s.n}: available`} className="inline-flex items-center gap-1.5 rounded-full bg-plum px-3.5 py-1.5 text-[12.5px] font-medium text-white hover:bg-plum-2">
                         <i className="size-1.5 rounded-full bg-emerald-400" aria-hidden /> Available
                       </Link>
-                    ) : s.status === "new" ? (
-                      <Link href="/-/docs/coding-agents" className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 px-3.5 py-1.5 text-[12.5px] font-medium text-gold-2 hover:border-gold">
+                    ) : (
+                      <Link href={s.href} aria-label={`${s.n}: new, read the docs`} className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 px-3.5 py-1.5 text-[12.5px] font-medium text-gold-2 hover:border-gold">
                         <i className="size-1.5 rounded-full bg-gold-2" aria-hidden /> New
                       </Link>
-                    ) : (
-                      <span className="inline-flex rounded-full border border-line-2 px-3.5 py-1.5 text-[12.5px] text-dim">Coming soon</span>
                     )}
                   </span>
                 </li>
@@ -508,7 +508,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: "Will it flag the problems we already have?",
     a: "No. Health checks compare against where the agent session or branch started, so only what the change introduced is flagged. Thresholds come from your own repository's sizes.",
   },
-  { q: "Which languages does it map?", a: "JavaScript and TypeScript, including tsconfig path aliases, workspace packages and re-exports. Python is next." },
+  { q: "Which languages does it map?", a: "JavaScript and TypeScript, including tsconfig path aliases, workspace packages and re-exports. Python is planned." },
   { q: "What does it cost?", a: "The CLI, the MCP server and mapping public repositories are free and open source." },
   {
     q: "Why is an import missing?",
@@ -565,7 +565,7 @@ export function Faq() {
                     </span>
                   </button>
                 </h3>
-                <div id={`faq-${n}`} role="region" className={`grid transition-[grid-template-rows] duration-500 ease-out-expo ${on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+                <div id={`faq-${n}`} inert={!on} className={`grid transition-[grid-template-rows] duration-500 ease-out-expo ${on ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
                   <div className="overflow-hidden">
                     <p className="max-w-[560px] pb-6 text-[15.5px] leading-relaxed text-ink-2">{f.a}</p>
                   </div>

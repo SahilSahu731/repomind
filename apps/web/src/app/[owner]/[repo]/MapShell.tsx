@@ -91,6 +91,9 @@ export function MapShell({ route, status, search = {} }: { route: MapRoute; stat
               {compact(repository.stars)}
             </a>
           )}
+          <Link className="rm-btn rm-btn-ghost rm-btn-sm" href={`/${route.owner}/${route.repo}/compare`}>
+            Compare
+          </Link>
           <a className="rm-btn rm-btn-secondary rm-btn-sm rm-map-gh" href={githubUrl} rel="noopener">
             View on GitHub
           </a>

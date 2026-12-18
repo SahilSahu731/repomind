@@ -136,7 +136,7 @@ export function MapError({ code, owner, repo, retryAt = null, onRetry, onLanguag
       case "INVALID_REPO_URL":
         return (
           <ErrorState title={`We couldn't find ${owner}/${repo} on GitHub.`} code={code} action={home}>
-            Check the spelling. If it&apos;s private, it needs to be connected first.
+            Check the spelling. The website maps public repositories only; for a private one, run <code>npx repomind</code> on your machine.
           </ErrorState>
         );
       case "REF_NOT_FOUND":
@@ -147,8 +147,8 @@ export function MapError({ code, owner, repo, retryAt = null, onRetry, onLanguag
         );
       case "REPO_PRIVATE":
         return (
-          <ErrorState title="This repository is private." code={code} action={<Link className="rm-btn rm-btn-primary rm-btn-md" href={`/login?callbackUrl=/${owner}/${repo}`}>Sign in with GitHub</Link>}>
-            Sign in with an account that can see it to map it.
+          <ErrorState title="This repository is private." code={code} action={home}>
+            The website maps public repositories only. To map this one, run <code>npx repomind</code> in a copy of it on your machine. Nothing is uploaded.
           </ErrorState>
         );
       case "REPO_BLOCKED":
@@ -161,7 +161,7 @@ export function MapError({ code, owner, repo, retryAt = null, onRetry, onLanguag
         return (
           <ErrorState title="This repository is too large to map online." code={code} action={home}>
             <p>Map it on your machine instead. Nothing is uploaded:</p>
-            <Copy text={`npx repomind ${github}`} />
+            <Copy text={`git clone --depth 1 ${github} && npx repomind ${repo}`} />
           </ErrorState>
         );
       case "LANGUAGE_UNSUPPORTED":

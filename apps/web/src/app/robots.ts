@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/-/api/", "/login", "/dashboard", "/settings", "/*/embed.svg", "/*/badge.svg"], // `*` spans slashes: covers /owner/repo/embed.svg,
+      disallow: ["/api/", "/-/api/", "/login", "/dashboard", "/settings", "/*/embed.svg", "/*/badge.svg", "/*/compare", "/*/pull/"], // `*` spans slashes: covers /owner/repo/embed.svg,
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
     host: siteConfig.url,

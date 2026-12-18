@@ -11,11 +11,14 @@ export { resolveRef, type ResolvedRef, type ResolveRefOptions } from "./resolveR
 export {
   getCommitDate,
   getCommitSha,
+  getMergeBase,
+  getPullRequest,
   getRepository,
   GITHUB_API_BASE,
   tarballUrl,
   toGitHubRepository,
   type GitHubRepository,
+  type PullRequestRefs,
   type RepositoryResult,
   type RestOptions,
 } from "./rest";

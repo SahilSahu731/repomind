@@ -16,6 +16,10 @@ export interface HostAdapter {
   elkWorker?: () => unknown;
   /** Short notices ("That file isn't in this commit"). */
   notify?(message: string): void;
+  /** Written under exported pictures, e.g. the site's domain. Default "RepoMind". */
+  siteName?: string;
   /** Links for the share menu. */
   shareLinks?(search: string): { link: string; permalink: string };
+  /** Opens the page that makes README embeds. Absent: no such menu item. */
+  openEmbedBuilder?(): void;
 }

@@ -22,7 +22,7 @@ export default function StatusPage() {
         <StatusBoard />
         <h2 id="incidents">Recent incidents</h2>
         {INCIDENTS.length === 0 ? (
-          <p>No incidents reported in the last 90 days.</p>
+          <p>No incidents reported.</p>
         ) : (
           <ul className="lx-incidents">
             {INCIDENTS.map((i) => (

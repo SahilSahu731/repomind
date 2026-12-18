@@ -3,13 +3,17 @@ import { getRateLimitRedis } from "@/lib/ratelimit";
 
 /** Rate-limit buckets (05 §9.5) on Upstash, with a single-instance memory fallback. */
 
-export type Bucket = "read" | "poll" | "analysisAnon" | "analysisUser";
+export type Bucket = "read" | "poll" | "analysisAnon" | "analysisUser" | "embedStart" | "embedDraw";
 
 export const BUCKETS: Record<Bucket, { limit: number; windowMs: number; window: `${number} ${"m" | "h"}` }> = {
   read: { limit: 600, windowMs: 60_000, window: "1 m" },
   poll: { limit: 120, windowMs: 60_000, window: "1 m" },
   analysisAnon: { limit: 10, windowMs: 3_600_000, window: "1 h" },
   analysisUser: { limit: 60, windowMs: 3_600_000, window: "1 h" },
+  // Embeds of repositories without a map yet. GitHub's image proxy asks for many readers from few addresses.
+  // Pictures not drawn yet (each option set is its own picture); cached ones aren't counted.
+  embedDraw: { limit: 300, windowMs: 60_000, window: "1 m" },
+  embedStart: { limit: 300, windowMs: 3_600_000, window: "1 h" },
 };
 
 export interface LimitResult {

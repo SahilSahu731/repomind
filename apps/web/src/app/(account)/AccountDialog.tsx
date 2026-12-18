@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { ArrowUpRight, LogOut, Monitor, Moon, Palette, Sun, UserRound, X, type LucideIcon } from "lucide-react";
 import { parseTheme, THEME_COOKIE, themeAttribute, type ThemeChoice } from "@repomind/ui";
@@ -44,15 +45,16 @@ export function AccountDialogProvider({ profile, children }: { profile: AccountP
   const allowed = useCallback((t: AccountTab | null | undefined): AccountTab => (t && tabs.includes(t) ? t : tabs[0]!), [tabs]);
   const open = useCallback((t?: AccountTab) => setTab(allowed(t)), [allowed]);
 
-  // Deep link: ?settings=appearance opens that tab, then the parameter is dropped from the URL.
+  // Deep link: ?settings=appearance opens that tab, then the parameter is dropped from the URL. It
+  // follows client navigations too (the account menu), not only the first load.
+  const wanted = useSearchParams().get("settings");
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const wanted = url.searchParams.get("settings");
     if (wanted === null) return;
+    const url = new URL(window.location.href);
     url.searchParams.delete("settings");
     window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
     queueMicrotask(() => setTab(allowed(parseAccountTab(wanted))));
-  }, [allowed]);
+  }, [allowed, wanted]);
 
   // ⌘, / Ctrl+, opens Settings, as in most desktop apps.
   useEffect(() => {

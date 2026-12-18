@@ -1,2 +1,2 @@
 export { authOptions } from "./options";
-export { getOptionalUser, requireApiUser, requireUser, type SessionUser } from "./session";
+export { getDisplayUser, getOptionalUser, requireApiUser, requireUser, type SessionUser } from "./session";

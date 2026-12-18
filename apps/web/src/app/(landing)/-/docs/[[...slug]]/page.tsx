@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${doc.title} · Docs`,
     description: doc.description,
     alternates: { canonical: `/-/docs/${doc.slug}` },
-    openGraph: { title: `${doc.title} · RepoMind docs`, description: doc.description },
+    openGraph: { title: `${doc.title} · RepoMind docs`, description: doc.description, images: "/opengraph-image" },
   };
 }
 

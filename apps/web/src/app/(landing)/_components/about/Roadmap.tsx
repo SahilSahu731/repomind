@@ -12,10 +12,10 @@ const STAGES: { code: string; name: string; status: Status; detail: string }[] =
   { code: "S05", name: "Worker pipeline", status: "building", detail: "Hosted analysis from request to stored map. Code done, waiting for its first production deploy." },
   { code: "S06", name: "Map viewer", status: "building", detail: "The URL-swap map you can pan, zoom and click through. Code done, private alpha next." },
   { code: "S07", name: "Accounts", status: "building", detail: "GitHub sign-in, a dashboard and settings. Code done, waiting on deploy." },
-  { code: "S18", name: "AI coding", status: "building", detail: "Live graph, MCP server for coding agents, the repomind CLI and health checks: shipped. Agent hooks and a live map next." },
-  { code: "S09", name: "Embeds & badges", status: "next", detail: "README diagrams that redraw themselves on every push." },
-  { code: "S10", name: "PR maps", status: "later", detail: "An architecture summary on every pull request through the GitHub App." },
-  { code: "S11", name: "Launch v1.0", status: "later", detail: "Open source and public launch." },
+  { code: "S18", name: "AI coding", status: "building", detail: "Live graph, MCP server for coding agents, the repomind CLI and health checks, agent hooks and a live map. Code done, waiting on the npm release." },
+  { code: "S09", name: "Embeds & badges", status: "building", detail: "README diagrams and badges that update themselves. Code done, waiting on deploy." },
+  { code: "S10", name: "PR maps", status: "next", detail: "Maps of public pull requests and compares work now. Next: a comment on every pull request through the GitHub App." },
+  { code: "S11", name: "Launch v1.0", status: "later", detail: "Public launch of the hosted website." },
 ];
 
 const LABEL: Record<Status, string> = { done: "Shipped", building: "Building", next: "Up next", later: "Planned" };
@@ -27,7 +27,7 @@ export function Roadmap() {
   const s = STAGES[i]!;
   return (
     <div className="lx-road" data-reveal>
-      <div className="lx-road-track" role="tablist" aria-label="Build stages">
+      <div className="lx-road-track" style={{ "--stages": STAGES.length } as React.CSSProperties} role="tablist" aria-label="Build stages">
         <div className="lx-road-line" aria-hidden="true">
           <span style={{ "--fill": (done - 1) / (STAGES.length - 1) } as React.CSSProperties} />
         </div>

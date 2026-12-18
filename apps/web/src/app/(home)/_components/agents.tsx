@@ -9,6 +9,7 @@ import {
   CircleAlert,
   Compass,
   Copy,
+  CopyCheck,
   FileSearch,
   GitBranch,
   GitPullRequest,
@@ -398,7 +399,7 @@ const STEPS: { n: string; t: string; d: string; code: ReactNode }[] = [
         <span className="text-white">{MCP_ADD}</span>
         {"\n"}
         <span className="text-emerald-300">✓ </span>
-        <span className="text-white/60">repomind: 7 tools, watching ./</span>
+        <span className="text-white/60">repomind: 8 tools, watching ./</span>
       </>
     ),
   },
@@ -483,6 +484,7 @@ const TOOLS = [
   { I: ShieldCheck, n: "repomind_check_change", w: "Before editing shared code", d: "Blast radius, affected entry points, layer and cycle warnings, open flags." },
   { I: ScanSearch, n: "repomind_find", w: "Instead of listing folders", d: "Ranks files by name, folder and how widely they're used. No file reads." },
   { I: Route, n: "repomind_path", w: "To explain a dependency", d: "The shortest chain of imports from one file to another, either way." },
+  { I: CopyCheck, n: "repomind_similar_functions", w: "Before writing a helper", d: "Existing functions that already do the same thing, matched by structure." },
   { I: Sparkles, n: "repomind_session_report", w: "Before finishing", d: "Problems to fix with instructions, then every structural change." },
 ];
 
@@ -502,7 +504,7 @@ export function Tools() {
         <div ref={ref} className="grid gap-14 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
           <Reveal>
             <Eyebrow dark className="!text-cream/80">
-              Seven tools
+              Eight tools
             </Eyebrow>
             <h2 id="tools-title" className="mt-5 text-[clamp(36px,4.6vw,60px)] leading-[1.03] font-medium tracking-[-0.045em]">
               Described by <span className="text-black/55">when</span> to call them.
@@ -512,7 +514,7 @@ export function Tools() {
               the closest real ones.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/-/docs/getting-started" className={`${pill} bg-cream text-coal hover:shadow-[0_0_0_4px_rgba(255,255,255,.2)]`}>
+              <Link href="/-/docs/coding-agents" className={`${pill} bg-cream text-coal hover:shadow-[0_0_0_4px_rgba(255,255,255,.2)]`}>
                 Set it up <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </Link>
             </div>
@@ -723,7 +725,7 @@ export function Ci() {
             <div className="border-b border-line bg-black/40 px-5 py-2.5">
               <p className="font-hm-mono text-[11.5px] text-dim">src/lib/fx.ts</p>
             </div>
-            <div className="font-hm-mono overflow-x-auto text-[12px] leading-[1.9] whitespace-nowrap">
+            <div tabIndex={0} role="group" aria-label="Changed lines in src/lib/fx.ts" className="font-hm-mono overflow-x-auto text-[12px] leading-[1.9] whitespace-nowrap">
               <p className="px-5 text-ink-2">
                 <span className="mr-4 inline-block w-5 text-right text-dim">1</span>
                 <span className="text-gold-2">import</span> {"{ rate }"} <span className="text-gold-2">from</span> <span className="text-[#a8c4f0]">&quot;./rates&quot;</span>
@@ -757,7 +759,7 @@ export function Ci() {
             <code className="font-hm-mono text-[14px] text-ink">repomind check --base origin/main</code> annotates the exact line. Errors fail the build; warnings and notes
             inform without blocking.
           </p>
-          <pre className="font-hm-mono mt-8 overflow-x-auto rounded-2xl bg-black px-5 py-4 text-[12px] leading-[1.85] ring-1 ring-line">
+          <pre tabIndex={0} aria-label="GitHub Actions workflow" className="font-hm-mono mt-8 overflow-x-auto rounded-2xl bg-black px-5 py-4 text-[12px] leading-[1.85] ring-1 ring-line">
             <code>
               <span className="text-white/60"># .github/workflows/structure.yml</span>
               {"\n"}

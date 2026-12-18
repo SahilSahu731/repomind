@@ -5,6 +5,17 @@
 export { dotString, escapeXml, mermaidLabel, stripControl } from "./escape";
 export { renderSvg, type SvgOptions } from "./svg";
 export { renderDiagramSvg, type DiagramOptions } from "./diagram";
+export {
+  EMBED_MAX_ITEMS,
+  renderEmbedSvg,
+  renderMessageSvg,
+  scopeGraph,
+  trimVisible,
+  type EmbedOptions,
+  type EmbedTheme,
+  type MessageOptions,
+} from "./embed";
+export { codeSpan, renderDiffMarkdown } from "./diffMarkdown";
 export { renderMermaid, type MermaidOptions, type MermaidResult } from "./mermaid";
 export { exportJson, renderDot } from "./dot";
 export {

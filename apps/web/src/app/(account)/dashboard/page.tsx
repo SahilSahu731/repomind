@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight, BookOpen, Compass, GitPullRequest } from "lucide-react";
 import { BrandMark } from "@/components/BrandMark";
 import { MapRepoForm } from "@/components/MapRepoForm";
-import { getOptionalUser } from "@/lib/auth";
+import { getDisplayUser } from "@/lib/auth";
 import { RecentMaps } from "./RecentMaps";
 
 export const metadata: Metadata = { title: "Home" };
@@ -15,7 +15,7 @@ const EXAMPLES = ["vercel/next.js", "shadcn-ui/ui", "honojs/hono"];
  * next steps. Signed-in only (the proxy sends everyone else to /login).
  */
 export default async function DashboardPage() {
-  const user = await getOptionalUser();
+  const user = await getDisplayUser();
   const first = user ? (user.name ?? user.login).split(" ")[0] : null;
   return (
     <div className="dash">
@@ -59,13 +59,11 @@ export default async function DashboardPage() {
             </Link>
           </li>
           <li>
-            <div className="dash-tile" aria-disabled="true">
+            <Link href="/-/docs/compare" className="dash-tile">
               <GitPullRequest size={20} strokeWidth={1.5} aria-hidden="true" className="dash-tile-icon" />
-              <strong>
-                A map on every pull request <span className="app-soon">Soon</span>
-              </strong>
-              <span>Install the GitHub App and each PR gets a comment showing which imports it adds, removes, and breaks.</span>
-            </div>
+              <strong>Pull requests and versions</strong>
+              <span>Change github.com in a pull request or compare link to see which files, imports and cycles it adds or removes.</span>
+            </Link>
           </li>
           <li>
             <Link href="/-/docs" className="dash-tile">

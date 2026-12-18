@@ -1,7 +1,7 @@
 import type { Viewport } from "next";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNav } from "@/components/site/SiteNav";
-import { formatStars, getStarCount } from "@/lib/githubStars";
+import { getStarCount, starLabel } from "@/lib/githubStars";
 import { MOTION_BOOT, MotionRoot } from "./_components/motion/MotionRoot";
 import "./styles/base.css";
 import "./styles/motion.css";
@@ -27,7 +27,7 @@ export default async function LandingLayout({ children }: { children: React.Reac
         Skip to content
       </a>
       <MotionRoot />
-      <SiteNav stars={stars === null ? null : formatStars(stars)} />
+      <SiteNav stars={starLabel(stars)} />
       <main id="main-content">{children}</main>
       <SiteFooter />
     </div>

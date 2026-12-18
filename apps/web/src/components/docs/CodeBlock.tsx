@@ -8,7 +8,7 @@ export function CodeBlock(props: React.ComponentProps<"pre">) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="lx-code">
-      <pre ref={ref} {...props} />
+      <pre ref={ref} tabIndex={0} {...props} />
       <button
         type="button"
         className="lx-code-copy"

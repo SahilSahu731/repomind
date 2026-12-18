@@ -33,6 +33,14 @@ export async function getStarCount(): Promise<number | null> {
 
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 
+/** Below this a count says "new project" louder than the link says "open source", so it isn't shown. */
+const MIN_STARS_SHOWN = 10;
+
+/** What the header shows next to the GitHub link, or null for the link alone. */
+export function starLabel(stars: number | null): string | null {
+  return stars !== null && stars >= MIN_STARS_SHOWN ? formatStars(stars) : null;
+}
+
 /** 1234 → "1.2k" (02 §13: compact numbers outside the app). */
 export function formatStars(n: number): string {
   return compact.format(n).toLowerCase();

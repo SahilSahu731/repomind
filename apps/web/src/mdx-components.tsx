@@ -14,6 +14,8 @@ const components: MDXComponents = {
         {children}
       </a>
     ),
+  // A wide table scrolls sideways by itself, so it must be reachable by keyboard.
+  table: (props) => <table tabIndex={0} {...props} />,
   pre: (props) => <CodeBlock {...props} />,
 };
 

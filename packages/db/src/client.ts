@@ -41,6 +41,9 @@ export function createDb(options: DbOptions): DbHandle {
     prepare: !pooled,
     idle_timeout: pooled ? 20 : 60,
     connect_timeout: options.connectTimeoutSeconds ?? 10,
+    // postgres.js waits longer after every failed connect, up to 20 s, and queries queue behind that
+    // wait. A web request must fail fast instead, so the page can show what it has; the worker can wait.
+    ...(pooled ? { backoff: () => 0.5 } : {}),
     // Keep logs quiet: NOTICEs from `create extension if not exists` and friends.
     onnotice: () => undefined,
     connection: { application_name: options.applicationName ?? `repomind-${options.mode}` },

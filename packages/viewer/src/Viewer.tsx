@@ -48,6 +48,11 @@ export interface ViewerProps {
   live?: LiveOverlay;
   /** Draw `graph` as the head of this diff (added, removed and changed files and imports). */
   compare?: LayoutDiff | null;
+  /**
+   * Show this file on the map: open its folders, select it, and center it. A new `key` repeats it.
+   * A file removed in `compare` (drawn, but not in `graph`) is centered without being selected.
+   */
+  reveal?: { path: string; key: number } | null;
 }
 
 export interface LiveOverlay {
@@ -198,7 +203,7 @@ function Icon({ d }: { d: string }) {
 /** Boxes in the first view of a repository (the layout's own default is 60). */
 const INITIAL_ITEMS = 24;
 
-export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateChange, restoreKey = 0, view, onViewChange, hideViewTabs = false, live, compare = null }: ViewerProps) {
+export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateChange, restoreKey = 0, view, onViewChange, hideViewTabs = false, live, compare = null, reveal = null }: ViewerProps) {
   const model = useMemo(() => buildModel(graph), [graph]);
   const [state, rawDispatch] = useReducer(reduce, undefined, () => initial ?? initialState());
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -402,6 +407,19 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
     [expandTo, dispatch, state.view],
   );
 
+  const revealed = useRef(0);
+  useEffect(() => {
+    if (!reveal || reveal.key === revealed.current) return;
+    revealed.current = reveal.key;
+    if (state.view !== "map") dispatch({ type: "view", view: "map" });
+    if (model.fileIndex.has(reveal.path)) selectFile(reveal.path);
+    else {
+      expandTo(reveal.path);
+      // The removed file's box appears with the next layout.
+      setTimeout(() => canvas.current?.centerOn(`f:${reveal.path}`), 300);
+    }
+  }, [reveal, state.view, model, selectFile, expandTo, dispatch]);
+
   const onActivate = useCallback(
     (n: PositionedNode, how: "click" | "double" | "space" | "enter") => {
       if (n.kind === "group") {
@@ -458,7 +476,7 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
     if (format === "mermaid") return download(`${base}.mmd`, renderMermaid(visible).text, "text/plain");
     if (!layout) return;
     const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-    const svg = renderSvg(layout, { theme, title, footer: repo ? `repomind.dev · ${repo.sha.slice(0, 7)}` : "repomind.dev" });
+    const svg = renderSvg(layout, { theme, title, footer: [host.siteName ?? "RepoMind", repo?.sha.slice(0, 7)].filter(Boolean).join(" · ") });
     if (format === "svg") return download(`${base}.svg`, svg, "image/svg+xml");
     try {
       download(`${base}.png`, await svgToPng(svg, layout.width + 32, layout.height + 60), "image/png");
@@ -566,6 +584,7 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
             items={[
               { id: "link", label: "Copy link", onSelect: () => share("link") },
               { id: "permalink", label: "Copy permalink", onSelect: () => share("permalink") },
+              ...(host.openEmbedBuilder ? [{ id: "embed", label: "Add to your README", onSelect: () => host.openEmbedBuilder!() }] : []),
               { id: "svg", label: "Download SVG", onSelect: () => void exportAs("svg") },
               { id: "png", label: "Download PNG", onSelect: () => void exportAs("png") },
               { id: "mermaid", label: "Download Mermaid", onSelect: () => void exportAs("mermaid") },
@@ -610,7 +629,7 @@ export function Viewer({ graph, repo = null, host = NO_HOST, initial, onStateCha
               Collapsed {visible.autoCollapsed.length} big {visible.autoCollapsed.length === 1 ? "folder" : "folders"} to keep the map readable.
             </span>
           )}
-          {visible.hiddenFiles > 0 && <span className="rmv-muted">{visible.hiddenFiles.toLocaleString("en-US")} files hidden by filters</span>}
+          {visible.hiddenFiles > 0 && <span className="rmv-muted">{visible.hiddenFiles.toLocaleString("en-US")} {visible.hiddenFiles === 1 ? "file" : "files"} hidden by filters</span>}
         </div>
       )}
 

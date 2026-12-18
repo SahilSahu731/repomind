@@ -17,8 +17,12 @@ const FILES = [
   ["src/lib/auth.test.ts", "test"],
 ] as const;
 
-export function fixtureGraph() {
-  const files = [...FILES].sort(([a], [b]) => (a < b ? -1 : 1));
+/** The repository before a change: no Nav, a legacy helper, no cycle (compare tests, RM-1204). */
+const OLD_FILES = [...FILES.filter(([p]) => p !== "src/components/Nav.tsx"), ["src/lib/legacy.ts", "source"]] as const;
+
+export function fixtureGraph(version: "new" | "old" = "new") {
+  const list: readonly (readonly [string, string])[] = version === "old" ? OLD_FILES : FILES;
+  const files = [...list].sort(([a], [b]) => (a < b ? -1 : 1));
   const at = (p: string) => files.findIndex(([f]) => f === p);
   const edges = (
     [
@@ -31,8 +35,12 @@ export function fixtureGraph() {
       ["src/lib/util.ts", "src/lib/auth.ts"],
       ["src/lib/util.ts", "src/lib/<img src=x onerror=alert(1)>.ts"],
       ["src/lib/auth.test.ts", "src/lib/auth.ts"],
+      ["src/lib/legacy.ts", "src/lib/util.ts"],
     ] as const
   )
+    .filter(([a, b]) => at(a) >= 0 && at(b) >= 0)
+    // Before the change, util.ts didn't import auth.ts: that import closes today's cycle.
+    .filter(([a, b]) => version === "new" || !(a === "src/lib/util.ts" && b === "src/lib/auth.ts"))
     .map(([a, b]) => [at(a), at(b), 1])
     .sort((x, y) => x[0]! - y[0]! || x[1]! - y[1]!);
   return {
@@ -46,11 +54,11 @@ export function fixtureGraph() {
     edges,
     packageEdges: [[at("src/components/Button.tsx"), 0, 1]],
     workspaces: [],
-    entryPoints: [
+    entryPoints: version === "old" ? [{ file: at("src/app/layout.tsx"), reasons: ["next-app"] }, { file: at("src/app/page.tsx"), reasons: ["next-app"] }] : [
       { file: at("src/app/layout.tsx"), reasons: ["next-app"] },
       { file: at("src/app/page.tsx"), reasons: ["next-app"] },
     ],
-    cycles: [[at("src/lib/auth.ts"), at("src/lib/db.ts"), at("src/lib/util.ts")].sort((a, b) => a - b)],
+    cycles: version === "old" ? [] : [[at("src/lib/auth.ts"), at("src/lib/db.ts"), at("src/lib/util.ts")].sort((a, b) => a - b)],
     diagnostics: { unresolved: [], skipped: [], totals: {} },
   };
 }
@@ -72,13 +80,13 @@ const STATS = {
 
 export const OLD_SHA = "0f9e8d7c6b5a49382716f5e4d3c2b1a098765432";
 
-const snapshot = (id: string, status = "ready", error: { code: string; message: string } | null = null, commitSha = SHA) => ({
+const snapshot = (id: string, status = "ready", error: { code: string; message: string } | null = null, commitSha = SHA, graphUrl = "/-/e2e/graph.json") => ({
   id,
   status,
   commitSha,
   engineCompat: 2,
   stats: status === "ready" ? STATS : null,
-  graphUrl: status === "ready" ? "/-/e2e/graph.json" : null,
+  graphUrl: status === "ready" ? graphUrl : null,
   error,
   finishedAt: null,
 });
@@ -113,6 +121,7 @@ export async function mockApi(page: Page) {
   let slowPolls = 0;
   let stalePolls = 0;
   await page.route("**/-/e2e/graph.json", (route) => json(route, 200, fixtureGraph()));
+  await page.route("**/-/e2e/graph-old.json", (route) => json(route, 200, fixtureGraph("old")));
   await page.route("https://raw.githubusercontent.com/**", (route) =>
     route.fulfill({ status: 200, contentType: "text/plain", body: 'import { db } from "./db";\nexport const user = "<script>alert(1)</script>";\n' }),
   );
@@ -150,6 +159,13 @@ export async function mockApi(page: Page) {
         const job = { id: STALE_JOB_ID, kind: "analyze", status: "running", queuePosition: null, progress: null, error: null, snapshotId: SNAP_ID };
         if (isEnsure) return ok(route, { snapshot: snapshot(SNAP_ID, "running"), job }, 202);
         return stalePolls >= 3 ? ok(route, repoStatus(name, snapshot(SNAP_ID))) : ok(route, repoStatus(name, snapshot(SNAP_ID, "running"), false, old));
+      }
+      // Two versions (RM-1204): `v1` and OLD_SHA are before the change, anything else after; `nope` doesn't exist.
+      case "evolving": {
+        const ref = url.searchParams.get("ref") ?? (isEnsure ? (JSON.parse(route.request().postData() || "{}") as { ref?: string }).ref ?? "" : "");
+        if (ref === "nope") return fail(route, 404, "REF_NOT_FOUND");
+        const snap = ref === "v1" || ref === OLD_SHA ? snapshot(OLD_SNAP_ID, "ready", null, OLD_SHA, "/-/e2e/graph-old.json") : snapshot(SNAP_ID);
+        return isEnsure ? ok(route, { snapshot: snap, job: null }) : ok(route, repoStatus(name, snap));
       }
       case "missing":
         return fail(route, 404, "REPO_NOT_FOUND");

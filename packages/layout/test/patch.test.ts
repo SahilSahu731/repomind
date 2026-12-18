@@ -112,5 +112,5 @@ describe("patchLayout", () => {
     for (let i = 0; i < 10; i++) expect(patchLayout(prev, visible)).not.toBeNull();
     const per = (performance.now() - t0) / 10;
     expect(per).toBeLessThan(budget(16));
-  });
+  }, 30_000); // The full layout before the measured part is slow on a busy machine.
 });

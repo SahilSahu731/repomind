@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import { getOptionalUser } from "@/lib/auth";
+import { getDisplayUser } from "@/lib/auth";
 import type { AccountProfile } from "./AccountDialog";
 import { AppShell } from "./AppSidebar";
 import { SIDEBAR_COOKIE } from "./shell";
@@ -13,7 +13,7 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
  * The proxy and each page's `requireUser()` guard them; the layout only reads what the shell shows.
  */
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
-  const [jar, user] = await Promise.all([cookies(), getOptionalUser()]);
+  const [jar, user] = await Promise.all([cookies(), getDisplayUser()]);
   const profile: AccountProfile | null = user
     ? { name: user.name, login: user.login, image: user.image, email: user.row?.email ?? null, joinedAt: user.row?.createdAt?.toISOString() ?? null }
     : null;

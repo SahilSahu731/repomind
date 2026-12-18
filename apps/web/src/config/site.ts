@@ -13,9 +13,6 @@ export const siteConfig = {
     "MCP server",
     "AI coding agent",
     "Claude Code",
-    "MCP server",
-    "AI coding agent",
-    "Claude Code",
     "GitHub repository analyzer",
     "import graph",
     "software architecture map",
@@ -28,7 +25,8 @@ export const siteConfig = {
   features: [
     "Interactive file dependency maps",
     "Entry points, cycles, and hotspots",
-    "Architecture summaries on pull requests",
+    "Live import graph for AI coding agents over MCP",
+    "Checks for new cycles and broken imports in CI",
     "Self-updating README diagrams",
   ],
   /** Where privacy, deletion, and takedown requests go (08 §11). Empty until configured. */

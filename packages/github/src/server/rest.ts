@@ -157,6 +157,98 @@ export async function getCommitDate(owner: string, repo: string, sha: string, op
   return date ? new Date(date) : null;
 }
 
+/** A pull request's two sides (RM-1204 pull maps): what GitHub's "Files changed" tab compares. */
+export interface PullRequestRefs {
+  number: number;
+  title: string;
+  state: "open" | "closed" | "merged";
+  draft: boolean;
+  author: string | null;
+  /** Branch names as GitHub shows them ("main", "fork-owner:feature"). */
+  baseLabel: string;
+  headLabel: string;
+  /** The head commit. For a pull request from a fork it lives in the base repository too, under refs/pull. */
+  headSha: string;
+  /** Where the branch started from the base: comparing this with the head is "what the PR changes". */
+  mergeBaseSha: string;
+  /** False when the head is from another repository. */
+  sameRepository: boolean;
+}
+
+interface RawPull {
+  number: number;
+  title: string;
+  state: string;
+  merged_at?: string | null;
+  draft?: boolean;
+  user?: { login?: string } | null;
+  base: { label: string; sha: string; repo?: { full_name?: string } | null };
+  head: { label: string; sha: string; repo?: { full_name?: string } | null };
+}
+
+const SHA40 = /^[0-9a-f]{40}$/;
+
+/**
+ * `GET /repos/{o}/{r}/pulls/{n}`, then `GET /repos/{o}/{r}/compare/{base}...{head}` for the merge
+ * base. Two requests, both cheap with a token. Missing, private, or not a pull request (an issue
+ * number): REF_NOT_FOUND, or REPO_NOT_FOUND when the repository itself is missing.
+ */
+export async function getPullRequest(owner: string, repo: string, number: number, options: RestOptions = {}): Promise<PullRequestRefs> {
+  assertRepoName(owner, repo);
+  if (!Number.isSafeInteger(number) || number < 1) throw new GitHubError("REF_NOT_FOUND", "Not a pull request number");
+  const res = await request(`/repos/${owner}/${repo}/pulls/${number}`, { method: "GET" }, options);
+  const limited = rateLimitError(res);
+  if (limited) throw limited;
+  if (res.status === 404 || res.status === 451) {
+    // GitHub answers 404 for both a missing repository and a missing pull request; tell them apart.
+    const repoRes = await request(`/repos/${owner}/${repo}`, { method: "GET" }, options);
+    if (repoRes.status === 404 || repoRes.status === 451) throw new GitHubError("REPO_NOT_FOUND", `${owner}/${repo} not found`, repoRes.status);
+    throw new GitHubError("REF_NOT_FOUND", `No pull request #${number}`, 404);
+  }
+  if (!res.ok) throw new GitHubError("UPSTREAM_UNAVAILABLE", `GitHub answered ${res.status}`, res.status);
+  const pr = (await res.json()) as RawPull;
+  if (!SHA40.test(pr.base?.sha ?? "") || !SHA40.test(pr.head?.sha ?? "")) throw new GitHubError("UPSTREAM_UNAVAILABLE", "Unexpected pull request response");
+
+  let mergeBase: string;
+  try {
+    mergeBase = await getMergeBase(owner, repo, pr.base.sha, pr.head.sha, options);
+  } catch (error) {
+    // A head that no longer exists (force-pushed away, or a deleted fork) can't be compared.
+    if (error instanceof GitHubError && error.code === "REF_NOT_FOUND") throw new GitHubError("REF_NOT_FOUND", `Pull request #${number} can't be compared any more`, error.status);
+    throw error;
+  }
+
+  return {
+    number: pr.number,
+    title: pr.title,
+    state: pr.merged_at ? "merged" : pr.state === "open" ? "open" : "closed",
+    draft: pr.draft ?? false,
+    author: pr.user?.login ?? null,
+    baseLabel: pr.base.label,
+    headLabel: pr.head.label,
+    headSha: pr.head.sha,
+    mergeBaseSha: mergeBase,
+    sameRepository: (pr.head.repo?.full_name ?? "").toLowerCase() === (pr.base.repo?.full_name ?? "").toLowerCase(),
+  };
+}
+
+/**
+ * The commit where `head` split off from `base` (`GET /repos/{o}/{r}/compare/{base}...{head}`): what
+ * GitHub's three-dot compare and a pull request's "Files changed" are measured against.
+ */
+export async function getMergeBase(owner: string, repo: string, base: string, head: string, options: RestOptions = {}): Promise<string> {
+  assertRepoName(owner, repo);
+  const enc = (ref: string) => ref.split("/").map(encodeURIComponent).join("/");
+  const res = await request(`/repos/${owner}/${repo}/compare/${enc(base)}...${enc(head)}?per_page=1`, { method: "GET" }, options);
+  const limited = rateLimitError(res);
+  if (limited) throw limited;
+  if (res.status === 404 || res.status === 422) throw new GitHubError("REF_NOT_FOUND", `Can't compare ${base} with ${head}`, res.status);
+  if (!res.ok) throw new GitHubError("UPSTREAM_UNAVAILABLE", `GitHub answered ${res.status}`, res.status);
+  const sha = ((await res.json()) as { merge_base_commit?: { sha?: string } }).merge_base_commit?.sha ?? "";
+  if (!SHA40.test(sha)) throw new GitHubError("UPSTREAM_UNAVAILABLE", "Unexpected compare response");
+  return sha;
+}
+
 /** Where to download a commit's source: codeload for public repos, the API (with a token) for private ones. */
 export function tarballUrl(input: { owner: string; repo: string; commitSha: string; private: boolean }): string {
   assertRepoName(input.owner, input.repo);

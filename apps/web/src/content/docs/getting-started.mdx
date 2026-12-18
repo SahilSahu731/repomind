@@ -43,10 +43,12 @@ Each GitHub URL shape has a RepoMind equivalent:
     <tr><td><code><Host />/owner/repo/tree/ref/folder</code></td><td>The same, with that folder expanded</td></tr>
     <tr><td><code><Host />/owner/repo/blob/ref/file</code></td><td>The same, focused on that file</td></tr>
     <tr><td><code><Host />/owner/repo/commit/sha</code></td><td>The map at that exact commit</td></tr>
+    <tr><td><code><Host />/owner/repo/compare/a...b</code></td><td>What changed in the structure between two versions. See <a href="/-/docs/compare">Comparing versions</a></td></tr>
+    <tr><td><code><Host />/owner/repo/pull/123</code></td><td>What a pull request changes in the structure</td></tr>
   </tbody>
 </table>
 
-To compare two refs, use [`repomind diff`](/-/docs/cli#diff). Pull request maps on the website are planned.
+To compare two versions, change `github.com` in a compare or pull request link (see [Comparing versions](/-/docs/compare)), or run [`repomind diff`](/-/docs/cli#diff) on your machine.
 
 ## What happens the first time
 

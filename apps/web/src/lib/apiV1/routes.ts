@@ -3,6 +3,7 @@ import { captureServer } from "@/lib/analyticsServer";
 import type { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { CodedError } from "@repomind/db";
+import { isValidOwner, isValidRepo } from "@repomind/github";
 import { env } from "@/lib/env";
 import { activeAnalyses, CONCURRENT_LIMITS, type ActiveAnalyses } from "./active";
 import { isBot } from "./bots";
@@ -35,6 +36,11 @@ async function guard(ctx: RouteContext, bucket: Bucket, key: string): Promise<{ 
   return { headers, limited: r.success ? null : apiError("RATE_LIMITED", undefined, headers) };
 }
 
+/** Before `deps()`, which refuses during an outage: a wrong name is the caller's error either way. */
+function assertName(owner: string, repo: string): void {
+  if (!isValidOwner(owner) || !isValidRepo(repo)) throw new CodedError("INVALID_REPO_URL");
+}
+
 type P<T> = { params: Promise<T> };
 
 export function createHandlers(ctx: RouteContext) {
@@ -43,11 +49,13 @@ export function createHandlers(ctx: RouteContext) {
       const { headers, limited } = await guard(ctx, "read", clientIp(req));
       if (limited) return limited;
       const { owner, repo } = await params;
+      assertName(owner, repo);
       return ok(await getRepoStatus(ctx.deps(), owner, repo, req.nextUrl.searchParams.get("ref")), 200, headers);
     }),
 
     ensure: handle(async (req: NextRequest, { params }: P<{ owner: string; repo: string }>) => {
       const { owner, repo } = await params;
+      assertName(owner, repo);
       let body: unknown = {};
       const text = await req.text();
       if (text) {
