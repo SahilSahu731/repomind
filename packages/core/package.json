@@ -1,6 +1,6 @@
 {
   "name": "@repomind/core",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "The RepoMind engine: turns a folder of JS/TS code into an exact, deterministic dependency graph.",
   "type": "module",
   "sideEffects": false,

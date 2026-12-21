@@ -1,6 +1,6 @@
 {
   "name": "repomind",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Give your AI coding agent the exact import graph of your repository: an MCP server, a live map, and structural reports of what changed.",
   "type": "module",
   "license": "MIT",
