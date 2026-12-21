@@ -84,13 +84,16 @@ jobs:
       TEST_S3_SECRET_ACCESS_KEY: repomind-dev-secret
     steps:
       - uses: actions/checkout@v4
-      # Service containers can't pass a command, and MinIO needs `server /data`.
+      # Service containers can't pass a command, and MinIO needs `server /data`. pgsty/minio is a
+      # community build: MinIO's own images are no longer public. Keep in step with docker-compose.dev.yml.
       - name: Start MinIO
         run: |
           docker run -d --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER=repomind -e MINIO_ROOT_PASSWORD=repomind-dev-secret \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z server /data
-          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && break; sleep 1; done
+            pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372 server /data
+          for i in $(seq 1 30); do curl -sf http://localhost:9000/minio/health/live && exit 0; sleep 1; done
+          docker logs minio
+          exit 1
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -150,7 +153,8 @@ jobs:
         run: pnpm --filter web exec playwright install --with-deps chromium
       - if: steps.pw-cache.outputs.cache-hit == 'true'
         run: pnpm --filter web exec playwright install-deps chromium
-      - run: pnpm --filter web build
+      # Through Turborepo: the web app needs its workspace packages built first.
+      - run: pnpm turbo run build --filter=web
       - run: pnpm --filter web e2e
       # The map the CLI ships, served by the built CLI (RM-1303).
       - run: pnpm turbo run build --filter=repomind
