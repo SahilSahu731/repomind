@@ -1,0 +1,1 @@
+exports.log = (...a) => a;

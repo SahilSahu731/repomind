@@ -1,0 +1,128 @@
+RepoMind's MCP server gives a coding agent the exact import graph of the repository it is editing. The agent asks what depends on a file before changing it, and checks what it changed structurally before handing back. It runs on your machine; your code never leaves it.
+
+You need Node.js 22.5 or later. Nothing to sign up for.
+
+## Add it to your agent
+
+The quickest way is one command from the root of your repository:
+
+```bash
+npx repomind init
+```
+
+It writes the server into `.mcp.json` for Claude Code, and into `.cursor/mcp.json` and `.vscode/mcp.json` when those folders exist (`--client all` writes all three). It also adds a short block to `AGENTS.md` or `CLAUDE.md` telling the agent when to call each tool. Existing configs are merged, other servers are kept, and running it again changes nothing. Add `--ci` for the [pull request check](/-/docs/cli), or `--dry-run` to see what it would do.
+
+To set it up by hand instead, configure your client as below. Each client starts the server for you.
+
+### Claude Code
+
+```bash
+claude mcp add repomind -- npx -y repomind mcp
+```
+
+### Cursor
+
+Add `.cursor/mcp.json` to the repository:
+
+```json
+{
+  "mcpServers": {
+    "repomind": { "command": "npx", "args": ["-y", "repomind", "mcp"] }
+  }
+}
+```
+
+### VS Code
+
+Add `.vscode/mcp.json` to the repository:
+
+```json
+{
+  "servers": {
+    "repomind": { "type": "stdio", "command": "npx", "args": ["-y", "repomind", "mcp"] }
+  }
+}
+```
+
+### Any other MCP client
+
+Start `npx -y repomind mcp` over stdio, with the repository as the working folder, or pass the folder: `npx -y repomind mcp path/to/repo`.
+
+## What happens when it starts
+
+The server analyzes the repository (a second or two for most repositories), then watches the folder and keeps the graph current as files change: around 120 ms per edit on a 10,000-file repository. Each connection is a **session**: RepoMind remembers the graph as it was when the agent connected, so it can tell the agent exactly what it changed since.
+
+Sessions are kept in `.repomind/` inside your repository. That folder carries its own `.gitignore`, so it never ends up in a commit and is never analyzed.
+
+## The tools
+
+Every tool is described by *when* to call it, answers in compact text (under 200 lines), and also returns structured data. A path that doesn't exist comes back with the closest real paths.
+
+| Tool | Call it | Returns |
+|---|---|---|
+| `repomind_overview` | First, to orient | Layers, areas, core files, entry points, packages and cycles, in about 2,000 tokens |
+| `repomind_dependents` | Before changing a file | Every file that imports it, directly and transitively, grouped by area |
+| `repomind_dependencies` | To understand a file | What it imports: repository files, packages and built-ins |
+| `repomind_check_change` | Before editing shared code, deleting or renaming | Blast radius, affected entry points, cycle and layer warnings, and any problems already flagged on those files |
+| `repomind_find` | Instead of listing folders | Files ranked by name, folder and how widely they're imported. Reads no file contents |
+| `repomind_path` | To explain a dependency | The shortest chain of imports from one file to another, in either direction |
+| `repomind_similar_functions` | Before writing a new helper | Existing functions that do the same as a draft, matched by structure, so the agent reuses one instead of adding a copy |
+| `repomind_session_report` | Before finishing a task | Problems to fix, each with an instruction, then every structural change since the session started |
+
+Each call takes a few milliseconds to tens of milliseconds: on a 5,000-file repository, every tool's median is under 60 ms.
+
+## Problems the agent is told about
+
+While a session is open, RepoMind checks every change against the session's starting point and flags new import cycles, broken imports, imports against the layering, files growing far past the repository's norm, functions copied from existing code, and new files nothing uses. `repomind_session_report` lists them first, each with a fix the agent can act on. See [Health checks](/-/docs/health-checks).
+
+## Hooks: problems come back without asking
+
+With hooks, the agent doesn't have to remember to check. In Claude Code:
+
+```bash
+npx repomind hooks install     # or: npx repomind init --hooks
+```
+
+This adds four hooks to `.claude/settings.json` (`--local` writes `.claude/settings.local.json` instead, which isn't committed). Other settings and hooks are kept, and running it again changes nothing.
+
+| Claude Code event | What RepoMind does |
+|---|---|
+| `SessionStart` | Opens a RepoMind session, so problems are measured from this point |
+| `PostToolUse` (Write, Edit, MultiEdit, NotebookEdit) | Checks the edit. New errors and warnings go straight back to Claude as a numbered "fix this" instruction, each problem once |
+| `Stop` | If errors or warnings remain, Claude is asked once to fix them before it finishes |
+| `SessionEnd` | Closes the session |
+
+Notes, such as a new file nothing imports yet, never interrupt an edit: they're normal halfway through a change and appear in `repomind_session_report`. Hooks answer in milliseconds when `repomind live` or the MCP server is running; otherwise each one analyzes the repository itself. A hook never fails Claude's turn: if anything goes wrong it says why on stderr and lets Claude carry on. Restart Claude Code (or open `/hooks`) after installing. `npx repomind hooks uninstall` removes them.
+
+### Cursor
+
+Cursor's hooks (1.7 and later) work the same way. Add to `.cursor/hooks.json`:
+
+```json
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [{ "command": "npx -y repomind hook post-edit --agent cursor" }],
+    "stop": [{ "command": "npx -y repomind hook stop --agent cursor" }]
+  }
+}
+```
+
+Cursor's hook protocol is newer and may change; if your version ignores a hook's reply, `npx repomind fix` prints the same instruction for you to paste.
+
+### Without hooks
+
+`repomind live` infers sessions on its own: the first structural change after 5 quiet minutes starts one, and 5 quiet minutes end it. `npx repomind fix` prints the problems since the latest session as an instruction you can paste into any agent.
+
+## Tell the agent to use it
+
+Agents call tools on their own, but a line in your `CLAUDE.md` or `AGENTS.md` makes it a habit (`repomind init` adds a fuller version for you):
+
+```md
+Before editing shared code, call repomind_check_change on the files you plan to touch.
+Before you finish, call repomind_session_report and fix every problem it lists.
+```
+
+## Watching it yourself
+
+`npx repomind` opens a live map (`npx repomind live` prints its link instead): files glow as the agent edits them, problems get a badge with a **Fix this** button, and a timeline lets you scrub through the session. In the terminal it prints one line for each structural change and every problem as it appears. `npx repomind report` shows the latest session afterwards. See [CLI and CI](/-/docs/cli).

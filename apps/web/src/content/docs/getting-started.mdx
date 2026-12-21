@@ -1,0 +1,70 @@
+import { Host } from "@/components/docs/Host";
+
+RepoMind draws a map of how the files in a repository import each other. The map comes from parsing the real `import` and `require` statements, so every arrow is one you can open and check.
+
+## On your machine
+
+With Node.js 22.5 or later, run this inside any JavaScript or TypeScript repository, private ones included:
+
+```bash
+npx repomind
+```
+
+The map opens in your browser and follows your edits. Nothing is uploaded. To connect your coding agent, see [Coding agents](/-/docs/coding-agents); for everything else, [CLI and CI](/-/docs/cli).
+
+On the website, you can map any public GitHub repository without installing anything:
+
+## The URL swap
+
+Take any public GitHub repository URL and replace `github.com` with <code><Host /></code>:
+
+<table>
+  <thead>
+    <tr><th>On GitHub</th><th>On RepoMind</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>github.com/honojs/hono</code></td><td><code><Host />/honojs/hono</code></td></tr>
+  </tbody>
+</table>
+
+You can also paste a URL or type `owner/repo` into the box on the [home page](/#search).
+
+## URL shapes
+
+Each GitHub URL shape has a RepoMind equivalent:
+
+<table>
+  <thead>
+    <tr><th>URL</th><th>Opens</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code><Host />/owner/repo</code></td><td>The map of the default branch</td></tr>
+    <tr><td><code><Host />/owner/repo/tree/ref</code></td><td>The map at a branch, tag, or commit</td></tr>
+    <tr><td><code><Host />/owner/repo/tree/ref/folder</code></td><td>The same, with that folder expanded</td></tr>
+    <tr><td><code><Host />/owner/repo/blob/ref/file</code></td><td>The same, focused on that file</td></tr>
+    <tr><td><code><Host />/owner/repo/commit/sha</code></td><td>The map at that exact commit</td></tr>
+    <tr><td><code><Host />/owner/repo/compare/a...b</code></td><td>What changed in the structure between two versions. See <a href="/-/docs/compare">Comparing versions</a></td></tr>
+    <tr><td><code><Host />/owner/repo/pull/123</code></td><td>What a pull request changes in the structure</td></tr>
+  </tbody>
+</table>
+
+To compare two versions, change `github.com` in a compare or pull request link (see [Comparing versions](/-/docs/compare)), or run [`repomind diff`](/-/docs/cli#diff) on your machine.
+
+## What happens the first time
+
+If a repository hasn't been mapped at its latest commit, RepoMind analyzes it:
+
+1. **Downloading**: we fetch the repository's archive from GitHub.
+2. **Reading files**: we find the JavaScript and TypeScript files.
+3. **Resolving imports**: each import is matched to the file or package it points to.
+4. **Building the map**: we group files by folder and lay them out.
+
+The page shows each step with live counts. Most repositories take seconds; very large ones can take a few minutes. You can leave the page; the work continues, and the map is ready when you come back.
+
+If we already have a map for an older commit, you see it at once, with a banner saying how old it is, while the new one builds.
+
+## Next steps
+
+- [Reading the map](/-/docs/reading-the-map): what the shapes and colors mean.
+- [Accuracy and limits](/-/docs/accuracy-and-limits): what the engine understands and what it doesn't.
+- [Explore](/explore): maps of popular repositories, ready to open.

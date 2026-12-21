@@ -1,0 +1,75 @@
+{
+  "summary": {
+    "files": 18,
+    "sourceFiles": 15,
+    "edges": 8,
+    "packages": 2,
+    "cycles": 0,
+    "entryPoints": 9,
+    "loc": 32,
+    "languages": {
+      "css": 1,
+      "ts": 10,
+      "tsx": 7
+    },
+    "frameworks": [
+      "next",
+      "react"
+    ],
+    "truncated": false
+  },
+  "files": [
+    "next.config.ts (config, ts, flags 0)",
+    "src/app/(marketing)/page.tsx (source, tsx, flags 1)",
+    "src/app/@modal/default.tsx (source, tsx, flags 1)",
+    "src/app/api/cart/route.ts (source, ts, flags 1)",
+    "src/app/globals.css (asset, css, flags 0)",
+    "src/app/layout.tsx (source, tsx, flags 1)",
+    "src/app/opengraph-image.tsx (source, tsx, flags 1)",
+    "src/components/Cart.tsx (source, tsx, flags 0)",
+    "src/components/Nav.tsx (source, tsx, flags 0)",
+    "src/instrumentation.ts (source, ts, flags 1)",
+    "src/lib/cart.test.ts (test, ts, flags 0)",
+    "src/lib/cart.ts (source, ts, flags 0)",
+    "src/lib/db.ts (source, ts, flags 0)",
+    "src/lib/format.ts (source, ts, flags 0)",
+    "src/lib/unused.ts (source, ts, flags 16)",
+    "src/middleware.ts (source, ts, flags 1)",
+    "src/pages/api/hello.ts (source, ts, flags 1)",
+    "src/pages/legacy.tsx (source, tsx, flags 1)"
+  ],
+  "edges": [
+    "src/app/(marketing)/page.tsx -> src/components/Cart.tsx [STATIC]",
+    "src/app/api/cart/route.ts -> src/lib/cart.ts [STATIC]",
+    "src/app/layout.tsx -> src/app/globals.css [STATIC|SIDE_EFFECT]",
+    "src/app/layout.tsx -> src/components/Nav.tsx [STATIC]",
+    "src/components/Cart.tsx -> src/lib/cart.ts [STATIC|TYPE_ONLY]",
+    "src/components/Cart.tsx -> src/lib/format.ts [STATIC]",
+    "src/lib/cart.test.ts -> src/lib/cart.ts [STATIC]",
+    "src/lib/cart.ts -> src/lib/db.ts [STATIC]"
+  ],
+  "packageEdges": [
+    "next.config.ts -> next [STATIC|TYPE_ONLY]",
+    "src/components/Cart.tsx -> react [STATIC]",
+    "src/components/Nav.tsx -> next [STATIC]",
+    "src/middleware.ts -> next [STATIC]"
+  ],
+  "workspaces": [],
+  "entryPoints": [
+    "src/app/(marketing)/page.tsx: next-app",
+    "src/app/@modal/default.tsx: next-app",
+    "src/app/api/cart/route.ts: next-app",
+    "src/app/layout.tsx: next-app",
+    "src/app/opengraph-image.tsx: next-app",
+    "src/instrumentation.ts: next-instrumentation",
+    "src/middleware.ts: next-middleware",
+    "src/pages/api/hello.ts: next-pages",
+    "src/pages/legacy.tsx: next-pages"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

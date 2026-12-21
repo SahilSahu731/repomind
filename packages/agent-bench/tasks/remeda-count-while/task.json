@@ -1,0 +1,13 @@
+{
+  "id": "remeda-count-while",
+  "repo": "remeda",
+  "kind": "feature",
+  "title": "Add a countWhile utility",
+  "prompt": "Add a new utility `countWhile` to `packages/remeda` and export it like the others. `countWhile(data, predicate)` returns how many elements at the start of the array satisfy the predicate, stopping at the first one that does not (later elements are not passed to the predicate). The predicate receives the item, its index and the array. Support both call styles, `countWhile(data, predicate)` and `countWhile(predicate)(data)`, in the same way as similar utilities. This change is for our own fork, so no pull request will be opened.",
+  "check": {
+    "files": {
+      "packages/remeda/src/countWhile.bench.test.ts": "check/countWhile.bench.test.ts.txt"
+    },
+    "command": "cd packages/remeda && npx tsc --project tsconfig.source.json && npx vitest run --project runtime src/countWhile.bench.test.ts"
+  }
+}

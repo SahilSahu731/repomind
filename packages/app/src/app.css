@@ -1,0 +1,28 @@
+html, body, #root { height: 100%; margin: 0; }
+body { background: var(--rm-bg); color: var(--rm-text); font-family: var(--rm-font-sans); }
+code { font-family: var(--rm-font-mono); }
+.app { display: flex; flex-direction: column; height: 100%; }
+.app-center { margin: auto; padding: 24px; text-align: center; max-width: 520px; }
+.app-bar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rm-border); background: var(--rm-surface); font-size: 14px; flex-wrap: wrap; }
+.app-muted { color: var(--rm-text-muted); font-size: 13px; }
+.app-grow { flex: 1; }
+.app-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rm-text-muted); }
+.app-dot.app-on { background: var(--rm-success); box-shadow: 0 0 0 3px color-mix(in srgb, var(--rm-success) 25%, transparent); }
+.app-flags { color: var(--rm-danger); font-weight: 600; font-size: 13px; }
+.app-field { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--rm-text-muted); }
+.app-field select, .app-timeline button { font: inherit; font-size: 13px; color: var(--rm-text); background: var(--rm-surface-raised); border: 1px solid var(--rm-border-strong); border-radius: var(--rm-radius-sm); padding: 5px 10px; }
+.app-timeline button { cursor: pointer; }
+.app-timeline button:disabled { opacity: .5; cursor: default; }
+.app-timeline button:focus-visible, .app-field select:focus-visible, .app-timeline input:focus-visible { outline: 2px solid var(--rm-accent-strong); outline-offset: 2px; }
+.app-timeline { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--rm-border); background: var(--rm-bg-subtle); flex-wrap: wrap; }
+.app-timeline input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--rm-accent); }
+.app-pos { min-width: 130px; font-variant-numeric: tabular-nums; }
+.app-cmp { font-size: 13px; color: var(--rm-changed); font-weight: 600; }
+.app-main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app-main > * { flex: 1; min-height: 0; }
+.app-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); padding: 8px 14px; border-radius: var(--rm-radius-md); background: var(--rm-text); color: var(--rm-text-inverse); font-size: 13px; box-shadow: var(--rm-shadow-md); z-index: 100; }
+.app-toast:empty { display: none; }
+.app-copy { position: fixed; inset: auto 16px 16px auto; width: min(560px, calc(100% - 32px)); display: grid; gap: 10px; padding: 16px; border: 1px solid var(--rm-border-strong); border-radius: var(--rm-radius-lg); background: var(--rm-surface-raised); box-shadow: var(--rm-shadow-lg); z-index: 101; font-size: 13px; }
+.app-copy p { margin: 0; color: var(--rm-text-2); }
+.app-copy textarea { font: 12px/1.5 var(--rm-font-mono); color: var(--rm-text); background: var(--rm-surface-sunken); border: 1px solid var(--rm-border); border-radius: var(--rm-radius-sm); padding: 8px; resize: vertical; }
+.app-copy button { justify-self: end; font: inherit; color: var(--rm-text); background: var(--rm-surface); border: 1px solid var(--rm-border-strong); border-radius: var(--rm-radius-sm); padding: 5px 12px; cursor: pointer; }

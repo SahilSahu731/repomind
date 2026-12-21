@@ -1,0 +1,75 @@
+import { ContactLink } from "@/components/legal/ContactLink";
+
+RepoMind draws maps of how the files in a GitHub repository import each other. This policy says what data that takes, where it lives, how long we keep it, and what you can do about it. It describes the service as it runs today.
+
+## The short version
+
+- **We don't store source code.** A repository is downloaded to a temporary folder, analyzed, and deleted. We keep the map: file paths and which file imports which.
+- **Maps of public repositories are public**, because the code they come from is public.
+- **Analytics don't use cookies** and don't follow you across days. We don't run ads or ad trackers, and we don't sell or share data.
+- **You can delete your account** from Settings at any time.
+
+## What we store
+
+| Data | Where it comes from | Why we keep it | Where it lives |
+|---|---|---|---|
+| GitHub user id, login, name, and avatar URL | GitHub, when you sign in | Your account | Postgres |
+| Email address (only if GitHub shares it) | GitHub, when you sign in | Future email features that you opt into. We send no email today | Postgres |
+| GitHub access tokens, encrypted | GitHub, when you sign in | Acting for you, for example checking your access to a repository | Postgres, encrypted at rest; only our servers can read them |
+| Public repository metadata and maps (file paths, imports, counts) | Public GitHub data | Showing maps | Postgres and a public file store |
+| Analytics events (pages viewed, map actions) | Our pages | Improving the product | PostHog |
+| Error reports | Our code | Fixing bugs | Sentry |
+| Your IP address, briefly | Your requests | Rate limits that keep the service up | Upstash, for at most an hour |
+
+**Source code is not stored.** When you view a file's source in the map, your browser fetches it straight from GitHub; it does not pass through RepoMind.
+
+## Analytics
+
+Visitors who aren't signed in are counted without cookies or local storage: the identifier lives only in memory for one page session. Signed-in visitors are identified by an internal RepoMind id, never by email. We don't record sessions or replay what you do on a page. Events never include the name or file paths of a private repository.
+
+## Who processes data for us
+
+We use these providers to run RepoMind. Each one only gets what it needs for its part:
+
+- **Vercel**: hosts the website.
+- **Supabase**: Postgres database.
+- **Cloudflare**: stores map files and serves them through its network.
+- **Hetzner**: runs the analysis workers.
+- **Upstash**: rate limiting.
+- **Sentry**: error reports.
+- **PostHog**: product analytics.
+- **GitHub**: sign-in and repository data.
+- **Resend**: will send email once email features launch; it receives nothing today.
+
+## How long we keep it
+
+- **Maps**: the latest 5 per repository, plus maps pinned for featured repositories. Older ones are deleted by a daily cleanup job.
+- **Analysis jobs and their logs**: 30 days.
+- **Audit log**: 1 year.
+- **Deleted accounts**: purged within 30 days of the request.
+- **Backups**: 14 days.
+
+## Your rights
+
+- **Delete your account**: go to [Settings](/settings) and choose *Delete account*. You are signed out at once, and your account data is purged within 30 days.
+- **Export or correct your data**: ask us at <ContactLink />. We answer privacy requests within 7 days.
+- **Remove a map of your repository**: if you own a public repository and don't want it mapped, ask at <ContactLink />. We block the repository and delete its maps.
+
+RepoMind is not for children under 13, which is also GitHub's minimum age.
+
+## Security
+
+- RepoMind only reads repositories. It never commits, pushes, or changes anything on GitHub.
+- Downloaded code is never run: the analyzer reads import statements without executing anything, in an isolated process with limits on size, time, and memory.
+- Tokens are encrypted at rest and never sent to your browser.
+- All traffic uses HTTPS.
+
+To report a vulnerability, use <ContactLink />. Please don't test against other people's data.
+
+## Not live yet
+
+The GitHub App, maps of private repositories, pull-request comments, and email digests are planned but not yet available. Before any of them launches, we'll update this policy to say exactly what they store. Private maps will live in a separate private store and will be deleted within 24 hours of uninstalling the app.
+
+## Changes
+
+When this policy changes, the date at the top changes too. Material changes will be announced on the [GitHub repository](https://github.com/SahilSahu731/repomind).

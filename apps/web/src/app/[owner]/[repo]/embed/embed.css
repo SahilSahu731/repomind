@@ -1,0 +1,40 @@
+/* Embed builder (RM-0904, 02 §10): options left; the snippet, then a README preview, right. */
+.rm-embed { width: 100%; max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; box-sizing: border-box; border-top: 1px solid var(--rm-border); }
+.rm-embed h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.rm-embed h2, .rm-embed legend { margin: 0; padding: 0; font-size: 14px; font-weight: 600; color: var(--rm-text); }
+.rm-embed-intro p { margin: 8px 0 28px; color: var(--rm-text-2); font-size: 15px; }
+.rm-embed-intro a { color: var(--rm-text); text-decoration: underline; text-underline-offset: 3px; }
+.rm-embed-grid { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 40px; align-items: start; }
+.rm-embed-form { display: grid; gap: 28px; }
+.rm-embed-form fieldset { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.rm-embed-form legend { margin-bottom: 14px; }
+.rm-embed-form .rm-input { width: 100%; box-sizing: border-box; }
+.rm-embed-form small { color: var(--rm-text-muted); font-size: 12px; line-height: 1.45; }
+.rm-embed-problem { margin: -8px 0 0; color: var(--rm-danger); font-size: 13px; }
+.rm-embed-checks { display: grid; gap: 4px; }
+.rm-embed-checks label { display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 14px; color: var(--rm-text-2); cursor: pointer; }
+.rm-embed-checks input { width: 16px; height: 16px; margin: 0; accent-color: var(--rm-accent-strong); }
+.rm-embed-out { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; min-width: 0; }
+.rm-embed-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.rm-embed-scheme { display: inline-flex; padding: 3px; border: 1px solid var(--rm-border); border-radius: 999px; }
+.rm-embed-scheme button { padding: 5px 12px; border: 0; border-radius: 999px; background: none; color: var(--rm-text-2); font: 500 13px var(--rm-font-sans); cursor: pointer; }
+.rm-embed-scheme button[aria-pressed="true"] { background: var(--rm-surface-raised); color: var(--rm-text); }
+.rm-embed-scheme button:focus-visible { outline: 2px solid var(--rm-accent-strong); outline-offset: 1px; }
+
+/* A README on github.com: its colors, not ours, because that is what's being previewed. */
+.rm-embed-readme { overflow: hidden; border: 1px solid #d1d9e0; border-radius: 6px; background: #ffffff; color: #1f2328; }
+.rm-embed-readme[data-scheme="dark"] { border-color: #3d444d; background: #0d1117; color: #f0f6fc; }
+.rm-embed-file { margin: 0; padding: 12px 24px; border-bottom: 1px solid #d1d9e0; font: 600 13px var(--rm-font-sans); }
+.rm-embed-readme[data-scheme="dark"] .rm-embed-file { border-color: #3d444d; }
+.rm-embed-page { display: grid; justify-items: start; gap: 16px; min-height: 320px; padding: 24px; align-content: start; }
+.rm-embed-page img { display: block; max-width: 100%; height: auto; }
+.rm-embed-h { margin: 0; font: 600 26px var(--rm-font-sans); }
+.rm-embed-status { min-height: 20px; margin: 10px 0 0; color: var(--rm-text-muted); font-size: 13px; }
+.rm-embed-code { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 14px 14px 14px 18px; border: 1px solid var(--rm-border); border-radius: var(--rm-radius-md); background: var(--rm-bg-subtle); }
+.rm-embed-code pre { flex: 1; min-width: 0; margin: 0; padding: 4px 0; overflow-x: auto; font: 13px/1.6 var(--rm-font-mono); color: var(--rm-text); }
+.rm-embed-code pre:focus-visible { outline: 2px solid var(--rm-accent-strong); outline-offset: 2px; }
+@media (max-width: 860px) {
+  .rm-embed { padding: 24px 16px 48px; }
+  .rm-embed-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .rm-embed-out { order: -1; }
+}

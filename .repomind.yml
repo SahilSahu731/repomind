@@ -1,0 +1,9 @@
+# RepoMind's settings for its own repository.
+version: 1
+
+analysis:
+  # Test repositories contain broken imports and cycles on purpose.
+  exclude: ["packages/core/test/fixtures/**"]
+  aliases:
+    # Built from a differently named source file (packages/core/tsup.config.ts).
+    "@repomind/core/graph": packages/core/src/browser.ts

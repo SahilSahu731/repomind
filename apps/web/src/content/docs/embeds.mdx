@@ -1,0 +1,73 @@
+import { Host, SiteCode } from "@/components/docs/Host";
+
+Put a picture of your repository's structure in its README. It shows the folders and how they import each other, and it updates itself when your default branch changes. There is nothing to install.
+
+## Add one
+
+Open your repository's map and choose **Share → Add to your README**, or go to <code><Host />/owner/repo/embed</code>. Pick the options, check the preview, and copy the snippet.
+
+For GitHub, use the HTML snippet. It follows the reader's GitHub theme:
+
+<SiteCode lang="html" code={"<a href=\"{site}/owner/repo?ref=embed\">\n  <picture>\n    <source media=\"(prefers-color-scheme: dark)\" srcset=\"{site}/owner/repo/embed.svg?theme=dark\">\n    <img alt=\"Architecture map of owner/repo\" src=\"{site}/owner/repo/embed.svg?theme=light\">\n  </picture>\n</a>"} />
+
+The Markdown version is shorter. Its colors follow the reader's system setting, which can differ from their GitHub theme:
+
+<SiteCode lang="md" code={"[![Architecture map of owner/repo]({site}/owner/repo/embed.svg)]({site}/owner/repo?ref=embed)"} />
+
+## What the picture shows
+
+A README image is small, so this is a summary, not the whole map. It shows at most 40 boxes, opens your biggest code folders first, and shows less detail when the labels would become too small to read. Folders such as `examples`, `docs`, and `scripts` stay closed. Files that sit next to subfolders are grouped in one **(files)** box. Projects with at most 40 files can show each file instead.
+
+Clicking the picture opens the full, interactive map.
+
+## Map options
+
+Add these to the `embed.svg` address.
+
+| Option | Values | Default |
+|---|---|---|
+| `theme` | `auto`, `light`, `dark` | `auto` |
+| `width` | 400 to 1200 pixels | 800 |
+| `depth` | 1 to 5 folder levels | As many as stay readable |
+| `focus` | A folder, such as `packages/ui`. Shows only what is inside it. | The whole repository |
+| `hide` | Any of `tests`, `stories`, `config`, `types`, `generated`, `assets`, separated by commas, or `none`. Your list replaces the default one. | `tests,stories,config` |
+| `ref` | A branch, tag, or commit | The default branch |
+
+A wrong value gives an error picture that says what to change.
+
+For a large monorepo, one map per package usually reads better than one for everything: use `focus`.
+
+## Badges
+
+<SiteCode lang="md" code={"[![RepoMind map of owner/repo]({site}/owner/repo/badge.svg?metric=cycles)]({site}/owner/repo?ref=embed)"} />
+
+| `metric` | Shows |
+|---|---|
+| `map` (default) | "view map" |
+| `files` | Number of files, such as "2.4k files" |
+| `cycles` | Number of import cycles: green at zero, amber otherwise |
+| `packages` | Number of external packages used |
+
+`label` changes the text on the left (40 characters at most), and `ref` works as it does for maps.
+
+## When it updates
+
+The picture always shows the latest finished map, at once. When someone views it, RepoMind checks whether the branch moved, at most once every 10 minutes for each repository. If it did, a new map is made and later views show it.
+
+Nothing happens until somebody views the README, so the first reader after a push usually still sees the previous map. The commit the picture was made from is written at the bottom.
+
+## My picture didn't update
+
+1. **Wait a few minutes, then reload.** The first view after a push starts the update; caches keep each picture for 5 minutes or more.
+2. **Compare the commit** at the bottom of the picture with your branch.
+3. **Get past GitHub's image cache.** GitHub keeps its own copy of every README image. Add or change a parameter RepoMind ignores, such as `?v=2` (or `&v=2` after other options), and commit.
+
+| The picture says | Why |
+|---|---|
+| Map is being generated… | This is the first request for this repository or branch. Reload in a minute. |
+| Map not available | The repository is private or doesn't exist, the branch doesn't exist, or it can't be mapped. The picture says which kind of problem it is, except that private and missing repositories look the same. |
+| Folder not found | `focus` names a folder that isn't in this commit. |
+
+## Privacy
+
+Embeds and badges work for **public repositories only**. If a repository becomes private, RepoMind stops showing its map after its next check; copies that GitHub or a browser already saved can stay a little longer. RepoMind sets no cookies on these images. GitHub loads README images through its own servers, so your readers' addresses aren't sent to RepoMind from there.

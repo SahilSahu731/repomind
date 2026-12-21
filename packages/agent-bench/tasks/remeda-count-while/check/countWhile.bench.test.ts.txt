@@ -1,0 +1,30 @@
+import { describe, expect, test, vi } from "vitest";
+import { countWhile, pipe } from "./index";
+
+describe("countWhile", () => {
+  test("counts leading matches only", () => {
+    expect(countWhile([1, 2, 10, 3], (x) => x < 5)).toBe(2);
+    expect(countWhile([1, 2, 3], () => true)).toBe(3);
+    expect(countWhile([10, 1], (x) => x < 5)).toBe(0);
+    expect(countWhile([] as number[], () => true)).toBe(0);
+  });
+
+  test("data-last", () => {
+    expect(
+      pipe(
+        [1, 2, 10, 3],
+        countWhile((x) => x < 5),
+      ),
+    ).toBe(2);
+  });
+
+  test("passes item, index and data, and stops at the first miss", () => {
+    const data = ["a", "b", "c"];
+    const predicate = vi.fn<(x: string, i: number, d: readonly string[]) => boolean>((x) => x === "a");
+    expect(countWhile(data, predicate)).toBe(1);
+    expect(predicate.mock.calls).toStrictEqual([
+      ["a", 0, data],
+      ["b", 1, data],
+    ]);
+  });
+});

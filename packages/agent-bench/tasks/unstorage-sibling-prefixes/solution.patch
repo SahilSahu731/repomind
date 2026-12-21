@@ -1,0 +1,101 @@
+diff --git a/src/drivers/cloudflare-kv-binding.ts b/src/drivers/cloudflare-kv-binding.ts
+index d0e2e59..84b5185 100644
+--- a/src/drivers/cloudflare-kv-binding.ts
++++ b/src/drivers/cloudflare-kv-binding.ts
+@@ -21,12 +21,16 @@ const driver: DriverFactory<KVOptions, CF.KVNamespace | Promise<CF.KVNamespace>>
+   const r = (key: string = "") => (opts.base ? joinKeys(opts.base, key) : key);
+ 
+   async function getKeys(base: string = "") {
+-    base = r(base);
++    // Trailing `:` so that base `app` does not also match `apple:*`
++    const prefix = joinKeys(opts.base || "", base);
+     const binding = await getKVBinding(opts.binding);
+     const keys: { name: string }[] = [];
+     let cursor: string | undefined = undefined;
+     do {
+-      const kvList = await binding.list({ prefix: base || undefined, cursor });
++      const kvList = await binding.list({
++        prefix: prefix ? `${prefix}:` : undefined,
++        cursor,
++      });
+ 
+       keys.push(...kvList.keys);
+       cursor = (kvList.list_complete ? undefined : kvList.cursor) as string | undefined;
+diff --git a/src/drivers/cloudflare-kv-http.ts b/src/drivers/cloudflare-kv-http.ts
+index 9918e0c..fa2c94b 100644
+--- a/src/drivers/cloudflare-kv-http.ts
++++ b/src/drivers/cloudflare-kv-http.ts
+@@ -172,8 +172,10 @@ const driver: DriverFactory<KVHTTPOptions> = (opts) => {
+     const keys: string[] = [];
+ 
+     const query: Record<string, string | undefined> = {};
+-    if (base || opts.base) {
+-      query.prefix = r(base);
++    // Trailing `:` so that base `app` does not also match `apple:*`
++    const prefix = joinKeys(opts.base || "", base || "");
++    if (prefix) {
++      query.prefix = `${prefix}:`;
+     }
+ 
+     const firstPage: KeysResponse = await kvFetch("/keys", { query }).then((res) => res.json());
+@@ -197,8 +199,8 @@ const driver: DriverFactory<KVHTTPOptions> = (opts) => {
+     return keys;
+   };
+ 
+-  const clear = async () => {
+-    const keys: string[] = await getKeys();
++  const clear = async (base?: string) => {
++    const keys: string[] = await getKeys(base);
+     // Split into chunks of 10000, as the API only allows for 10,000 keys at a time
+     // TODO: Avoid reduce
+     // eslint-disable-next-line unicorn/no-array-reduce
+diff --git a/src/drivers/cloudflare-r2-binding.ts b/src/drivers/cloudflare-r2-binding.ts
+index cd34359..3eaeb55 100644
+--- a/src/drivers/cloudflare-r2-binding.ts
++++ b/src/drivers/cloudflare-r2-binding.ts
+@@ -18,7 +18,9 @@ const driver: DriverFactory<CloudflareR2Options, CF.R2Bucket | Promise<CF.R2Buck
+ 
+   const getKeys = async (base?: string) => {
+     const binding = await getR2Binding(opts.binding);
+-    const kvList = await binding.list(base || opts.base ? { prefix: r(base) } : undefined);
++    // Trailing `:` so that base `app` does not also match `apple:*`
++    const prefix = joinKeys(opts.base || "", base || "");
++    const kvList = await binding.list(prefix ? { prefix: `${prefix}:` } : undefined);
+     return kvList.objects.map((obj) => obj.key);
+   };
+ 
+diff --git a/src/drivers/vercel-blob.ts b/src/drivers/vercel-blob.ts
+index 40f3d55..81976ba 100644
+--- a/src/drivers/vercel-blob.ts
++++ b/src/drivers/vercel-blob.ts
+@@ -53,6 +53,12 @@ const driver: DriverFactory<VercelBlobOptions, Promise<typeof blob>> = (opts) =>
+ 
+   const r = (...keys: string[]) => joinKeys(optsBase, ...keys).replace(/:/g, "/");
+ 
++  // Trailing `/` so that base `app` does not also match `apple/*`
++  const listPrefix = (base?: string) => {
++    const prefix = r(base || "");
++    return prefix ? `${prefix}/` : undefined;
++  };
++
+   const envName = `${opts.envPrefix || "BLOB"}_READ_WRITE_TOKEN`;
+ 
+   let _blob: Promise<typeof blob> | undefined;
+@@ -134,7 +140,7 @@ const driver: DriverFactory<VercelBlobOptions, Promise<typeof blob>> = (opts) =>
+         ).list({
+           token: getToken(),
+           cursor,
+-          prefix: r(base),
++          prefix: listPrefix(base),
+         });
+         cursor = listBlobResult.cursor;
+         for (const blob of listBlobResult.blobs) {
+@@ -154,7 +160,7 @@ const driver: DriverFactory<VercelBlobOptions, Promise<typeof blob>> = (opts) =>
+         ).list({
+           token: getToken(),
+           cursor,
+-          prefix: r(base),
++          prefix: listPrefix(base),
+         });
+         blobs.push(...listBlobResult.blobs);
+         cursor = listBlobResult.cursor;

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="7 7 26 26">
+  <style>.w{fill:#fff}.l{stroke:#fff}@media (prefers-color-scheme: light){.w{fill:#1a1612}.l{stroke:#1a1612}}</style>
+  <path class="l" d="M18 13h4M13 18v4M27 18v4M18 27h4" fill="none" stroke-width="1.8"/>
+  <rect class="w" x="8" y="8" width="10" height="10" rx="2.4"/>
+  <rect x="22" y="8" width="10" height="10" rx="2.4" fill="#D97757"/>
+  <rect x="8" y="22" width="10" height="10" rx="2.4" fill="#D97757"/>
+  <rect class="w" x="22" y="22" width="10" height="10" rx="2.4"/>
+</svg>

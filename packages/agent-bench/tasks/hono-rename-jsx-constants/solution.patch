@@ -1,0 +1,247 @@
+diff --git a/src/helper/css/index.ts b/src/helper/css/index.ts
+index 4ce846a..5f3213a 100644
+--- a/src/helper/css/index.ts
++++ b/src/helper/css/index.ts
+@@ -4,7 +4,7 @@
+  */
+ 
+ import { raw } from '../../helper/html'
+-import { DOM_RENDERER } from '../../jsx/constants'
++import { DOM_RENDERER } from '../../jsx/symbols'
+ import { createCssJsxDomObjects } from '../../jsx/dom/css'
+ import { escapeToBuffer } from '../../utils/html'
+ import type { HtmlEscapedCallback, HtmlEscapedString } from '../../utils/html'
+diff --git a/src/helper/html/index.ts b/src/helper/html/index.ts
+index 9353c0a..4937975 100644
+--- a/src/helper/html/index.ts
++++ b/src/helper/html/index.ts
+@@ -3,7 +3,7 @@
+  * html Helper for Hono.
+  */
+ 
+-import { SIGNAL } from '../../jsx/constants'
++import { SIGNAL } from '../../jsx/symbols'
+ import { escapeToBuffer, raw, resolveCallbackSync, stringBufferToString } from '../../utils/html'
+ import type { HtmlEscaped, HtmlEscapedString, StringBufferWithCallbacks } from '../../utils/html'
+ 
+diff --git a/src/jsx/base.ts b/src/jsx/base.ts
+index bd73cc8..ba17698 100644
+--- a/src/jsx/base.ts
++++ b/src/jsx/base.ts
+@@ -6,7 +6,7 @@ import type {
+   StringBuffer,
+   StringBufferWithCallbacks,
+ } from '../utils/html'
+-import { DOM_RENDERER, DOM_MEMO, RENDERED_JSX, SIGNAL, signalHook } from './constants'
++import { DOM_RENDERER, DOM_MEMO, RENDERED_JSX, SIGNAL, signalHook } from './symbols'
+ import {
+   captureRenderContext,
+   createContext,
+diff --git a/src/jsx/components.ts b/src/jsx/components.ts
+index 2f4524d..09ca6ee 100644
+--- a/src/jsx/components.ts
++++ b/src/jsx/components.ts
+@@ -3,7 +3,7 @@ import type { HtmlEscapedCallback, HtmlEscapedString } from '../utils/html'
+ import { HtmlEscapedCallbackPhase, resolveCallback } from '../utils/html'
+ import type { Child, FC, PropsWithChildren } from './'
+ import { jsx, Fragment, isUntrustedObject, renderChildren, renderUntrustedObject } from './base'
+-import { DOM_RENDERER } from './constants'
++import { DOM_RENDERER } from './symbols'
+ import { captureRenderContext, useContext } from './context'
+ import { ErrorBoundary as ErrorBoundaryDomRenderer } from './dom/components'
+ import type { HasRenderToDom } from './dom/render'
+diff --git a/src/jsx/context.ts b/src/jsx/context.ts
+index ddfef57..9a9accd 100644
+--- a/src/jsx/context.ts
++++ b/src/jsx/context.ts
+@@ -2,7 +2,7 @@ import { raw } from '../helper/html'
+ import type { HtmlEscapedString } from '../utils/html'
+ import type { FC, PropsWithChildren } from './'
+ import { isUntrustedObject, JSXFragmentNode, renderChildren, renderUntrustedObject } from './base'
+-import { DOM_RENDERER } from './constants'
++import { DOM_RENDERER } from './symbols'
+ import { createContextProviderFunction } from './dom/context'
+ 
+ export interface Context<T> extends FC<PropsWithChildren<{ value: T }>> {
+diff --git a/src/jsx/dom/components.ts b/src/jsx/dom/components.ts
+index cec3df7..736b414 100644
+--- a/src/jsx/dom/components.ts
++++ b/src/jsx/dom/components.ts
+@@ -1,6 +1,6 @@
+ import type { Child, FC, PropsWithChildren } from '../'
+ import type { ErrorHandler, FallbackRender } from '../components'
+-import { DOM_ERROR_HANDLER } from '../constants'
++import { DOM_ERROR_HANDLER } from '../symbols'
+ import { Fragment, jsx } from './jsx-runtime'
+ 
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+diff --git a/src/jsx/dom/context.ts b/src/jsx/dom/context.ts
+index 5c166f1..0841c0f 100644
+--- a/src/jsx/dom/context.ts
++++ b/src/jsx/dom/context.ts
+@@ -1,5 +1,5 @@
+ import type { Child } from '../base'
+-import { DOM_ERROR_HANDLER } from '../constants'
++import { DOM_ERROR_HANDLER } from '../symbols'
+ import type { Context } from '../context'
+ import { globalContexts } from '../context'
+ import { setInternalTagFlag } from './utils'
+diff --git a/src/jsx/dom/hooks/index.ts b/src/jsx/dom/hooks/index.ts
+index d65ce84..50cc9b4 100644
+--- a/src/jsx/dom/hooks/index.ts
++++ b/src/jsx/dom/hooks/index.ts
+@@ -2,7 +2,7 @@
+  * Provide hooks used only in jsx/dom
+  */
+ 
+-import { PERMALINK } from '../../constants'
++import { PERMALINK } from '../../symbols'
+ import type { Context } from '../../context'
+ import { useContext } from '../../context'
+ import { useCallback, useRef, useState } from '../../hooks'
+diff --git a/src/jsx/dom/index.ts b/src/jsx/dom/index.ts
+index 6d147c1..5b551db 100644
+--- a/src/jsx/dom/index.ts
++++ b/src/jsx/dom/index.ts
+@@ -6,7 +6,7 @@
+ import { isValidElement, reactAPICompatVersion, shallowEqual } from '../base'
+ import type { Child, DOMAttributes, JSX, JSXNode, Props, FC, MemorableFC } from '../base'
+ import { Children } from '../children'
+-import { DOM_MEMO } from '../constants'
++import { DOM_MEMO } from '../symbols'
+ import { useContext } from '../context'
+ import {
+   createRef,
+diff --git a/src/jsx/dom/render.ts b/src/jsx/dom/render.ts
+index 1c39e54..9b86b36 100644
+--- a/src/jsx/dom/render.ts
++++ b/src/jsx/dom/render.ts
+@@ -8,8 +8,8 @@ import {
+   DOM_STASH,
+   SIGNAL,
+   signalHook,
+-} from '../constants'
+-import type { SignalScope } from '../constants'
++} from '../symbols'
++import type { SignalScope } from '../symbols'
+ import type { Context as JSXContext } from '../context'
+ import { globalContexts as globalJSXContexts, useContext } from '../context'
+ import type { EffectData } from '../hooks'
+diff --git a/src/jsx/dom/utils.ts b/src/jsx/dom/utils.ts
+index fef0c3c..e81b848 100644
+--- a/src/jsx/dom/utils.ts
++++ b/src/jsx/dom/utils.ts
+@@ -1,4 +1,4 @@
+-import { DOM_INTERNAL_TAG } from '../constants'
++import { DOM_INTERNAL_TAG } from '../symbols'
+ 
+ export const setInternalTagFlag = (fn: Function): Function => {
+   // eslint-disable-next-line @typescript-eslint/no-explicit-any
+diff --git a/src/jsx/hooks/index.ts b/src/jsx/hooks/index.ts
+index fc62e59..c7e7c55 100644
+--- a/src/jsx/hooks/index.ts
++++ b/src/jsx/hooks/index.ts
+@@ -1,5 +1,5 @@
+ import type { JSX } from '../base'
+-import { DOM_STASH } from '../constants'
++import { DOM_STASH } from '../symbols'
+ import { buildDataStack, update } from '../dom/render'
+ import type { Context, Node, NodeObject, PendingType, UpdateHook } from '../dom/render'
+ 
+diff --git a/src/jsx/index.test.tsx b/src/jsx/index.test.tsx
+index 972a4cc..e9f1a25 100644
+--- a/src/jsx/index.test.tsx
++++ b/src/jsx/index.test.tsx
+@@ -14,7 +14,7 @@ import type { Context, FC, PropsWithChildren } from '.'
+ /* eslint-disable @typescript-eslint/no-explicit-any */
+ import { html, raw } from '../helper/html'
+ import { Hono } from '../hono'
+-import { DOM_MEMO } from './constants'
++import { DOM_MEMO } from './symbols'
+ import { captureRenderContext } from './context'
+ import { Suspense, renderToReadableStream } from './streaming'
+ 
+diff --git a/src/jsx/intrinsic-element/components.ts b/src/jsx/intrinsic-element/components.ts
+index 7821f1f..7cfc383 100644
+--- a/src/jsx/intrinsic-element/components.ts
++++ b/src/jsx/intrinsic-element/components.ts
+@@ -3,7 +3,7 @@ import type { HtmlEscapedCallback, HtmlEscapedString } from '../../utils/html'
+ import { JSXNode, getNameSpaceContext, renderChildren } from '../base'
+ import type { Child, Props } from '../base'
+ import { toArray } from '../children'
+-import { PERMALINK } from '../constants'
++import { PERMALINK } from '../symbols'
+ import { useContext } from '../context'
+ import type { IntrinsicElements } from '../intrinsic-elements'
+ import type { FC, PropsWithChildren } from '../types'
+diff --git a/src/jsx/jsx-runtime.test.tsx b/src/jsx/jsx-runtime.test.tsx
+index 51d978d..8dcaf9a 100644
+--- a/src/jsx/jsx-runtime.test.tsx
++++ b/src/jsx/jsx-runtime.test.tsx
+@@ -5,7 +5,7 @@ import { html, raw } from '../helper/html'
+ import { Hono } from '../hono'
+ import { HtmlEscapedCallbackPhase } from '../utils/html'
+ import type { HtmlEscapedCallback } from '../utils/html'
+-import { PERMALINK } from './constants'
++import { PERMALINK } from './symbols'
+ import { jsxAttr, jsxTemplate } from './jsx-runtime'
+ import { renderToReadableStream } from './streaming'
+ 
+diff --git a/src/jsx/jsx-runtime.ts b/src/jsx/jsx-runtime.ts
+index 32a57e8..bd6e471 100644
+--- a/src/jsx/jsx-runtime.ts
++++ b/src/jsx/jsx-runtime.ts
+@@ -11,7 +11,7 @@ import type { HtmlEscapedString, StringBuffer } from '../utils/html'
+ import { escapeToBuffer, stringBufferToString } from '../utils/html'
+ import { attributeToBuffer, markRenderedJSX } from './base'
+ import type { SignalLike } from './base'
+-import { PERMALINK, SIGNAL } from './constants'
++import { PERMALINK, SIGNAL } from './symbols'
+ import { isValidAttributeName } from './utils'
+ 
+ export const jsxTemplate: typeof html = (strings, ...values) => {
+diff --git a/src/jsx/signal/index.test.tsx b/src/jsx/signal/index.test.tsx
+index c499072..14f50a2 100644
+--- a/src/jsx/signal/index.test.tsx
++++ b/src/jsx/signal/index.test.tsx
+@@ -5,7 +5,7 @@ import { JSDOM } from 'jsdom'
+ import { batch, computed, effect, signal, untracked } from '.'
+ import type { ReadonlySignal } from '.'
+ import { html } from '../../helper/html'
+-import { SIGNAL } from '../constants'
++import { SIGNAL } from '../symbols'
+ import { ErrorBoundary, memo, render, useState } from '../dom'
+ import { jsxAttr, jsxTemplate } from '../jsx-runtime'
+ 
+diff --git a/src/jsx/signal/index.ts b/src/jsx/signal/index.ts
+index fb978c9..13f2206 100644
+--- a/src/jsx/signal/index.ts
++++ b/src/jsx/signal/index.ts
+@@ -7,8 +7,8 @@
+  * The behavior in a component might be changed.
+  */
+ 
+-import { SIGNAL, signalHook } from '../constants'
+-import type { SignalScope } from '../constants'
++import { SIGNAL, signalHook } from '../symbols'
++import type { SignalScope } from '../symbols'
+ 
+ export interface ReadonlySignal<T> {
+   readonly value: T
+diff --git a/src/jsx/streaming.ts b/src/jsx/streaming.ts
+index 84d4f0a..3e7eb4d 100644
+--- a/src/jsx/streaming.ts
++++ b/src/jsx/streaming.ts
+@@ -9,7 +9,7 @@ import type { HtmlEscapedString } from '../utils/html'
+ import type { Child, FC, PropsWithChildren, Context as JSXContext } from './'
+ import { isUntrustedObject, JSXNode, renderChildren, renderUntrustedObject } from './base'
+ import { childrenToString } from './components'
+-import { DOM_RENDERER, DOM_STASH } from './constants'
++import { DOM_RENDERER, DOM_STASH } from './symbols'
+ import { captureRenderContext, createContext, useContext } from './context'
+ import { Suspense as SuspenseDomRenderer } from './dom/components'
+ import { buildDataStack } from './dom/render'
+diff --git a/src/jsx/constants.ts b/src/jsx/symbols.ts
+similarity index 100%
+rename from src/jsx/constants.ts
+rename to src/jsx/symbols.ts

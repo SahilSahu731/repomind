@@ -1,0 +1,72 @@
+diff --git b/src/tracing.ts a/src/tracing.ts
+index 74e5356..e6c4610 100644
+--- b/src/tracing.ts
++++ a/src/tracing.ts
+@@ -116,17 +116,6 @@ export function tracingPlugin(traceOpts?: TracingPluginOptions): H3Plugin {
+           fn = arg2 as Middleware;
+           opts = arg3 as MiddlewareOptions;
+ 
+-          // A non-function input (an H3 app or any other mountable object) is
+-          // dispatched to `mount()` by `use()`. Wrapping it would hide the
+-          // mountable shape behind a middleware function: the app would never be
+-          // mounted, and the wrapper would throw calling the object as a
+-          // function. Pass it through untouched — the `mount()` override above
+-          // propagates tracing to the nested app.
+-          if (typeof fn !== "function") {
+-            // @ts-expect-error - call not accepting the route signature
+-            return originalUse.call(h3, route, fn, opts);
+-          }
+-
+           // @ts-expect-error - call not accepting the route signature
+           return originalUse.call(h3, route, wrapMiddleware(fn), opts);
+         }
+@@ -134,10 +123,6 @@ export function tracingPlugin(traceOpts?: TracingPluginOptions): H3Plugin {
+         fn = arg1 as Middleware;
+         opts = arg2 as MiddlewareOptions;
+ 
+-        if (typeof fn !== "function") {
+-          return originalUse.call(h3, fn, opts);
+-        }
+-
+         return originalUse.call(h3, wrapMiddleware(fn), opts);
+       };
+     }
+diff --git b/test/tracing.test.ts a/test/tracing.test.ts
+index e07ff5f..dff06d8 100644
+--- b/test/tracing.test.ts
++++ a/test/tracing.test.ts
+@@ -489,34 +489,6 @@ describeMatrix(
+       }
+     });
+ 
+-    it("mounts a nested app passed to `use()`", async () => {
+-      const listener = createTracingListener();
+-
+-      try {
+-        const nestedApp = new H3();
+-        nestedApp.get("/nested", () => "nested response");
+-
+-        // `use()` with an H3 instance mounts it, exactly like `.mount()` does
+-        t.app.use("/api", nestedApp);
+-
+-        const response = await t.fetch("/api/nested");
+-        expect(response.status).toBe(200);
+-        expect(await response.text()).toBe("nested response");
+-
+-        // Wait for tracing events to be processed
+-        await new Promise((resolve) => setTimeout(resolve, 10));
+-
+-        // The nested app's routes are traced like any other mounted app's
+-        const routeEvents = listener.events.filter((e) => e.asyncStart?.data.type === "route");
+-        const nestedRouteEvent = routeEvents.find(
+-          (e) => e.asyncStart?.data.event.url.pathname === "/api/nested",
+-        );
+-        expect(nestedRouteEvent).toBeDefined();
+-      } finally {
+-        listener.cleanup();
+-      }
+-    });
+-
+     it("traces middleware from mounted nested app", async () => {
+       const listener = createTracingListener();
+ 

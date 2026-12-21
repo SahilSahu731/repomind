@@ -1,0 +1,37 @@
+## The CLI and MCP server
+
+They run on your machine and make no network requests: no uploads, no telemetry, no account. Sessions are kept in `.repomind/` inside your repository, which git ignores. The local map is served on `127.0.0.1` only, behind a token that changes on every run, and shows source only for files in the graph.
+
+Your coding agent sends what the tools answer to its own model provider, as it does with any file it reads.
+
+## The website
+
+The short version: **RepoMind doesn't store your source code.** It keeps the map (file paths and which file imports which) and nothing else from the repository. The full legal text is in the [privacy policy](/-/privacy).
+
+## What happens to a repository we map
+
+1. A worker downloads the repository's archive from GitHub into a temporary folder.
+2. The engine reads the import statements. It never runs the code.
+3. The map is saved and the temporary folder is deleted.
+
+The saved map contains file paths, file kinds, line counts, imports, and summary numbers. For public repositories it is public, like the code it comes from.
+
+## Source peek
+
+When you open **Peek at source** in the details panel, your browser fetches the file directly from GitHub. The code doesn't pass through RepoMind's servers.
+
+## How long maps are kept
+
+We keep the latest 5 maps of each repository, plus maps pinned for featured repositories. Older maps are deleted by a daily cleanup. Records of analysis jobs are kept for 30 days.
+
+## Accounts
+
+Signing in with GitHub stores your GitHub id, login, name, avatar URL, and email address if GitHub shares it, plus encrypted GitHub tokens that only our servers can read. You can delete your account from [Settings](/settings): you're signed out at once, and your data is purged within 30 days.
+
+## Analytics
+
+Visitors who aren't signed in are counted without cookies, and we don't record sessions. See the [privacy policy](/-/privacy#analytics) for the details.
+
+## Removing a map
+
+If you own a public repository and don't want RepoMind to map it, ask us (see [Getting help](/-/docs/faq#getting-help)). We block the repository and delete its maps.

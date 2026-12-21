@@ -1,43 +1,47 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-/node_modules
-/.pnp
+# Dependencies
+node_modules/
+.pnpm-store/
+.pnp
 .pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
 
-# testing
-/coverage
+# Build output and caches
+dist/
+dist-dev/
+.next/
+out/
+build/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.zip
 
-# next.js
-/.next/
-/out/
+# Test output
+playwright-report/
+test-results/
+blob-report/
 
-# production
-/build
+# Local data
+.repomind/
+.cache/
 
-# misc
-.DS_Store
+# Environment (commit only the examples)
+.env*
+!.env.example
+
+# Secrets
 *.pem
-/.repomind/
 
-# debug
+# Tooling
+.vercel
+.DS_Store
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
+# Planning docs are kept locally and not versioned
+/roadmap/
 
-# vercel
-.vercel
-
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Local graph artifacts (ARTIFACT_STORE_DIR in dev)
+/.artifacts/

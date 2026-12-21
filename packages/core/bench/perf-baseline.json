@@ -1,0 +1,47 @@
+{
+  "concurrency": 2,
+  "results": [
+    {
+      "size": "small",
+      "repo": "trpc/trpc",
+      "totalMs": 905.2689640000001,
+      "timings": {
+        "discovering": 86.85444299999995,
+        "parsing": 675.315321,
+        "resolving": 66.03992500000004,
+        "building": 31.397474999999986
+      },
+      "files": 1445,
+      "sourceFiles": 699,
+      "peakRssMb": 336.8671875
+    },
+    {
+      "size": "medium",
+      "repo": "microsoft/vscode",
+      "totalMs": 11978.28011,
+      "timings": {
+        "discovering": 556.538582,
+        "parsing": 10177.902680000001,
+        "resolving": 978.6754930000006,
+        "building": 227.32799700000032
+      },
+      "files": 13083,
+      "sourceFiles": 8088,
+      "peakRssMb": 670.921875
+    },
+    {
+      "size": "large",
+      "repo": "vercel/next.js",
+      "totalMs": 8685.685523999999,
+      "timings": {
+        "discovering": 2355.936833,
+        "parsing": 5429.800050000001,
+        "resolving": 467.7249410000004,
+        "building": 271.68100500000037
+      },
+      "files": 27185,
+      "sourceFiles": 9244,
+      "peakRssMb": 693.53515625
+    }
+  ]
+}

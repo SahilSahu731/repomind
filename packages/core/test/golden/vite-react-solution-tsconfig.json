@@ -1,0 +1,52 @@
+{
+  "summary": {
+    "files": 7,
+    "sourceFiles": 3,
+    "edges": 4,
+    "packages": 3,
+    "cycles": 0,
+    "entryPoints": 1,
+    "loc": 12,
+    "languages": {
+      "asset": 1,
+      "css": 1,
+      "ts": 3,
+      "tsx": 2
+    },
+    "frameworks": [
+      "react",
+      "vite"
+    ],
+    "truncated": false
+  },
+  "files": [
+    "src/App.tsx (source, tsx, flags 0)",
+    "src/assets/logo.svg (asset, asset, flags 0)",
+    "src/hooks/useCounter.ts (source, ts, flags 0)",
+    "src/index.css (asset, css, flags 0)",
+    "src/main.tsx (source, tsx, flags 1)",
+    "src/vite-env.d.ts (types, ts, flags 0)",
+    "vite.config.ts (config, ts, flags 0)"
+  ],
+  "edges": [
+    "src/App.tsx -> src/assets/logo.svg [STATIC]",
+    "src/App.tsx -> src/hooks/useCounter.ts [STATIC]",
+    "src/main.tsx -> src/App.tsx [STATIC]",
+    "src/main.tsx -> src/index.css [STATIC|SIDE_EFFECT]"
+  ],
+  "packageEdges": [
+    "src/hooks/useCounter.ts -> react [STATIC]",
+    "src/main.tsx -> react-dom [STATIC]",
+    "vite.config.ts -> vite [STATIC]"
+  ],
+  "workspaces": [],
+  "entryPoints": [
+    "src/main.tsx: vite-html"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

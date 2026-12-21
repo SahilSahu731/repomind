@@ -1,0 +1,29 @@
+# pnpm-monorepo-dist-main
+7 files · 7 source · 16 lines · ts 71%, js 14%, tsx 14% · frameworks: react · 3 workspaces
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: packages/ui, packages/utils
+L1: apps/web
+Standalone (no imports to or from other areas): packages/legacy
+
+## Areas (files, lines, what they import)
+packages/utils — 3 files, 3 lines
+packages/ui — 2 files, 5 lines
+apps/web — 1 file, 7 lines; imports packages/utils (2), packages/ui (1)
+packages/legacy — 1 file, 1 line
+
+## Core files (most imported)
+packages/utils/src/format.ts — 2 importers
+packages/ui/src/Button.tsx — 1 importer
+packages/utils/src/internal/clock.ts — 1 importer
+
+## Entry points
+package-exports: packages/utils/src/format.ts, packages/utils/src/index.ts
+package-main: packages/ui/src/index.ts
+2 files nothing imports (scripts, tests, dead code?)
+
+## Packages (source files importing them)
+@acme/legacy (1)
+@scope/pkg (1)
+react (1)
+zod (1)

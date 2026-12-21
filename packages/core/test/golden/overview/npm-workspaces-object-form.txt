@@ -1,0 +1,20 @@
+# npm-workspaces-object-form
+4 files · 3 source · 5 lines · js 75%, json 25% · 2 workspaces
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: packages/core
+L1: packages/cli
+Standalone (no imports to or from other areas): packages/nameless
+
+## Areas (files, lines, what they import)
+packages/cli — 1 file, 3 lines; imports packages/core (1)
+packages/core — 1 file, 1 line
+packages/nameless — 1 file, 1 line
+
+## Core files (most imported)
+packages/core/index.js — 1 importer
+
+## Entry points
+package-bin: packages/cli/cli.js
+package-main: packages/core/index.js
+1 file nothing imports (scripts, tests, dead code?)

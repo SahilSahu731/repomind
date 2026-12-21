@@ -1,0 +1,171 @@
+/*
+ * Marketing site tokens (home, about, explore, docs, legal, status). The names come from the
+ * old light palette; `.hm-root` below gives them dark values (2026-12-05): black canvas, cream
+ * ink, warm greys, terracotta accent, serif headlines. Keyframes are prefixed `hm-`.
+ */
+@theme inline {
+  --font-hm: var(--font-brand-sans), "Google Sans Flex", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-hm-mono: var(--font-geist-mono), ui-monospace, Menlo, Consolas, monospace;
+}
+
+@theme {
+  --color-ink: #1a0a10;
+  --color-ink-2: #44363b;
+  --color-dim: #6e6468;
+  --color-plum: #2a0f18;
+  --color-plum-2: #3b1a26;
+  --color-line: #ece8e4;
+  --color-line-2: #d9d3cd;
+  --color-mist: #f7f5f3;
+  --color-gold: #c9a04a;
+  --color-gold-2: #e2c27e;
+  --color-gold-ink: #8a6418;
+  /* Dark-site surfaces (2026-12-05): cards and sections, inverse buttons, and text on them. */
+  --color-paper: #0f0e0d;
+  --color-cream: #f3eee6;
+  --color-coal: #1a1612;
+
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-hm-in: hm-in 1s var(--ease-out-expo) both;
+  --animate-hm-marquee: hm-marquee 40s linear infinite;
+  --animate-hm-flow: hm-flow 0.9s linear infinite;
+  --animate-hm-blink: hm-blink 1s steps(1) infinite;
+  --animate-hm-ping: hm-ping 2.2s infinite;
+  --animate-hm-pulse-glow: hm-pulse-glow 2.4s ease-in-out infinite;
+  --animate-hm-float: hm-float 7s ease-in-out infinite;
+
+  @keyframes hm-in { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes hm-marquee { to { transform: translateX(-50%); } }
+  @keyframes hm-flow { to { stroke-dashoffset: -14; } }
+  @keyframes hm-blink { 50% { opacity: 0; } }
+  @keyframes hm-ping {
+    0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+    70%, 100% { box-shadow: 0 0 0 7px rgba(74, 222, 128, 0); }
+  }
+  @keyframes hm-pulse-glow { 50% { opacity: 0.4; transform: scale(1.3); } }
+  @keyframes hm-float { 50% { transform: translateY(-8px); } }
+}
+
+@keyframes hm-bar { from { transform: scaleX(0); } }
+
+/* Scroll reveal: fade and lift. */
+@utility hm-reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+  &[data-in="true"] {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Fine dot texture, as on Nasiko's dark bands. */
+@utility hm-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.09) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+@utility hm-dots-ink {
+  background-image: radial-gradient(rgb(26 10 16 / 0.07) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+@utility hm-pause {
+  &:hover > *,
+  &:focus-within > * {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-root *,
+  .hm-root *::before,
+  .hm-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .hm-root .hm-reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dark, Claude-like: the light names mapped to dark values for every marketing page. */
+.hm-root {
+  --color-ink: #f3eee6;
+  --color-ink-2: #d2cbc0;
+  --color-dim: #a39c92;
+  --color-plum: #b4532f;
+  --color-plum-2: #a04a2a;
+  --color-line: #262321;
+  --color-line-2: #3a3632;
+  --color-mist: #161513;
+  --color-gold: #d97757;
+  --color-gold-2: #e8926f;
+  --color-gold-ink: #eca587;
+  color-scheme: dark;
+}
+/* Headlines in a serif, the way Claude sets them; UI text stays sans. */
+.hm-root :is(h1, h2),
+.auth-root :is(.auth-title, .auth-show-title) {
+  font-family: var(--font-brand-serif), Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+
+/* Landing v3 (2026-12-07): agent-era visuals. */
+@utility hm-aurora {
+  background:
+    radial-gradient(closest-side at 35% 40%, rgb(217 119 87 / 0.28), transparent),
+    radial-gradient(closest-side at 70% 60%, rgb(180 83 47 / 0.22), transparent),
+    radial-gradient(closest-side at 55% 30%, rgb(122 168 240 / 0.1), transparent);
+  animation: hm-aurora 16s ease-in-out infinite alternate;
+}
+@keyframes hm-aurora {
+  to { transform: translate3d(-6%, 4%, 0) rotate(12deg) scale(1.08); }
+}
+
+/* A faint perspective grid floor. */
+@utility hm-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  transform: perspective(900px) rotateX(58deg);
+  transform-origin: bottom;
+}
+
+/* Headline accent: terracotta with a slow light sweep. */
+@utility hm-shine {
+  background: linear-gradient(100deg, #e8926f 0%, #e8926f 40%, #ffd9c4 50%, #e8926f 60%, #e8926f 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: hm-shine 6s ease-in-out infinite;
+}
+@keyframes hm-shine {
+  from { background-position: 100% 0; }
+  to { background-position: -150% 0; }
+}
+
+/* Cards lift and catch a warm edge on hover. */
+@utility hm-card {
+  transition:
+    transform 0.6s var(--ease-out-expo),
+    border-color 0.4s,
+    box-shadow 0.6s var(--ease-out-expo);
+  &:hover {
+    transform: translateY(-4px);
+    border-color: rgb(217 119 87 / 0.35);
+    box-shadow: 0 30px 60px -36px rgb(217 119 87 / 0.45);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hm-root .hm-shine { animation: none; background-position: 0 0; }
+  .hm-root .hm-card:hover { transform: none; }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@repomind/viewer",
+  "version": "0.0.0",
+  "description": "The interactive RepoMind map (React).",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css"
+  ],
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./state": "./src/state.ts",
+    "./links": "./src/links.ts",
+    "./viewer.css": "./src/viewer.css"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "dependencies": {
+    "@repomind/core": "workspace:*",
+    "@repomind/layout": "workspace:*",
+    "@repomind/render": "workspace:*",
+    "@repomind/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@repomind/config": "workspace:*",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19",
+    "eslint": "^9.39.1",
+    "react": "19.2.4",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "react-dom": "19.2.4",
+    "@types/react-dom": "^19",
+    "jsdom": "^31.0.1"
+  }
+}

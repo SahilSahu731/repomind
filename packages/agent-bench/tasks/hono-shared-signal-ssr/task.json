@@ -1,0 +1,14 @@
+{
+  "id": "hono-shared-signal-ssr",
+  "repo": "hono",
+  "kind": "bugfix",
+  "title": "Shared JSX signals leak values between requests on the server",
+  "source": "https://github.com/honojs/hono/commit/346281e8e8bb7bd8b91e39f43d3a3fc17ff045a1",
+  "prompt": "In `hono/jsx`, a signal created outside a component is shared by every request on the server, so a value written to it while handling one request shows up in another request's HTML. Make the server render read such a signal (with `.value`, `.peek()`, as a child, as an attribute, or through a `computed` created outside a component) as the value it was created with. A computed created outside a component must be computed again for each read during a server render. Outside a render the written value is still what you read. When a render ignores a written value, print one `console.warn` per process whose message contains \"written on the server\". Signals created inside a component keep working as they do now.",
+  "check": {
+    "files": {
+      "src/jsx/signal/index.test.tsx": "check/src__jsx__signal__index.test.tsx.txt"
+    },
+    "command": "corepack pnpm exec vp test --run src/jsx/signal/index.test.tsx"
+  }
+}

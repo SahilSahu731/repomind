@@ -1,0 +1,1165 @@
+{
+  "engineCompat": 3,
+  "overall": 0.9994695740545938,
+  "compared": 224348,
+  "agreed": 224229,
+  "repos": [
+    {
+      "deterministic": true,
+      "name": "vercel/commerce",
+      "category": "next-app",
+      "sha": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+      "files": 67,
+      "imports": 210,
+      "compared": 120,
+      "agreed": 120,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 67,
+        "sourceFiles": 64,
+        "edges": 121,
+        "packages": 10,
+        "cycles": 0,
+        "entryPoints": 16
+      },
+      "analyzeMs": 164.54579200000012
+    },
+    {
+      "deterministic": true,
+      "name": "shadcn-ui/taxonomy",
+      "category": "next-app",
+      "sha": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+      "files": 134,
+      "imports": 518,
+      "compared": 270,
+      "agreed": 270,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 134,
+        "sourceFiles": 124,
+        "edges": 276,
+        "packages": 67,
+        "cycles": 0,
+        "entryPoints": 36
+      },
+      "analyzeMs": 170.7769719999999
+    },
+    {
+      "deterministic": true,
+      "name": "alan2207/bulletproof-react",
+      "category": "vite-app",
+      "sha": "9506629ed003a561c6627735480cce4994244bb4",
+      "files": 451,
+      "imports": 1540,
+      "compared": 981,
+      "agreed": 981,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 451,
+        "sourceFiles": 358,
+        "edges": 993,
+        "packages": 53,
+        "cycles": 0,
+        "entryPoints": 50
+      },
+      "analyzeMs": 323.87975900000015
+    },
+    {
+      "deterministic": true,
+      "name": "excalidraw/excalidraw",
+      "category": "vite-app",
+      "sha": "a0d99e7191a5a0c6c08268c7a3742a36bb5c0fe6",
+      "files": 1055,
+      "imports": 5343,
+      "compared": 4349,
+      "agreed": 4349,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 1055,
+        "sourceFiles": 550,
+        "edges": 4170,
+        "packages": 89,
+        "cycles": 7,
+        "entryPoints": 38
+      },
+      "analyzeMs": 762.5914359999997
+    },
+    {
+      "deterministic": true,
+      "name": "trpc/trpc",
+      "category": "pnpm-monorepo",
+      "sha": "07180f3a07094649340d864db9f5cb4a22dfbe7b",
+      "files": 1445,
+      "imports": 5842,
+      "compared": 3471,
+      "agreed": 3471,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 1445,
+        "sourceFiles": 699,
+        "edges": 3590,
+        "packages": 133,
+        "cycles": 0,
+        "entryPoints": 180
+      },
+      "analyzeMs": 789.6726550000003
+    },
+    {
+      "deterministic": true,
+      "name": "vitest-dev/vitest",
+      "category": "pnpm-monorepo",
+      "sha": "c08e4db58db1bfbcdb2f9a46a33ba02b3ea158ad",
+      "files": 2556,
+      "imports": 6996,
+      "compared": 2836,
+      "agreed": 2832,
+      "symlinks": 0,
+      "agreement": 0.998589562764457,
+      "disagreements": [
+        {
+          "from": "packages/browser/context.d.ts",
+          "specifier": "@vitest/browser/internal/vendor-types",
+          "ours": "packages/browser/src/vendor-types.ts",
+          "oracle": "packages/browser/dummy.js"
+        },
+        {
+          "from": "packages/vitest/src/node/environments/serverRunner.ts",
+          "specifier": "#module-evaluator",
+          "ours": null,
+          "oracle": "packages/vitest/src/runtime/moduleRunner/moduleEvaluator.ts"
+        },
+        {
+          "from": "test/e2e/project-references/packages/project-b/src/b.test-d.ts",
+          "specifier": "vitest",
+          "ours": "packages/vitest/index.cjs",
+          "oracle": "packages/vitest/index.d.cts"
+        },
+        {
+          "from": "test/unit/src/wasm/wasm-bindgen-no-cyclic/index.js",
+          "specifier": "./index_bg.wasm",
+          "ours": "test/unit/src/wasm/wasm-bindgen-no-cyclic/index_bg.wasm",
+          "oracle": "test/unit/src/wasm/wasm-bindgen-no-cyclic/index_bg.wasm.d.ts"
+        }
+      ],
+      "summary": {
+        "files": 2556,
+        "sourceFiles": 573,
+        "edges": 4797,
+        "packages": 207,
+        "cycles": 11,
+        "entryPoints": 77
+      },
+      "analyzeMs": 830.5253050000001
+    },
+    {
+      "deterministic": true,
+      "name": "TanStack/query",
+      "category": "pnpm-monorepo",
+      "sha": "e7916a9e2eb695531fe3aa7bc9983e3bc734889a",
+      "files": 2471,
+      "imports": 7283,
+      "compared": 2577,
+      "agreed": 2577,
+      "symlinks": 42,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 2471,
+        "sourceFiles": 1486,
+        "edges": 3861,
+        "packages": 149,
+        "cycles": 0,
+        "entryPoints": 371
+      },
+      "analyzeMs": 1064.2691129999985
+    },
+    {
+      "deterministic": true,
+      "name": "jaredpalmer/formik",
+      "category": "yarn-workspaces",
+      "sha": "91475adbf33579561e580eceea0c031f4ec2e992",
+      "files": 136,
+      "imports": 468,
+      "compared": 173,
+      "agreed": 173,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 136,
+        "sourceFiles": 104,
+        "edges": 211,
+        "packages": 52,
+        "cycles": 1,
+        "entryPoints": 38
+      },
+      "analyzeMs": 192.45560599999953
+    },
+    {
+      "deterministic": true,
+      "name": "npm/cli",
+      "category": "npm-workspaces",
+      "sha": "787f1520fa412e91a5792468f1c7f25b166867a6",
+      "files": 742,
+      "imports": 2433,
+      "compared": 1082,
+      "agreed": 1082,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 742,
+        "sourceFiles": 279,
+        "edges": 1043,
+        "packages": 119,
+        "cycles": 1,
+        "entryPoints": 19
+      },
+      "analyzeMs": 991.1869670000015
+    },
+    {
+      "deterministic": true,
+      "name": "tj/commander.js",
+      "category": "node-cli-cjs",
+      "sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721",
+      "files": 171,
+      "imports": 439,
+      "compared": 178,
+      "agreed": 178,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 171,
+        "sourceFiles": 46,
+        "edges": 177,
+        "packages": 18,
+        "cycles": 0,
+        "entryPoints": 1
+      },
+      "analyzeMs": 185.07213099999717
+    },
+    {
+      "deterministic": true,
+      "name": "expressjs/express",
+      "category": "node-cli-cjs",
+      "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "files": 142,
+      "imports": 405,
+      "compared": 160,
+      "agreed": 160,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 142,
+        "sourceFiles": 50,
+        "edges": 154,
+        "packages": 53,
+        "cycles": 0,
+        "entryPoints": 15
+      },
+      "analyzeMs": 232.34191199999987
+    },
+    {
+      "deterministic": true,
+      "name": "sindresorhus/ky",
+      "category": "library-exports",
+      "sha": "3541888878c4d303a8bc2ad61815f4e048f55a5d",
+      "files": 98,
+      "imports": 311,
+      "compared": 190,
+      "agreed": 190,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 98,
+        "sourceFiles": 52,
+        "edges": 182,
+        "packages": 18,
+        "cycles": 0,
+        "entryPoints": 21
+      },
+      "analyzeMs": 202.1513840000007
+    },
+    {
+      "deterministic": true,
+      "name": "colinhacks/zod",
+      "category": "library-exports",
+      "sha": "d40c329910436e528d3c26cb1b9179e05abebf05",
+      "files": 528,
+      "imports": 1473,
+      "compared": 908,
+      "agreed": 908,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 528,
+        "sourceFiles": 312,
+        "edges": 968,
+        "packages": 60,
+        "cycles": 1,
+        "entryPoints": 129
+      },
+      "analyzeMs": 562.3051610000002
+    },
+    {
+      "deterministic": true,
+      "name": "honojs/hono",
+      "category": "library-exports",
+      "sha": "717dc17cb80bff270ddc557614fe3c3e1b916a1f",
+      "files": 457,
+      "imports": 1432,
+      "compared": 1193,
+      "agreed": 1193,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 457,
+        "sourceFiles": 279,
+        "edges": 1043,
+        "packages": 52,
+        "cycles": 4,
+        "entryPoints": 84
+      },
+      "analyzeMs": 426.5084360000001
+    },
+    {
+      "deterministic": true,
+      "name": "t3-oss/create-t3-app",
+      "category": "paths-aliases",
+      "sha": "4709861f7e67a15564c0460c13e7b4b6cfcae40d",
+      "files": 183,
+      "imports": 596,
+      "compared": 120,
+      "agreed": 120,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 183,
+        "sourceFiles": 171,
+        "edges": 120,
+        "packages": 61,
+        "cycles": 0,
+        "entryPoints": 6
+      },
+      "analyzeMs": 199.94661300000007
+    },
+    {
+      "deterministic": true,
+      "name": "shadcn-ui/ui",
+      "category": "paths-aliases",
+      "sha": "0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4",
+      "files": 4476,
+      "imports": 22063,
+      "compared": 10034,
+      "agreed": 10032,
+      "symlinks": 0,
+      "agreement": 0.9998006776958341,
+      "disagreements": [
+        {
+          "from": "apps/v4/scripts/build-test-app.mts",
+          "specifier": "@/registry/bases",
+          "ours": null,
+          "oracle": "apps/v4/registry/bases.ts"
+        },
+        {
+          "from": "apps/v4/scripts/build-test-app.mts",
+          "specifier": "@/registry/styles",
+          "ours": null,
+          "oracle": "apps/v4/registry/styles.tsx"
+        }
+      ],
+      "summary": {
+        "files": 4476,
+        "sourceFiles": 3979,
+        "edges": 10444,
+        "packages": 170,
+        "cycles": 6,
+        "entryPoints": 133
+      },
+      "analyzeMs": 1121.5709370000004
+    },
+    {
+      "deterministic": true,
+      "name": "axios/axios",
+      "category": "mixed-js-ts",
+      "sha": "a1383048173f3f790a3ec5d35dccad653b241bd4",
+      "files": 291,
+      "imports": 881,
+      "compared": 403,
+      "agreed": 403,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 291,
+        "sourceFiles": 95,
+        "edges": 463,
+        "packages": 56,
+        "cycles": 0,
+        "entryPoints": 8
+      },
+      "analyzeMs": 266.42840199999773
+    },
+    {
+      "deterministic": true,
+      "name": "nodejs/undici",
+      "category": "mixed-js-ts",
+      "sha": "2bcc4b81828a45b257e870ae00fa851eda9579fd",
+      "files": 755,
+      "imports": 3563,
+      "compared": 1456,
+      "agreed": 1456,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 755,
+        "sourceFiles": 176,
+        "edges": 1379,
+        "packages": 58,
+        "cycles": 2,
+        "entryPoints": 50
+      },
+      "analyzeMs": 663.1537199999984
+    },
+    {
+      "deterministic": true,
+      "name": "microsoft/vscode",
+      "category": "large",
+      "sha": "6d819674258f6de6e5c918cc58e8ebc1664e91df",
+      "files": 16991,
+      "imports": 187996,
+      "compared": 175628,
+      "agreed": 175628,
+      "symlinks": 0,
+      "agreement": 1,
+      "disagreements": [],
+      "summary": {
+        "files": 16991,
+        "sourceFiles": 10834,
+        "edges": 176359,
+        "packages": 288,
+        "cycles": 138,
+        "entryPoints": 181
+      },
+      "analyzeMs": 8969.452245
+    },
+    {
+      "deterministic": true,
+      "name": "vercel/next.js",
+      "category": "large",
+      "sha": "fd0e5c285ba34dd2819c742ed1da5aa156d3e00f",
+      "files": 27185,
+      "imports": 40673,
+      "compared": 18219,
+      "agreed": 18106,
+      "symlinks": 1,
+      "agreement": 0.9937976837367584,
+      "disagreements": [
+        {
+          "from": "examples/with-webassembly/app/api/edge/route.ts",
+          "specifier": "../../../add.wasm",
+          "ours": "examples/with-webassembly/add.wasm",
+          "oracle": "examples/with-webassembly/add.wasm.d.ts"
+        },
+        {
+          "from": "examples/with-webassembly/components/RustComponent.tsx",
+          "specifier": "../add.wasm",
+          "ours": "examples/with-webassembly/add.wasm",
+          "oracle": "examples/with-webassembly/add.wasm.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/default/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/false/navigation-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/false/prefetch-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/false/session-data-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/false/static-params-without-suspense/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/navigation/navigation-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/navigation/prefetch-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/navigation/session-data-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/navigation/static-params-without-suspense/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/prefetch/navigation-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/prefetch/prefetch-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/prefetch/session-data-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/prefetch/static-params-without-suspense/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/shell/navigation-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/shell/prefetch-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/shell/session-data-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/ensure-static/shell/static-params-without-suspense/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-navigation-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-non-shell-cache/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-prefetch-without-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-runtime-params/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-runtime-searchparams/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-static-with-gsp-metadata/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/invalid-static-with-gsp/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-navigation-with-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-non-prerenderable-cache/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-non-shell-cache/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-prefetch-with-suspense/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-session-only/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-session-with-dynamic/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/(default)/valid-use-cache-instant-false/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/with-root-param/[lang]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/shells/with-root-param/[lang]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/blocking-attribution/runtime-then-runtime/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/blocking-attribution/session-then-dynamic/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/excluded-caches/invalid-non-prefetchable-cache/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/invalid-dynamic-viewport-in-blocking-inside-static/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/invalid-dynamic-viewport-in-runtime/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/invalid-runtime-viewport-in-static/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/valid-dynamic-metadata-in-runtime/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/valid-dynamic-viewport-in-blocking/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/valid-runtime-metadata-in-static/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/head/valid-runtime-viewport-in-runtime/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/non-app-shell/invalid-unguarded-non-prerenderable-cache/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/non-app-shell/valid-unguarded-navigation/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/non-app-shell/valid-unguarded-non-shell-cache/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/non-app-shell/valid-unguarded-prefetch/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/non-app-shell/valid-unguarded-static-params/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/static/valid-client-params/[slug]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/static/valid-client-search-params/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/app/suspense-in-root/sync-io/sync-io-after-cache-with-cookie-input/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/instant-validation/next.config.ts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/next-config-ts-native-mts/import-from-node-modules/next.config.mts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/next-config-ts-native-ts/import-from-node-modules/next.config.ts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/next-config-ts/import-from-node-modules/next.config.ts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/self-importing-package-monorepo/app/page.jsx",
+          "specifier": "next-app",
+          "ours": null,
+          "oracle": "test/e2e/app-dir/self-importing-package-monorepo/index.js"
+        },
+        {
+          "from": "test/e2e/app-dir/self-importing-package-monorepo/internal-pkg/src/index.js",
+          "specifier": "internal-pkg/env",
+          "ours": null,
+          "oracle": "test/e2e/app-dir/self-importing-package-monorepo/internal-pkg/src/env.js"
+        },
+        {
+          "from": "test/e2e/app-dir/self-importing-package/internal-pkg/src/index.js",
+          "specifier": "internal-pkg/env",
+          "ours": null,
+          "oracle": "test/e2e/app-dir/self-importing-package/internal-pkg/src/env.js"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(dynamic)/generate-metadata/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(dynamic)/generate-viewport-resume/params-used/[color]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(dynamic)/generate-viewport-resume/params-used/[color]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/canonical/[slug]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/canonical/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/nested/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/nested/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/params-unused/[slug]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/params-unused/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/params-used/[slug]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-metadata-resume/params-used/[slug]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-viewport-resume/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-viewport-resume/params-unused/[color]/layout.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/app/(partially-static)/generate-viewport-resume/params-unused/[color]/page.tsx",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/app-dir/use-cache/pages/api/revalidate.ts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/e2e/import-assertion/pages/es.js",
+          "specifier": "../data",
+          "ours": "test/e2e/import-assertion/data",
+          "oracle": "test/e2e/import-assertion/data.d.ts"
+        },
+        {
+          "from": "test/e2e/import-assertion/pages/ts.ts",
+          "specifier": "../data",
+          "ours": "test/e2e/import-assertion/data",
+          "oracle": "test/e2e/import-assertion/data.d.ts"
+        },
+        {
+          "from": "test/e2e/import-attributes/pages/es.js",
+          "specifier": "../data",
+          "ours": "test/e2e/import-attributes/data",
+          "oracle": "test/e2e/import-attributes/data.d.ts"
+        },
+        {
+          "from": "test/e2e/import-attributes/pages/ts.ts",
+          "specifier": "../data",
+          "ours": "test/e2e/import-attributes/data",
+          "oracle": "test/e2e/import-attributes/data.d.ts"
+        },
+        {
+          "from": "test/production/adapter-pages-api-runtime/adapter-pages-api-runtime.test.ts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/production/adapter-pages-api-runtime/pages/api/hello.ts",
+          "specifier": "next",
+          "ours": "packages/next/src/server/next.ts",
+          "oracle": "packages/next/index.d.ts"
+        },
+        {
+          "from": "test/production/app-dir/symbolic-links/src/app/directory-symlink-chain/page.tsx",
+          "specifier": "../../symlinked-package-chain/serialization",
+          "ours": null,
+          "oracle": "test/production/app-dir/symbolic-links/src/symlinked-package-chain/serialization.js"
+        },
+        {
+          "from": "test/production/app-dir/symbolic-links/src/app/directory-symlink/page.tsx",
+          "specifier": "../../symlinked-package/serialization",
+          "ours": null,
+          "oracle": "test/production/app-dir/symbolic-links/src/symlinked-package/serialization.js"
+        },
+        {
+          "from": "test/production/jsconfig-empty/jsconfig-empty.test.ts",
+          "specifier": "e2e-utils",
+          "ours": null,
+          "oracle": "test/lib/e2e-utils/index.ts"
+        },
+        {
+          "from": "test/production/jsconfig/jsconfig.test.ts",
+          "specifier": "e2e-utils",
+          "ours": null,
+          "oracle": "test/lib/e2e-utils/index.ts"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/index.js",
+          "specifier": "./folder1",
+          "ours": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder1/exports.js",
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder1/index.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/index.js",
+          "specifier": "./folder1",
+          "ours": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder1/exports.js",
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder1/index.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/index.js",
+          "specifier": "./folder2",
+          "ours": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder2/exports.js",
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder2/main.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/index.js",
+          "specifier": "./folder2",
+          "ours": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder2/exports.js",
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/no-exports-field-in-folder/input/folder2/main.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/self-reference/input/index.js",
+          "specifier": "self-reference/env",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/self-reference/input/env-entry.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/subpath-imports/input/index.js",
+          "specifier": "#conditional",
+          "ours": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/subpath-imports/input/import.mjs",
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/subpath-imports/input/require.cjs"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/subpath-imports/input/index.js",
+          "specifier": "#conditional",
+          "ours": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/subpath-imports/input/import.mjs",
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/resolving/subpath-imports/input/require.cjs"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/typescript/tsconfig-extends-relative-dir/input/imports.ts",
+          "specifier": "foo",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/typescript/tsconfig-extends-relative-dir/input/prop.ts"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tests/tests/execution/turbopack/typescript/tsconfig-extends-relative-dir/input/imports.ts",
+          "specifier": "@/foo",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tests/tests/execution/turbopack/typescript/tsconfig-extends-relative-dir/input/foo.ts"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/integration/ts-paths/fail/sub-infix-sep.ts",
+          "specifier": "@/sub/@",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/integration/ts-paths/fixtures/sub-infix-sep/sub.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/integration/ts-paths/fail/sub-infix.ts",
+          "specifier": "@sub@",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/integration/ts-paths/fixtures/sub-infix/sub.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/exports-nomodule/input.js",
+          "specifier": "x",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/exports-nomodule/node.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/exports-wildcard/input.js",
+          "specifier": "y/no",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/exports-wildcard/node.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/file-folder-slash/input.js",
+          "specifier": "./file-folder/",
+          "ours": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/file-folder-slash/file-folder.js",
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/file-folder-slash/file-folder/index.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/imports-module-sync/input.js",
+          "specifier": "#internal",
+          "ours": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/imports-module-sync/internal-import.js",
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/imports-module-sync/internal-default.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-catchall/input.js",
+          "specifier": "test-pkg-sync-catchall/feature",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-catchall/fallback/feature.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs-node20/input.js",
+          "specifier": "test-pkg-sync-cjs-node20",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs-node20/fallback.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs-node20/module-sync-condition-cjs/input.js",
+          "specifier": "test-pkg-sync-cjs",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs-node20/module-sync-condition-cjs/fallback.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs-subpath/input.js",
+          "specifier": "test-pkg-sync-cjs-subpath/_/helper",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs-subpath/cjs/helper.cjs"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs/input.js",
+          "specifier": "test-pkg-sync-cjs",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-cjs/fallback.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es-default/input.js",
+          "specifier": "test-pkg-sync-es",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es-default/require.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es-nested/input.js",
+          "specifier": "test-pkg-sync-es",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es-nested/fallback.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es-node20/input.js",
+          "specifier": "test-pkg-sync-es",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es-node20/fallback.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es/input.js",
+          "specifier": "test-pkg-sync-es",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/module-sync-condition-es/fallback.js"
+        },
+        {
+          "from": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/self-reference-module-sync/input.js",
+          "specifier": "test-self-sync",
+          "ours": null,
+          "oracle": "turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/self-reference-module-sync/default.js"
+        }
+      ],
+      "summary": {
+        "files": 27185,
+        "sourceFiles": 9244,
+        "edges": 25339,
+        "packages": 1088,
+        "cycles": 74,
+        "entryPoints": 194
+      },
+      "analyzeMs": 7552.463605000012
+    }
+  ]
+}

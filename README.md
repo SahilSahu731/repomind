@@ -1,57 +1,135 @@
 # RepoMind
 
-RepoMind analyzes public GitHub repositories and turns their structure, dependencies, entry points, technology choices, and contribution signals into a navigable engineering report.
+The exact import graph of your JavaScript or TypeScript repository, for your AI coding agent and for you.
 
-## Local development
+RepoMind parses the real import statements. No AI guesses anything, so the same code always gives the same graph. On a benchmark of 20 open-source repositories it agrees with the TypeScript compiler on 99.95% of imports (`pnpm bench:accuracy` reproduces it).
 
-1. Use Node.js 22 and install the locked dependencies with `npm ci`.
-2. Copy `.env.example` to `.env.local` on a fresh checkout. For sign-in, set your GitHub credentials and generate independent random values for `NEXTAUTH_SECRET` and `SERVER_ENCRYPTION_KEY`.
-3. Run `npm run dev` and open `http://localhost:3000`. The default development settings store data in `.repomind/` and process analysis jobs inline. The public demo also works with the example settings.
+## Try it
 
-## Try the public demo
+You need Node.js 22.5 or later. Run this inside any repository:
 
-Open `/demo` to explore RepoMind without signing in or spending credits. Choose Northstar Storefront or Fieldnotes, inspect the dependency map, search and read source snippets, follow the reading checklist, and download a Markdown report. The demo uses curated fictional fixtures in `src/lib/demo/projects.ts`; it does not clone repositories, call the analysis API, or create an account. `/demo?project=fieldnotes` opens the second example directly.
-
-## GitHub sign-in setup
-
-Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` from the same GitHub OAuth App or GitHub App. Configure its authorization callback as `<NEXTAUTH_URL>/api/auth/callback/github` (for local development: `http://localhost:3000/api/auth/callback/github`). Open the app using the configured origin so its OAuth state cookie is available on the callback. GitHub App installation credentials are needed separately for connected repository access; they are not required to explore the demo. See [GitHub’s callback URL documentation](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-user-authorization-callback-url).
-
-## Browser extension
-
-RepoMind includes a Manifest V3 Chrome extension in `extension/`. Install its dependencies with `npm ci --prefix extension`. Build it with `npm run extension:build`, or run `npm run extension:dev` alongside the local website for watch-mode development. Load `extension/dist` for production or `extension/dist-dev` for localhost testing from Chrome's **Load unpacked** screen.
-
-The extension uses a short-lived encrypted bearer token issued after website sign-in. Set a dedicated `EXTENSION_TOKEN_SECRET` and add the exact published extension origin to `EXTENSION_ALLOWED_ORIGINS` before deploying. See `extension/README.md` for the complete build, load, and smoke-test workflow.
-
-## Production architecture
-
-Deploy the following together.
-
-- Build the Next.js web application with `npm run build` and run it with `npm start`.
-- Apply `supabase/schema.sql` to the Supabase project before starting the web and worker processes. Existing deployments need the updated schema for job creation, cancellation, report storage, and credit deductions.
-- Run `NODE_ENV=production npm run worker` as a separate long-running process. Set `ANALYSIS_EXECUTION_MODE=bullmq` and point both processes at the same TCP Redis instance and Supabase database. They also need the same GitHub App credentials and server encryption key for connected repositories.
-- Give the worker Git, outbound network access, and writable temporary storage. Set `GEMINI_API_KEY` to enable AI-generated explanations. Repository analysis can also generate a report from the source structure alone.
-
-Upstash is also optional for the first release. Without it, RepoMind applies a bounded in-memory rate limiter suitable for one application instance. Configure Upstash before adding multiple web instances because memory limits are not shared across processes.
-
-## Security and operations
-
-- Never expose `NEXTAUTH_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, Redis credentials, Gemini keys, or Sentry credentials to client code.
-- Set `NEXTAUTH_URL` and `NEXT_PUBLIC_SITE_URL` to the canonical HTTPS origin.
-- Set `EXTENSION_ALLOWED_ORIGINS` to exact comma-separated extension origins. Wildcards are not accepted.
-- API requests use Upstash when configured and otherwise fall back to per-instance memory limits.
-- Sentry error monitoring is enabled only in production when its DSNs are configured. Default personal-information collection and session replay are disabled.
-- The application intentionally contains no placeholder analytics collector. Add a reviewed, consent-aware analytics provider only when there is a real measurement requirement.
-
-## Release checks
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run extension:build
-npm run extension:verify
-npm audit --omit=dev
+```sh
+npx repomind
 ```
 
-After deployment, open `/status` to check database connectivity and the worker heartbeat. Test GitHub sign-in, a complete repository analysis, credit deduction, report persistence, invalid-repository handling, and the published extension against your deployment.
+It opens a map of the repository in your browser and keeps it current while you edit. Everything runs on your machine: no account, no network calls, no telemetry.
+
+## Give it to your coding agent
+
+```sh
+npx repomind init
+```
+
+This sets up the MCP server for Claude Code, Cursor and VS Code. Your agent can then:
+
+- ask what depends on a file **before** it changes it;
+- look for an existing function before it writes another copy;
+- check what it changed before it finishes: new import cycles, broken imports, imports against the layering, copied functions and unused new files, each with how to fix it.
+
+Add `--hooks` and Claude Code gets those problems back right after the edit that caused them. `npx repomind live` shows you the same session as it happens.
+
+## Check pull requests
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- uses: SahilSahu731/repomind/action@main
+```
+
+The check fails when a branch adds an import cycle or a broken import, and marks the line. See [action/README.md](action/README.md).
+
+## More commands
+
+```sh
+npx repomind diff main                      # what changed structurally since main
+npx repomind diff main --format markdown    # the same with a Mermaid diagram, for a pull request
+npx repomind export --out map.svg           # or .png, .mmd, .dot, .json
+npx repomind dupes                          # near-copies of the same function
+npx repomind --help
+```
+
+The [CLI README](packages/cli/README.md) covers every command. To use the engine in your own tool, see [@repomind/core](packages/core/README.md).
+
+## What it can't do
+
+- It reads JavaScript and TypeScript, including JSX. It does not parse other languages, nor imports inside `.vue` and `.svelte` files.
+- It follows imports. Wiring that isn't an import, such as dependency injection by string or a computed `import(name)`, is reported as something it can't follow.
+- We haven't published results on how much it helps agents. The [benchmark](packages/agent-bench/README.md) that measures this is in the repository, so you can run it yourself.
+
+## How this repository is organized
+
+```
+packages/
+  cli/          repomind: the command line, MCP server and local map (published)
+  core/         @repomind/core: discover, parse, resolve, graph, queries (published)
+  layout/       @repomind/layout: folder aggregation and ELK layout (published)
+  render/       @repomind/render: SVG, Mermaid, DOT, PNG, badges (published)
+  live/         File watching, sessions, the MCP tools and the local server
+  app/          The local map that the CLI serves (Vite)
+  viewer/       The React map component
+  ui/           Design tokens and React primitives
+  agent-bench/  Benchmark: coding agents with and without RepoMind
+  db/ storage/ github/   Server-only parts of the website
+  config/       Shared tsconfig, ESLint and Prettier settings
+apps/
+  web/          The website (Next.js): maps of public GitHub repositories
+  worker/       Fetches repositories and runs the engine for the website
+  extension/    Browser extension
+action/         GitHub Action for pull requests
+```
+
+ESLint enforces the boundaries: nothing imports from `apps/*`, browser packages never import server-only ones, and `@repomind/core` depends on no other package here.
+
+## Develop
+
+Node.js 22 (`.nvmrc`) and pnpm 10 through Corepack:
+
+```sh
+corepack enable
+pnpm install
+pnpm check            # lint, typecheck, test and build everything
+```
+
+To work on the CLI, run `pnpm turbo run build --filter=repomind`, then `node packages/cli/dist/cli.js`.
+
+To run the website:
+
+```sh
+cp apps/web/.env.example apps/web/.env.local   # fill in GitHub OAuth credentials
+pnpm dev:app                                    # http://localhost:3000 and the worker
+```
+
+Maps are built by the worker, so run it alongside the web app: with only the web app running, a
+new map waits in the queue forever. Copy `apps/worker/.env.example` to `apps/worker/.env.local`
+and set `DATABASE_DIRECT_URL`. For storage, either start MinIO (`docker compose -f
+docker-compose.dev.yml up -d`) or, without Docker, set the same absolute `ARTIFACT_STORE_DIR`
+(for example `$PWD/.artifacts`) in both `apps/web/.env.local` and `apps/worker/.env.local`;
+graphs are then kept on disk and served by the web app (development only).
+
+## Common commands
+
+| Command                                  | What it does                                                      |
+| ---------------------------------------- | ----------------------------------------------------------------- |
+| `pnpm check`                             | Lint, typecheck, test, and build everything (run before every PR) |
+| `pnpm dev`                               | Run every app in dev mode                                         |
+| `pnpm dev:app`                           | Run the web app and the worker (what you need to map repos)       |
+| `pnpm --filter web dev`                  | Run only the web app                                              |
+| `pnpm --filter @repomind/worker dev`     | Run the worker                                                    |
+| `pnpm test`                              | All Vitest projects                                               |
+| `pnpm --filter web e2e`                  | Playwright end-to-end tests of the website                        |
+| `pnpm --filter repomind e2e`             | Browser tests of the local map (build the CLI first)              |
+| `pnpm analyze <path>`                    | Analyze a local folder and write `graph.json`                     |
+| `pnpm analyze --github owner/repo[@ref]` | Analyze a public GitHub repository                                |
+| `pnpm bench:accuracy`                    | 20-repo accuracy benchmark against the TypeScript compiler        |
+| `pnpm bench:perf`                        | Engine performance benchmark                                      |
+| `pnpm changeset`                         | Record a change to a published package                            |
+| `pnpm format`                            | Prettier                                                          |
+
+## Contributing
+
+Bug reports, wrong edges and pull requests are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md); [docs/good-first-issues](docs/good-first-issues/README.md) has ten small tasks with clear steps. Report security problems [privately](SECURITY.md).
+
+## License
+
+Everything is [MIT](LICENSE), except the website and its worker (`apps/web`, `apps/worker`), which are [AGPL-3.0](apps/web/LICENSE). You can use the CLI, the MCP server and the packages anywhere. If you run a modified copy of the website for others, you must share its source.

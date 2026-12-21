@@ -1,0 +1,43 @@
+.lx > .lx-skip { position: fixed; }
+.lx > .lx-skip { z-index: 100; }
+
+/* ── Hero gradient mesh ── */
+.lx-mesh {
+  position: absolute; top: -10%; left: 50%; width: min(1280px, 100%); height: 720px; transform: translateX(-50%);
+  filter: blur(90px); pointer-events: none; opacity: calc(0.55 - var(--scroll, 0) * 0.5);
+}
+.lx-mesh-blob { position: absolute; border-radius: 50%; will-change: transform; }
+.lx-mesh-blob.is-1 { top: 6%; left: 6%; width: 520px; height: 380px; background: linear-gradient(135deg, #0070f3, #52a8ff); animation: lx-drift-1 20s ease-in-out infinite alternate; }
+.lx-mesh-blob.is-2 { top: 18%; right: 4%; width: 480px; height: 400px; background: linear-gradient(135deg, #ff7a50, #ff3d6e); animation: lx-drift-2 24s ease-in-out infinite alternate; }
+.lx-mesh-blob.is-3 { top: 42%; left: 34%; width: 420px; height: 300px; background: linear-gradient(135deg, #6d5dfc, #52a8ff); opacity: 0.7; animation: lx-drift-3 18s ease-in-out infinite alternate; }
+@keyframes lx-drift-1 { 50% { transform: translate(60px, -30px) scale(1.12); } 100% { transform: translate(-30px, 50px) scale(0.92); } }
+@keyframes lx-drift-2 { 50% { transform: translate(-70px, 40px) scale(1.08); } 100% { transform: translate(30px, -40px) scale(1.15); } }
+@keyframes lx-drift-3 { 50% { transform: translate(-50px, -40px) scale(1.2); } 100% { transform: translate(70px, 20px) scale(0.9); } }
+
+/* Hero content drifts up and fades a little as you leave it. */
+.lx-motion .lx-hero-head { transform: translate3d(0, calc(var(--scroll, 0) * -60px), 0); opacity: calc(1 - var(--scroll, 0) * 0.6); }
+
+/* ── Pointer glow borders ── */
+[data-glow]::after {
+  content: ""; position: absolute; inset: -1px; z-index: 3; pointer-events: none; border-radius: inherit; padding: 1px;
+  background: radial-gradient(320px circle at var(--gx, -400px) var(--gy, -400px), rgb(255 255 255 / 0.5), rgb(82 168 255 / 0.25) 35%, transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0; transition: opacity 0.4s;
+}
+[data-glow]:hover::after { opacity: 1; }
+
+/* ── Magnetic buttons ── */
+[data-magnet] { transition: translate 0.35s var(--ease), transform 0.4s var(--ease), background-color 0.3s, color 0.3s, border-color 0.3s; }
+
+/* ── Conic border that orbits the primary CTA ── */
+@property --lx-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.lx-btn-orbit { border-color: transparent; background: linear-gradient(var(--ink), var(--ink)) padding-box, conic-gradient(from var(--lx-angle), #52a8ff, #ff7a50, #ff3d6e, #52a8ff) border-box; animation: lx-orbit 4s linear infinite; box-shadow: 0 0 40px -8px rgb(82 168 255 / 0.5); }
+@keyframes lx-orbit { to { --lx-angle: 360deg; } }
+
+/* ── Scramble text keeps its width steady while decoding ── */
+[data-scramble] { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lx-mesh-blob, .lx-chip-inner, .lx-btn-orbit { animation: none; }
+}

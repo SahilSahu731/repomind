@@ -1,0 +1,17 @@
+{
+  "id": "unstorage-sibling-prefixes",
+  "repo": "unstorage",
+  "kind": "bugfix",
+  "title": "Drivers list keys of sibling prefixes",
+  "source": "https://github.com/unjs/unstorage/commit/a81c4c1c1182c6b06372222d0996e489265edf2a",
+  "prompt": "Some remote drivers pass the base to the provider as a plain string prefix, so listing or clearing base `app` also returns or deletes the keys of `apple`. This affects cloudflare-kv-binding, cloudflare-kv-http, cloudflare-r2-binding and vercel-blob, both for the `base` option of the driver and for the base passed to `getKeys` and `clear`. Fix all four by ending the prefix with the separator the provider uses (no prefix when there is no base). In cloudflare-kv-http, `clear` also ignores the base it receives: make it clear only keys under that base.",
+  "check": {
+    "files": {
+      "test/drivers/cloudflare-kv-binding.test.ts": "check/test__drivers__cloudflare-kv-binding.test.ts.txt",
+      "test/drivers/cloudflare-kv-http.test.ts": "check/test__drivers__cloudflare-kv-http.test.ts.txt",
+      "test/drivers/cloudflare-r2-binding.test.ts": "check/test__drivers__cloudflare-r2-binding.test.ts.txt",
+      "test/drivers/vercel-blob.test.ts": "check/test__drivers__vercel-blob.test.ts.txt"
+    },
+    "command": "corepack pnpm exec vitest run test/drivers/cloudflare-kv-binding.test.ts test/drivers/cloudflare-kv-http.test.ts test/drivers/cloudflare-r2-binding.test.ts test/drivers/vercel-blob.test.ts"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "ws-cli",
+  "bin": "cli.js",
+  "dependencies": {
+    "ws-core": "*"
+  }
+}

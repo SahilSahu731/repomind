@@ -1,0 +1,23 @@
+# vite-react-solution-tsconfig
+7 files · 3 source · 12 lines · ts 43%, tsx 29%, css 14% · frameworks: react, vite
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: src/hooks
+L1: src (top level)
+Standalone (no imports to or from other areas): (root)
+
+## Areas (files, lines, what they import)
+src (top level) — 3 files, 8 lines; imports src/hooks (1)
+(root) — 1 file, 2 lines
+src/hooks — 1 file, 2 lines
+
+## Core files (most imported)
+src/App.tsx — 1 importer
+src/hooks/useCounter.ts — 1 importer
+
+## Entry points
+vite-html: src/main.tsx
+
+## Packages (source files importing them)
+react (1)
+react-dom (1)

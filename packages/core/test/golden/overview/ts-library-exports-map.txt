@@ -1,0 +1,18 @@
+# ts-library-exports-map
+7 files · 7 source · 13 lines · ts 100%
+
+## Layers (bottom → top; each imports only from layers below it)
+Standalone (no imports to or from other areas): src (top level), src/utils
+
+## Areas (files, lines, what they import)
+src (top level) — 5 files, 11 lines
+src/utils — 2 files, 2 lines
+
+## Core files (most imported)
+src/types.ts — 3 importers
+src/a.ts — 2 importers
+src/b.ts — 2 importers
+src/utils/clamp.ts — 1 importer
+
+## Entry points
+package-exports: src/index.ts, src/utils/index.ts

@@ -1,0 +1,14 @@
+{
+  "id": "remeda-shallow-equal-maps",
+  "repo": "remeda",
+  "kind": "bugfix",
+  "title": "isShallowEqual treats different Maps as equal",
+  "source": "https://github.com/remeda/remeda/commit/b979262801004ff32efbd5254c7351804d115259",
+  "prompt": "`isShallowEqual(new Map([[\"a\", undefined]]), new Map([[\"b\", undefined]]))` returns `true`, although the two Maps have different keys. Fix it.",
+  "check": {
+    "files": {
+      "packages/remeda/src/isShallowEqual.test.ts": "check/packages__remeda__src__isShallowEqual.test.ts.txt"
+    },
+    "command": "cd packages/remeda && npx vitest run --project runtime src/isShallowEqual.test.ts"
+  }
+}

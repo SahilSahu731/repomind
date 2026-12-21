@@ -1,0 +1,217 @@
+diff --git a/docs/2.drivers/fs.md b/docs/2.drivers/fs.md
+index e6b019a..feadc83 100644
+--- a/docs/2.drivers/fs.md
++++ b/docs/2.drivers/fs.md
+@@ -33,6 +33,7 @@ const storage = createStorage({
+ - `ignore`: Glob patterns ignored by watching and key listing.
+ - `readOnly`: Disables write and removal operations.
+ - `noClear`: Disables clearing.
++- `atomic`: Write items atomically (see [below](#atomic-writes)). Disabled by default.
+ - `watchOptions`: Additional [chokidar](https://github.com/paulmillr/chokidar) options.
+ - `lib`: An imported `chokidar` module or a function that returns it.
+ 
+@@ -55,3 +56,30 @@ const storage = createStorage({
+ - `ignore`: Optional callback `(path: string) => boolean`.
+ - `readOnly`: Disables write and removal operations.
+ - `noClear`: Disables clearing.
++- `atomic`: Write items atomically (see [below](#atomic-writes)). Disabled by default.
++
++## Atomic writes
++
++By default items are written directly to their destination file. A reader that opens a key while it
++is being written can therefore observe a partially written value, and a failed write can leave a
++truncated file behind.
++
++Enabling `atomic` writes each item to a temporary file in the same directory and renames it over the
++destination, so readers only ever see the complete previous or the complete new value:
++
++```js
++const storage = createStorage({
++  driver: fsDriver({ base: "./tmp", atomic: true }),
++});
++```
++
++It is opt-in because renaming replaces the destination file rather than updating it in place:
++
++- Ownership, ACLs and extended attributes are not carried over (the file mode is).
++- A key that is a symbolic link is replaced by a regular file instead of being written through.
++- Hard links to a key stop tracking it after the next write.
++- Small writes are around twice as slow. Large writes are unaffected or slightly faster.
++- On Windows, writing a key that another process is holding open can fail with `EPERM`.
++
++Atomic writes protect against interleaved readers, not against power loss: the data is not flushed
++to disk before the rename.
+diff --git a/src/drivers/fs-lite.ts b/src/drivers/fs-lite.ts
+index 68ef245..5a142f3 100644
+--- a/src/drivers/fs-lite.ts
++++ b/src/drivers/fs-lite.ts
+@@ -8,6 +8,18 @@ export interface FSStorageOptions {
+   ignore?: (path: string) => boolean;
+   readOnly?: boolean;
+   noClear?: boolean;
++
++  /**
++   * Write each item to a temporary file and rename it over the destination, so that concurrent
++   * readers never observe a partially written file.
++   *
++   * Renaming replaces the destination inode. The file mode is preserved, but ownership, ACLs and
++   * extended attributes are not, symbolic links are replaced instead of written through, and hard
++   * links to the destination stop tracking it. Small writes are also around twice as slow.
++   *
++   * @default false
++   */
++  atomic?: boolean;
+ }
+ 
+ const PATH_TRAVERSE_RE = /\.\.:|\.\.$/;
+@@ -56,13 +68,13 @@ const driver: DriverFactory<FSStorageOptions> = (opts = {}) => {
+       if (opts.readOnly) {
+         return;
+       }
+-      return writeFile(r(key), value, "utf8");
++      return writeFile(r(key), value, "utf8", opts.atomic);
+     },
+     setItemRaw(key, value) {
+       if (opts.readOnly) {
+         return;
+       }
+-      return writeFile(r(key), value);
++      return writeFile(r(key), value, undefined, opts.atomic);
+     },
+     removeItem(key) {
+       if (opts.readOnly) {
+diff --git a/src/drivers/fs.ts b/src/drivers/fs.ts
+index be51cea..fa3d917 100644
+--- a/src/drivers/fs.ts
++++ b/src/drivers/fs.ts
+@@ -16,6 +16,7 @@ import {
+   rmRecursive,
+   unlink,
+   ensuredir,
++  isTmpFile,
+ } from "./utils/node-fs.ts";
+ 
+ export interface FSStorageOptions {
+@@ -25,6 +26,18 @@ export interface FSStorageOptions {
+   noClear?: boolean;
+   watchOptions?: ChokidarOptions;
+ 
++  /**
++   * Write each item to a temporary file and rename it over the destination, so that concurrent
++   * readers never observe a partially written file.
++   *
++   * Renaming replaces the destination inode. The file mode is preserved, but ownership, ACLs and
++   * extended attributes are not, symbolic links are replaced instead of written through, and hard
++   * links to the destination stop tracking it. Small writes are also around twice as slow.
++   *
++   * @default false
++   */
++  atomic?: boolean;
++
+   /**
+    * Optionally provide the [`chokidar`](https://www.npmjs.com/package/chokidar) library
+    * to avoid dynamically importing it.
+@@ -104,13 +117,13 @@ const driver: DriverFactory<FSStorageOptions> = (userOptions = {}) => {
+       if (userOptions.readOnly) {
+         return;
+       }
+-      return writeFile(r(key), value, "utf8");
++      return writeFile(r(key), value, "utf8", userOptions.atomic);
+     },
+     setItemRaw(key, value) {
+       if (userOptions.readOnly) {
+         return;
+       }
+-      return writeFile(r(key), value);
++      return writeFile(r(key), value, undefined, userOptions.atomic);
+     },
+     removeItem(key) {
+       if (userOptions.readOnly) {
+@@ -155,7 +168,8 @@ const driver: DriverFactory<FSStorageOptions> = (userOptions = {}) => {
+         } else {
+           watchOptions.ignored = [watchOptions.ignored];
+         }
+-        watchOptions.ignored.push(ignore);
++        // Never surface in-progress atomic writes as key events.
++        watchOptions.ignored.push(ignore, (path: string) => isTmpFile(path));
+         _watcher = watch(base, watchOptions)
+           .on("ready", () => {
+             resolve();
+diff --git a/src/drivers/utils/node-fs.ts b/src/drivers/utils/node-fs.ts
+index 7f031af..d739ff2 100644
+--- a/src/drivers/utils/node-fs.ts
++++ b/src/drivers/utils/node-fs.ts
+@@ -1,5 +1,6 @@
+ import { Dirent, existsSync, promises as fsPromises } from "node:fs";
+-import { resolve, dirname } from "node:path";
++import { resolve, dirname, join, basename } from "node:path";
++import { randomUUID } from "node:crypto";
+ 
+ function ignoreNotfound(err: any) {
+   return err.code === "ENOENT" || err.code === "EISDIR" ? null : err;
+@@ -9,14 +10,54 @@ function ignoreExists(err: any) {
+   return err.code === "EEXIST" ? null : err;
+ }
+ 
++// Temp files are written next to their destination (rename is only atomic within a single
++// filesystem) using a fixed-length name, so that long keys cannot overflow NAME_MAX.
++const TMP_FILE_PREFIX = ".unstorage-tmp-";
++const TMP_FILE_RE = /^\.unstorage-tmp-[\da-z-]+$/;
++const _tmpFileId = `${process.pid.toString(36)}-${randomUUID().slice(0, 8)}-`;
++let _tmpFileCounter = 0;
++
++/** Whether a path is an in-progress atomic write and should be hidden from consumers. */
++export function isTmpFile(path: string): boolean {
++  return TMP_FILE_RE.test(basename(path));
++}
++
+ type WriteFileData = Parameters<typeof fsPromises.writeFile>[1];
+ export async function writeFile(
+   path: string,
+   data: WriteFileData,
+   encoding?: BufferEncoding,
++  atomic?: boolean,
+ ): Promise<void> {
+-  await ensuredir(dirname(path));
+-  return fsPromises.writeFile(path, data, encoding);
++  const dir = dirname(path);
++  await ensuredir(dir);
++  if (!atomic) {
++    return fsPromises.writeFile(path, data, encoding);
++  }
++  const tmp = join(dir, TMP_FILE_PREFIX + _tmpFileId + (_tmpFileCounter++).toString(36));
++  try {
++    // Renaming replaces the destination inode, so carry over its permissions to avoid silently
++    // widening or narrowing access on overwrite.
++    const [, destMode] = await Promise.all([
++      fsPromises.writeFile(tmp, data, encoding),
++      fsPromises
++        .stat(path)
++        .then((s) => s.mode & 0o7777)
++        .catch((error) => {
++          if (error.code === "ENOENT") {
++            return undefined;
++          }
++          throw error;
++        }),
++    ]);
++    if (destMode !== undefined) {
++      await fsPromises.chmod(tmp, destMode);
++    }
++    await fsPromises.rename(tmp, path);
++  } catch (error) {
++    await fsPromises.unlink(tmp).catch(() => {});
++    throw error;
++  }
+ }
+ 
+ export function readFile(path: string, encoding?: BufferEncoding): Promise<string | Buffer | null> {
+@@ -69,7 +110,7 @@ export async function readdirRecursive(
+           files.push(...dirFiles.map((f) => entry.name + "/" + f));
+         }
+       } else {
+-        if (!(ignore && ignore(entryPath))) {
++        if (!(ignore && ignore(entryPath)) && !TMP_FILE_RE.test(entry.name)) {
+           files.push(entry.name);
+         }
+       }

@@ -1,0 +1,17 @@
+# Docker build context for apps/worker/Dockerfile (built from the repo root).
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+**/scratch
+**/test-results
+**/playwright-report
+.git
+.github
+.cache
+.repomind
+roadmap
+**/.env*
+!**/.env.example
+*.pem

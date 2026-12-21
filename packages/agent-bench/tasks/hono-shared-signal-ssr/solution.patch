@@ -1,0 +1,99 @@
+diff --git a/src/jsx/base.ts b/src/jsx/base.ts
+index 16d10af..bd73cc8 100644
+--- a/src/jsx/base.ts
++++ b/src/jsx/base.ts
+@@ -45,6 +45,8 @@ export type SignalLike<T = unknown> = {
+   readonly [SIGNAL]: true
+ }
+ type SignalChild = SignalLike<string | number | boolean | null | undefined>
++const readSignal = <T>(signal: SignalLike<T>): T =>
++  signalHook.r ? signalHook.r(() => signal.value) : signal.value
+ type WithSignal<T> = {
+   [K in keyof T]: K extends 'children' | 'ref' | 'dangerouslySetInnerHTML' | `on${string}`
+     ? T[K]
+@@ -255,7 +257,7 @@ const childrenToStringToBuffer = (children: Child[], buffer: StringBufferWithCal
+     } else if (Array.isArray(child)) {
+       childrenToStringToBuffer(child, buffer)
+     } else if ((child as SignalLike)[SIGNAL]) {
+-      childrenToStringToBuffer([(child as SignalLike<Child>).value], buffer)
++      childrenToStringToBuffer([readSignal(child as SignalLike<Child>)], buffer)
+     }
+   }
+ }
+@@ -352,7 +354,7 @@ export class JSXNode implements HtmlEscaped {
+         continue
+       }
+       if (typeof v === 'object' && v !== null && v[SIGNAL]) {
+-        v = v.value
++        v = readSignal(v)
+       }
+       if (key === 'children') {
+         // skip children
+diff --git a/src/jsx/signal/index.ts b/src/jsx/signal/index.ts
+index cd2cff5..fb978c9 100644
+--- a/src/jsx/signal/index.ts
++++ b/src/jsx/signal/index.ts
+@@ -184,10 +184,30 @@ const createSubscribe =
+     })
+   }
+ 
++// A signal created outside a component is shared by all requests on the server. The server render
++// reads it as it was created.
++let hasWarned = false
++const warnSharedWrite = (): void => {
++  if (!hasWarned) {
++    hasWarned = true
++    console.warn(
++      'A signal created outside a component was written on the server. The server render ignores ' +
++        'the written value, because the signal is shared by all requests. Write to it only in the browser.'
++    )
++  }
++}
++
+ const createSignal = <T>(initialValue: T): Signal<T> => {
+   let value = initialValue
+   const reactive: Reactive = { v: 0, s: new Set() }
++  const shared = !isServerRender
+   const read = () => {
++    if (shared && isServerRender) {
++      if (reactive.v) {
++        warnSharedWrite()
++      }
++      return initialValue
++    }
+     track(reactive)
+     return value
+   }
+@@ -204,7 +224,7 @@ const createSignal = <T>(initialValue: T): Signal<T> => {
+         notify(reactive)
+       }
+     },
+-    peek: () => value,
++    peek: () => (shared && isServerRender ? initialValue : value),
+     subscribe: createSubscribe(read),
+   }
+ }
+@@ -254,7 +274,11 @@ const createComputed = <T>(fn: () => T): ReadonlySignal<T> => {
+       checkedAt = globalVersion
+     },
+   }
++  const shared = !isServerRender
+   const read = () => {
++    if (shared && isServerRender) {
++      return fn()
++    }
+     reactive.r!()
+     track(reactive)
+     if (state === 3) {
+@@ -391,6 +415,11 @@ signalHook.r = (fn) => {
+  * unmounted. `signal()`, `computed()` and `effect()` have to be called in the same order in every
+  * render, so do not call them in a condition or a loop. It throws if the order changes.
+  *
++ * A signal created outside a component is shared by all requests on the server. So the server
++ * render reads it as it was created, and ignores a value written to it. Write to it only in the
++ * browser. A signal created after `await` in an async component is treated in the same way, so
++ * create it before `await`.
++ *
+  * @experimental
+  * `signal` is an experimental feature.
+  * The behavior in a component might be changed.

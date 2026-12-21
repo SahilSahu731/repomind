@@ -1,0 +1,35 @@
+{
+  "name": "@repomind/app",
+  "version": "0.0.0",
+  "description": "The standalone RepoMind map: a static build of the viewer, served by `repomind live` (live map) or opened on a graph.json.",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "vite build && node scripts/check-size.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@repomind/core": "workspace:*",
+    "@repomind/layout": "workspace:*",
+    "@repomind/ui": "workspace:*",
+    "@repomind/viewer": "workspace:*",
+    "elkjs": "^0.12.2",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@repomind/config": "workspace:*",
+    "@types/node": "^22.19.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^4.4.1",
+    "eslint": "^9.39.1",
+    "jsdom": "^31.0.1",
+    "typescript": "~5.9.3",
+    "vite": "^6.3.0",
+    "vitest": "^5.1.2"
+  }
+}

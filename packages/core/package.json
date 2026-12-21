@@ -1,0 +1,80 @@
+{
+  "name": "@repomind/core",
+  "version": "0.0.0",
+  "description": "The RepoMind engine: turns a folder of JS/TS code into an exact, deterministic dependency graph.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SahilSahu731/repomind.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "dist",
+    "schema",
+    "docs",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./graph": {
+      "types": "./dist/graph.d.ts",
+      "import": "./dist/graph.js"
+    },
+    "./schema/graph-v1.json": "./schema/graph-v1.json",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup && tsx scripts/gen-schema.ts",
+    "dev": "tsup --watch",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "analyze": "tsx scripts/analyze.ts",
+    "bench:accuracy": "tsx bench/accuracy.ts",
+    "bench:perf": "tsx bench/perf.ts",
+    "bench:live": "tsx bench/live.ts",
+    "test:perf": "REPOMIND_PERF_STRICT=1 vitest run -t \"under\""
+  },
+  "devDependencies": {
+    "@repomind/config": "workspace:*",
+    "@types/node": "^22.19.0",
+    "@types/picomatch": "^4.0.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.39.1",
+    "globals": "^17.14.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ignore": "^7.0.5",
+    "oxc-parser": "0.160.0",
+    "picomatch": "^4.0.3",
+    "yaml": "^2.8.1",
+    "zod": "^4.6.7"
+  },
+  "keywords": [
+    "dependency-graph",
+    "imports",
+    "typescript",
+    "javascript",
+    "architecture",
+    "monorepo"
+  ]
+}

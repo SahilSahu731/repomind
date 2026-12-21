@@ -1,0 +1,13 @@
+{
+  "id": "remeda-rename-call-style",
+  "repo": "remeda",
+  "kind": "refactor",
+  "title": "Rename a widely used internal module",
+  "prompt": "In `packages/remeda`, rename the internal module `src/internal/purryByArity.ts` to `src/internal/callStyle.ts`, together with its `.test.ts` and `.test-d.ts` files, and update every import. Keep the names it exports. `purryWithLazyByArity` is another module and keeps its name. Do not leave anything at the old paths.",
+  "check": {
+    "files": {
+      "agent-bench-verify.mjs": "check/agent-bench-verify.mjs.txt"
+    },
+    "command": "node agent-bench-verify.mjs && cd packages/remeda && npx tsc --project tsconfig.source.json && npx vitest run --project runtime"
+  }
+}

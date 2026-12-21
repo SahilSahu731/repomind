@@ -1,0 +1,64 @@
+{
+  "summary": {
+    "files": 12,
+    "sourceFiles": 9,
+    "edges": 10,
+    "packages": 1,
+    "cycles": 0,
+    "entryPoints": 1,
+    "loc": 28,
+    "languages": {
+      "js": 1,
+      "jsx": 1,
+      "ts": 10
+    },
+    "frameworks": [],
+    "truncated": false
+  },
+  "files": [
+    "src/__generated__/schema.ts (generated, ts, flags 0)",
+    "src/aliased.ts (source, ts, flags 0)",
+    "src/broken.ts (source, ts, flags 4)",
+    "src/gen.ts (generated, ts, flags 0)",
+    "src/globals.d.ts (types, ts, flags 0)",
+    "src/job.ts (source, ts, flags 0)",
+    "src/lazy.jsx (source, jsx, flags 0)",
+    "src/polyfill.js (source, js, flags 0)",
+    "src/queue.ts (source, ts, flags 0)",
+    "src/tpl.ts (source, ts, flags 0)",
+    "src/types-only.ts (source, ts, flags 0)",
+    "src/worker.ts (source, ts, flags 1)"
+  ],
+  "edges": [
+    "src/broken.ts -> src/job.ts [STATIC]",
+    "src/queue.ts -> src/job.ts [STATIC|TYPE_ONLY]",
+    "src/worker.ts -> src/aliased.ts [DYNAMIC]",
+    "src/worker.ts -> src/globals.d.ts [STATIC|TYPE_ONLY]",
+    "src/worker.ts -> src/job.ts [STATIC|TYPE_ONLY]",
+    "src/worker.ts -> src/lazy.jsx [DYNAMIC]",
+    "src/worker.ts -> src/polyfill.js [STATIC|SIDE_EFFECT]",
+    "src/worker.ts -> src/queue.ts [STATIC]",
+    "src/worker.ts -> src/tpl.ts [DYNAMIC]",
+    "src/worker.ts -> src/types-only.ts [STATIC|TYPE_ONLY]"
+  ],
+  "packageEdges": [
+    "src/worker.ts -> node:fs [REQUIRE]"
+  ],
+  "workspaces": [],
+  "entryPoints": [
+    "src/worker.ts: config-entry"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [
+      "src/worker.ts: import(`./locale/${n}`) (DYNAMIC_EXPRESSION)",
+      "src/worker.ts: import.meta.glob(\"./plugins/*.ts\") (UNSUPPORTED_PATTERN)"
+    ],
+    "skipped": [],
+    "totals": {
+      "DYNAMIC_EXPRESSION": 1,
+      "PARSE_ERROR": 1,
+      "UNSUPPORTED_PATTERN": 1
+    }
+  }
+}

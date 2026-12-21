@@ -1,0 +1,65 @@
+{
+  "name": "repomind",
+  "version": "0.0.0",
+  "description": "Give your AI coding agent the exact import graph of your repository: an MCP server, a live map, and structural reports of what changed.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SahilSahu731/repomind.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "repomind": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=22.5"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "keywords": [
+    "mcp",
+    "ai",
+    "coding-agent",
+    "claude-code",
+    "cursor",
+    "dependency-graph",
+    "typescript",
+    "javascript",
+    "imports"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@parcel/watcher": "^2.6.0",
+    "@repomind/core": "workspace:*",
+    "@repomind/layout": "workspace:*",
+    "@repomind/render": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@repomind/app": "workspace:*",
+    "@repomind/config": "workspace:*",
+    "@repomind/live": "workspace:*",
+    "@types/node": "^22.19.0",
+    "eslint": "^9.39.1",
+    "tsup": "^8.5.0",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

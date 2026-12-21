@@ -1,0 +1,14 @@
+{
+  "id": "h3-static-preconditions",
+  "repo": "h3",
+  "kind": "feature",
+  "title": "Support If-Match and If-Unmodified-Since in serveStatic",
+  "source": "https://github.com/unjs/h3/commit/ba0c72ae74ba9012d76a5dd6aca39fc4ba602609",
+  "prompt": "`serveStatic` supports `If-None-Match` and `If-Modified-Since` but not `If-Match` and `If-Unmodified-Since`. Add both, following RFC 9110 section 13: they are checked before the other two, and a failed check gives status 412. `If-Match` uses strong comparison (a weak etag never matches) and `*` always matches. `If-Unmodified-Since` is ignored when `If-Match` is present, when the file has no modification time, or when the value is not a valid HTTP-date. Accept the three HTTP-date formats of RFC 9110 (IMF-fixdate, RFC 850 and asctime), and ignore anything else, including ISO dates and impossible dates such as 31 February.",
+  "check": {
+    "files": {
+      "test/static.test.ts": "check/test__static.test.ts.txt"
+    },
+    "command": "corepack pnpm@11.28.6 exec vitest --run test/static.test.ts"
+  }
+}

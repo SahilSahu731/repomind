@@ -1,0 +1,69 @@
+{
+  "summary": {
+    "files": 7,
+    "sourceFiles": 7,
+    "edges": 5,
+    "packages": 4,
+    "cycles": 0,
+    "entryPoints": 5,
+    "loc": 16,
+    "languages": {
+      "js": 1,
+      "ts": 5,
+      "tsx": 1
+    },
+    "frameworks": [
+      "react"
+    ],
+    "truncated": false
+  },
+  "files": [
+    "apps/web/src/index.ts (source, ts, flags 1, ws 0)",
+    "packages/legacy/index.js (source, js, flags 1)",
+    "packages/ui/src/Button.tsx (source, tsx, flags 0, ws 1)",
+    "packages/ui/src/index.ts (source, ts, flags 3, ws 1)",
+    "packages/utils/src/format.ts (source, ts, flags 1, ws 2)",
+    "packages/utils/src/index.ts (source, ts, flags 3, ws 2)",
+    "packages/utils/src/internal/clock.ts (source, ts, flags 0, ws 2)"
+  ],
+  "edges": [
+    "apps/web/src/index.ts -> packages/ui/src/index.ts [STATIC]",
+    "apps/web/src/index.ts -> packages/utils/src/format.ts [STATIC]",
+    "apps/web/src/index.ts -> packages/utils/src/internal/clock.ts [STATIC]",
+    "packages/ui/src/index.ts -> packages/ui/src/Button.tsx [STATIC|REEXPORT]",
+    "packages/utils/src/index.ts -> packages/utils/src/format.ts [STATIC|REEXPORT]"
+  ],
+  "packageEdges": [
+    "apps/web/src/index.ts -> @acme/legacy [STATIC]",
+    "apps/web/src/index.ts -> @scope/pkg [STATIC]",
+    "apps/web/src/index.ts -> zod [STATIC]",
+    "packages/ui/src/Button.tsx -> react [STATIC]"
+  ],
+  "workspaces": [
+    {
+      "name": "@acme/web",
+      "dir": "apps/web"
+    },
+    {
+      "name": "@acme/ui",
+      "dir": "packages/ui"
+    },
+    {
+      "name": "@acme/utils",
+      "dir": "packages/utils"
+    }
+  ],
+  "entryPoints": [
+    "apps/web/src/index.ts: no-dependents",
+    "packages/legacy/index.js: no-dependents",
+    "packages/ui/src/index.ts: package-main",
+    "packages/utils/src/format.ts: package-exports",
+    "packages/utils/src/index.ts: package-exports"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

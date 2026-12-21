@@ -1,0 +1,10 @@
+{
+  "owner": "repomind-test",
+  "repo": "does-not-exist-4242",
+  "prefixes": [
+    "HEAD"
+  ],
+  "status": 401,
+  "recordedAt": "2026-12-01",
+  "body": "UmVwb3NpdG9yeSBub3QgZm91bmQu"
+}

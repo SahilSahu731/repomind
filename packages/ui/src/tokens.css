@@ -1,0 +1,81 @@
+/* RepoMind design tokens: the source of truth (roadmap 02 §15). Apps map these in Tailwind `@theme`. */
+
+:root,
+.rm-light {
+  /* White canvas, warm ink, warm hairlines, terracotta accent (dark: the same accent on black). */
+  --rm-bg: #FFFFFF;         --rm-bg-subtle: #F7F5F3;
+  --rm-surface: #FFFFFF;    --rm-surface-raised: #FFFFFF;  --rm-surface-sunken: #F5F3F0;
+  --rm-border: #ECE8E4;     --rm-border-strong: #D9D3CD;
+  --rm-text: #1A0A10;       --rm-text-2: #44363B;  --rm-text-muted: #6E6468;  --rm-text-inverse: #FFFFFF;
+  --rm-accent: #C6613F;     --rm-accent-strong: #A9502F;  --rm-accent-text: #A9502F;  --rm-accent-subtle: #F8E9E1;  --rm-on-accent: #FFFFFF;
+  --rm-gold: #C9A04A;       --rm-plum: #2A0F18;
+  --rm-success: #2F7D4F;    --rm-warning: #8F5B00;  --rm-danger: #C23B3B;  --rm-info: #2F5FB3;
+  --rm-edge: rgb(26 10 16 / .26);  --rm-edge-strong: rgb(26 10 16 / .58);
+  --rm-dep-out: #C6613F;    --rm-dep-in: #3E6CC4;   --rm-cycle: #C23B3B;
+  --rm-added: #2F8F5B;      --rm-removed: #9C9399;  --rm-changed: #B7791F;  --rm-external: #6E6468;
+  --rm-dur-instant: 80ms;   --rm-dur-fast: 150ms;   --rm-dur-base: 220ms;  --rm-dur-slow: 320ms;  --rm-dur-slower: 600ms;
+  --rm-ease-out: cubic-bezier(.2, .7, .2, 1);  --rm-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+
+  /* Folder group palette (02 §3.2) */
+  --rm-group-1: #C6613F; --rm-group-2: #5E7F4E; --rm-group-3: #3E7CB1; --rm-group-4: #8A5A9E;
+  --rm-group-5: #9A7412; --rm-group-6: #2F8378; --rm-group-7: #B04A68; --rm-group-8: #5F6875;
+  --rm-group-tint: 14%;
+
+  /* Radius, shadow, z-index (02 §5) */
+  --rm-radius-xs: 4px; --rm-radius-sm: 8px; --rm-radius-md: 12px; --rm-radius-lg: 20px; --rm-radius-xl: 24px; --rm-radius-2xl: 28px;
+  --rm-shadow-sm: 0 1px 2px rgb(26 10 16 / .05);
+  --rm-shadow-md: 0 1px 2px rgb(26 10 16 / .04), 0 8px 24px -8px rgb(26 10 16 / .12);
+  --rm-shadow-lg: 0 2px 4px rgb(26 10 16 / .04), 0 24px 60px -16px rgb(26 10 16 / .22);
+  --rm-z-sticky: 10; --rm-z-header: 40; --rm-z-dropdown: 50; --rm-z-overlay: 60; --rm-z-dialog: 70; --rm-z-toast: 80; --rm-z-tooltip: 90;
+
+  --rm-font-sans: var(--font-brand-sans, "Google Sans Flex"), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rm-font-serif: var(--rm-font-sans); /* One family everywhere (Premium Framed Dark). */
+  --rm-font-mono: var(--font-geist-mono, "Geist Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+/* App surfaces (the map page) are dark unless the visitor explicitly chose light. */
+:root:not([data-theme="light"]) .rm-dark-default {
+  --rm-bg: #111110;         --rm-bg-subtle: #090908;
+  --rm-surface: #1B1A18;    --rm-surface-raised: #222120;  --rm-surface-sunken: #090908;
+  --rm-border: rgb(255 255 255 / .06);  --rm-border-strong: rgb(255 255 255 / .11);
+  --rm-text: #F6F4EE;       --rm-text-2: #DEDBD2;  --rm-text-muted: #A6A39A;  --rm-text-inverse: #141413;
+  --rm-accent: #C96442;     --rm-accent-strong: #D97757;  --rm-accent-text: #E8A084;  --rm-accent-subtle: #2B1D17;  --rm-on-accent: #FFFFFF;
+  --rm-gold: #E5A93C;       --rm-plum: #F6F4EE;
+  --rm-success: #5FBF8A;    --rm-warning: #E5A93C;  --rm-danger: #F0866D;  --rm-info: #5B9CF0;
+  --rm-edge: rgb(246 244 238 / .22);  --rm-edge-strong: rgb(246 244 238 / .56);
+  --rm-dep-out: #E8A084;    --rm-dep-in: #9CC3F7;   --rm-cycle: #F0866D;
+  --rm-added: #5FBF8A;      --rm-removed: #6E6B64;  --rm-changed: #E5A93C;  --rm-external: #A6A39A;
+  --rm-group-1: #C96442; --rm-group-2: #5FBF8A; --rm-group-3: #5B9CF0; --rm-group-4: #9B85F2;
+  --rm-group-5: #E5A93C; --rm-group-6: #7EC2B2; --rm-group-7: #EC7B9A; --rm-group-8: #A6A39A;
+  --rm-group-tint: 20%;
+  --rm-shadow-sm: inset 0 1px 0 #ffffff0f, 0 1px 1px #00000066; --rm-shadow-md: inset 0 1px 0 #ffffff0f, 0 1px 1px #00000066, 0 4px 10px -4px #00000059, 0 22px 44px -24px #000000bf; --rm-shadow-lg: inset 0 1px 0 #ffffff14, 0 12px 28px -12px #000000b3, 0 40px 90px -24px #000000f2;
+  color-scheme: dark;
+}
+
+/* "System" theme: the dark values when the OS asks for dark and no explicit light choice was made. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --rm-bg: #111110;         --rm-bg-subtle: #090908;
+    --rm-surface: #1B1A18;    --rm-surface-raised: #222120;  --rm-surface-sunken: #090908;
+    --rm-border: rgb(255 255 255 / .06);  --rm-border-strong: rgb(255 255 255 / .11);
+    --rm-text: #F6F4EE;       --rm-text-2: #DEDBD2;  --rm-text-muted: #A6A39A;  --rm-text-inverse: #141413;
+    --rm-accent: #C96442;     --rm-accent-strong: #D97757;  --rm-accent-text: #E8A084;  --rm-accent-subtle: #2B1D17;  --rm-on-accent: #FFFFFF;
+    --rm-gold: #E5A93C;       --rm-plum: #F6F4EE;
+    --rm-success: #5FBF8A;    --rm-warning: #E5A93C;  --rm-danger: #F0866D;  --rm-info: #5B9CF0;
+    --rm-edge: rgb(246 244 238 / .22);  --rm-edge-strong: rgb(246 244 238 / .56);
+    --rm-dep-out: #E8A084;    --rm-dep-in: #9CC3F7;   --rm-cycle: #F0866D;
+    --rm-added: #5FBF8A;      --rm-removed: #6E6B64;  --rm-changed: #E5A93C;  --rm-external: #A6A39A;
+    --rm-group-1: #C96442; --rm-group-2: #5FBF8A; --rm-group-3: #5B9CF0; --rm-group-4: #9B85F2;
+    --rm-group-5: #E5A93C; --rm-group-6: #7EC2B2; --rm-group-7: #EC7B9A; --rm-group-8: #A6A39A;
+    --rm-group-tint: 20%;
+    --rm-shadow-sm: inset 0 1px 0 #ffffff0f, 0 1px 1px #00000066; --rm-shadow-md: inset 0 1px 0 #ffffff0f, 0 1px 1px #00000066, 0 4px 10px -4px #00000059, 0 22px 44px -24px #000000bf; --rm-shadow-lg: inset 0 1px 0 #ffffff14, 0 12px 28px -12px #000000b3, 0 40px 90px -24px #000000f2;
+    color-scheme: dark;
+  }
+}
+
+/* Reduced motion: durations drop to zero except short opacity fades (02 §7). */
+@media (prefers-reduced-motion: reduce) {
+  :root { --rm-dur-instant: 0ms; --rm-dur-fast: 0ms; --rm-dur-base: 0ms; --rm-dur-slow: 0ms; --rm-dur-slower: 0ms; --rm-dur-fade: 120ms; }
+}

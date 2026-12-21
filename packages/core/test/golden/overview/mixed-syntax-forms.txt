@@ -1,0 +1,24 @@
+# mixed-syntax-forms
+12 files · 9 source · 28 lines · ts 83%, js 8%, jsx 8%
+
+## Layers (bottom → top; each imports only from layers below it)
+Standalone (no imports to or from other areas): src (top level), src/__generated__
+
+## Areas (files, lines, what they import)
+src (top level) — 11 files, 27 lines
+src/__generated__ — 1 file, 1 line
+
+## Core files (most imported)
+src/job.ts — 3 importers
+src/aliased.ts — 1 importer
+src/lazy.jsx — 1 importer
+src/polyfill.js — 1 importer
+src/queue.ts — 1 importer
+src/tpl.ts — 1 importer
+src/types-only.ts — 1 importer
+
+## Entry points
+config-entry: src/worker.ts
+
+## Packages (source files importing them)
+node built-ins: fs

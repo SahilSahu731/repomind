@@ -1,0 +1,13 @@
+{
+  "id": "remeda-move-lazy-evaluator",
+  "repo": "remeda",
+  "kind": "refactor",
+  "title": "Move the lazy evaluator types",
+  "prompt": "In `packages/remeda`, `src/internal/lazyEvaluator.ts` only has types, so it belongs with the other internal types. Move it to `src/internal/types/LazyEvaluator.ts` (that folder names files after the type) and update everything that imports it, tests included. Do not leave a file at the old path. Nothing else may change.",
+  "check": {
+    "files": {
+      "agent-bench-verify.mjs": "check/agent-bench-verify.mjs.txt"
+    },
+    "command": "node agent-bench-verify.mjs && cd packages/remeda && npx tsc --project tsconfig.source.json && npx vitest run --project runtime"
+  }
+}

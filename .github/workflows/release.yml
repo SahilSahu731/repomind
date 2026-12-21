@@ -1,0 +1,51 @@
+name: Release
+
+# RM-1810 / RM-1301: Changesets opens a "Version packages" PR; merging it publishes to npm with
+# trusted publishing (OIDC, no long-lived token) and provenance. Pre-releases: run
+# `pnpm changeset pre enter next` on main first; versions then publish under the `next` dist-tag.
+# Before the first run, configure each package as a trusted publisher on npmjs.com
+# (repository + this workflow file name).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # version commits and tags
+      pull-requests: write # the "Version packages" PR
+      id-token: write # npm trusted publishing and provenance
+    env:
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@^11.5.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo run lint typecheck test --filter=@repomind/core --filter=@repomind/live --filter=repomind
+      - uses: changesets/action@v1
+        with:
+          version: pnpm version-packages
+          publish: pnpm release
+          title: "Version packages"
+          commit: "chore: version packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NPM_CONFIG_PROVENANCE: "true"

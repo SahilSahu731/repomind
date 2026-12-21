@@ -1,0 +1,53 @@
+{
+  "summary": {
+    "files": 6,
+    "sourceFiles": 5,
+    "edges": 6,
+    "packages": 2,
+    "cycles": 0,
+    "entryPoints": 3,
+    "loc": 14,
+    "languages": {
+      "js": 5,
+      "json": 1
+    },
+    "frameworks": [],
+    "truncated": false
+  },
+  "files": [
+    "bin/cli.js (source, js, flags 1)",
+    "bin/dev.js (source, js, flags 1)",
+    "lib/index.js (source, js, flags 1)",
+    "lib/run.js (source, js, flags 0)",
+    "lib/templates/default.json (asset, json, flags 0)",
+    "lib/util.js (source, js, flags 0)"
+  ],
+  "edges": [
+    "bin/cli.js -> lib/run.js [REQUIRE]",
+    "bin/dev.js -> lib/run.js [REQUIRE]",
+    "lib/index.js -> lib/run.js [REQUIRE]",
+    "lib/index.js -> lib/util.js [REQUIRE]",
+    "lib/run.js -> lib/templates/default.json [REQUIRE]",
+    "lib/run.js -> lib/util.js [REQUIRE]"
+  ],
+  "packageEdges": [
+    "lib/run.js -> node:fs [REQUIRE]",
+    "lib/run.js -> node:path [REQUIRE]"
+  ],
+  "workspaces": [],
+  "entryPoints": [
+    "bin/cli.js: package-bin",
+    "bin/dev.js: package-bin",
+    "lib/index.js: package-main"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [
+      "lib/run.js: require(process.env.PLUGIN) (DYNAMIC_EXPRESSION)"
+    ],
+    "skipped": [],
+    "totals": {
+      "DYNAMIC_EXPRESSION": 1
+    }
+  }
+}

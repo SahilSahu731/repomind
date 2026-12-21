@@ -1,0 +1,67 @@
+{
+  "name": "@repomind/render",
+  "version": "0.0.0",
+  "description": "Static renderers for RepoMind graphs: SVG, Mermaid, DOT, PNG, and badges.",
+  "type": "module",
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SahilSahu731/repomind.git",
+    "directory": "packages/render"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./png": {
+      "types": "./dist/png.d.ts",
+      "import": "./dist/png.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "diagram": "tsx scripts/diagram.ts"
+  },
+  "dependencies": {
+    "@repomind/core": "workspace:*",
+    "@repomind/layout": "workspace:*",
+    "@resvg/resvg-js": "^2.6.2"
+  },
+  "devDependencies": {
+    "@repomind/config": "workspace:*",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.19.0",
+    "@types/pngjs": "^6.0.5",
+    "badge-maker": "^6.0.0",
+    "eslint": "^9.39.1",
+    "globals": "^17.14.0",
+    "jsdom": "^31.0.1",
+    "mermaid": "^11.17.2",
+    "pngjs": "^7.0.0",
+    "tsup": "^8.5.0",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2",
+    "tsx": "^4.23.15"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

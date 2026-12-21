@@ -1,0 +1,9 @@
+{
+  "extends": "@repomind/config/tsconfig/node.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler"
+  },
+  "include": ["src", "test", "scripts", "*.ts"],
+  "exclude": ["dist", "node_modules"]
+}

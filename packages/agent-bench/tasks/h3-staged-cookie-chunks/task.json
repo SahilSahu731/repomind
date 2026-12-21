@@ -1,0 +1,15 @@
+{
+  "id": "h3-staged-cookie-chunks",
+  "repo": "h3",
+  "kind": "bugfix",
+  "title": "Chunked cookies leave stale chunks behind",
+  "source": "https://github.com/unjs/h3/commit/d479964b0a70dbbb488a751b4b7d627d14658d96",
+  "prompt": "When `setChunkedCookie` is called twice for the same cookie in one request and the second value needs fewer chunks (or none), the extra `name.N` cookies from the first call are still sent. `deleteChunkedCookie` has the same problem: chunks that were only set earlier in the same request are not deleted. Both must take into account the chunks the client sent and the chunks already set on the response in this request. Cookies of other names that share the prefix (`session-id`, `session.x`) and chunk numbers above the allowed maximum must be left alone.",
+  "check": {
+    "files": {
+      "test/cookies.test.ts": "check/test__cookies.test.ts.txt",
+      "test/session.test.ts": "check/test__session.test.ts.txt"
+    },
+    "command": "corepack pnpm@11.28.6 exec vitest --run test/cookies.test.ts test/session.test.ts"
+  }
+}

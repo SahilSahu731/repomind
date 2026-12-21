@@ -1,0 +1,66 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "globalDependencies": [".nvmrc", "packages/config/tsconfig/*.json"],
+  "globalEnv": ["NODE_ENV", "CI"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "!**/*.test.{ts,tsx}",
+        "!**/e2e/**",
+        "!**/test/**",
+        "!**/bench/**",
+        "!README.md"
+      ],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "schema/**"],
+      "env": ["NEXT_PUBLIC_*", "NEXTAUTH_URL", "ARTIFACT_PUBLIC_BASE_URL", "SENTRY_*", "VERCEL", "VERCEL_ENV"],
+      "passThroughEnv": [
+        "NEXTAUTH_SECRET",
+        "SERVER_ENCRYPTION_KEY",
+        "GITHUB_*",
+        "UPSTASH_*",
+        "DATABASE_URL"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"],
+      "passThroughEnv": [
+        "REPOMIND_PERF_STRICT",
+        "REPOMIND_BENCH_CACHE",
+        "REPOMIND_REQUIRE_DOT",
+        "REPOMIND_INTEGRATION",
+        "TEST_DATABASE_URL",
+        "TEST_DATABASE_SHARED",
+        "TEST_S3_ENDPOINT",
+        "TEST_S3_ACCESS_KEY_ID",
+        "TEST_S3_SECRET_ACCESS_KEY",
+        "TEST_GITHUB_LIVE"
+      ]
+    },
+    "e2e": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "passThroughEnv": [
+        "PLAYWRIGHT_CHANNEL",
+        "NEXTAUTH_*",
+        "NEXT_PUBLIC_*",
+        "GITHUB_*",
+        "SERVER_ENCRYPTION_KEY",
+        "PORT"
+      ]
+    }
+  }
+}

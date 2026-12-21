@@ -1,0 +1,48 @@
+{
+  "summary": {
+    "files": 6,
+    "sourceFiles": 5,
+    "edges": 3,
+    "packages": 1,
+    "cycles": 0,
+    "entryPoints": 4,
+    "loc": 9,
+    "languages": {
+      "tsx": 6
+    },
+    "frameworks": [
+      "react",
+      "react-router"
+    ],
+    "truncated": false
+  },
+  "files": [
+    "app/components/Card.stories.tsx (story, tsx, flags 0)",
+    "app/components/Card.tsx (source, tsx, flags 0)",
+    "app/entry.client.tsx (source, tsx, flags 1)",
+    "app/root.tsx (source, tsx, flags 1)",
+    "app/routes/about.tsx (source, tsx, flags 1)",
+    "app/routes/home.tsx (source, tsx, flags 1)"
+  ],
+  "edges": [
+    "app/components/Card.stories.tsx -> app/components/Card.tsx [STATIC]",
+    "app/entry.client.tsx -> app/root.tsx [STATIC|SIDE_EFFECT]",
+    "app/routes/home.tsx -> app/components/Card.tsx [STATIC]"
+  ],
+  "packageEdges": [
+    "app/root.tsx -> react-router [STATIC]"
+  ],
+  "workspaces": [],
+  "entryPoints": [
+    "app/entry.client.tsx: react-router-route",
+    "app/root.tsx: react-router-route",
+    "app/routes/about.tsx: react-router-route",
+    "app/routes/home.tsx: react-router-route"
+  ],
+  "cycles": [],
+  "diagnostics": {
+    "unresolved": [],
+    "skipped": [],
+    "totals": {}
+  }
+}

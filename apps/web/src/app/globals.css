@@ -1,0 +1,605 @@
+@import "tailwindcss";
+@import "./home-theme.css";
+
+:root {
+  /* Legacy names, now read from the shared tokens (packages/ui/src/tokens.css). */
+  --background: var(--rm-bg);
+  --foreground: var(--rm-text);
+  --muted: var(--rm-text-muted);
+  --border: var(--rm-border);
+  --surface: var(--rm-surface);
+  --surface-2: var(--rm-bg-subtle);
+  --surface-3: var(--rm-surface-sunken);
+  --primary: var(--rm-plum);
+  --primary-strong: var(--rm-accent-strong);
+  --secondary: var(--rm-gold);
+  --secondary-strong: var(--rm-accent);
+}
+
+@theme inline {
+  /* RepoMind tokens (packages/ui/src/tokens.css) as Tailwind utilities: bg-rm-bg, text-rm-text, … */
+  --color-rm-bg: var(--rm-bg);
+  --color-rm-bg-subtle: var(--rm-bg-subtle);
+  --color-rm-surface: var(--rm-surface);
+  --color-rm-surface-raised: var(--rm-surface-raised);
+  --color-rm-surface-sunken: var(--rm-surface-sunken);
+  --color-rm-border: var(--rm-border);
+  --color-rm-border-strong: var(--rm-border-strong);
+  --color-rm-text: var(--rm-text);
+  --color-rm-text-2: var(--rm-text-2);
+  --color-rm-text-muted: var(--rm-text-muted);
+  --color-rm-accent: var(--rm-accent);
+  --color-rm-accent-strong: var(--rm-accent-strong);
+  --color-rm-accent-text: var(--rm-accent-text);
+  --color-rm-accent-subtle: var(--rm-accent-subtle);
+  --color-rm-danger: var(--rm-danger);
+  --color-rm-success: var(--rm-success);
+  --font-rm-serif: var(--rm-font-serif);
+  --font-rm-mono: var(--rm-font-mono);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-secondary: var(--secondary);
+  --color-secondary-strong: var(--secondary-strong);
+  --font-sans: var(--rm-font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+
+body {
+  background: var(--rm-bg);
+  color: var(--rm-text);
+  font-family: var(--rm-font-sans);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  min-height: 100%;
+  height: 100%;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.app-surface-2 {
+  background-color: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.app-panel {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%),
+    var(--surface);
+  border: 1px solid var(--border);
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .stagger-in,
+  .float-slow,
+  .pulse-bar,
+  .rm-loader,
+  .rm-loader-link {
+    animation: none !important;
+  }
+  /* Keep a slow, gentle pulse so the page still reads as working. */
+  .rm-loader-sq {
+    animation-duration: 2.4s !important;
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--rm-accent-subtle);
+  color: var(--rm-text);
+}
+
+a[href],
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]) {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.marketing-theme {
+  --background: #f5f0e5;
+  --foreground: #292721;
+  --muted: #6d675f;
+  --border: #292721;
+  --surface: #f7f2e7;
+  --surface-2: #eae2d2;
+  --surface-3: #ded4c1;
+  --primary: #d75c3f;
+  --primary-strong: #c94f34;
+  --secondary: #667a60;
+  --secondary-strong: #52664d;
+  color-scheme: light;
+  width: 100%;
+}
+
+.marketing-grid {
+  background-image:
+    linear-gradient(to right, rgba(41, 39, 33, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(41, 39, 33, 0.08) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 88%);
+}
+
+@keyframes floatDrift {
+  0% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-10px) scale(1.015);
+  }
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+}
+
+@keyframes pulseBar {
+  0% {
+    width: 64%;
+  }
+  50% {
+    width: 83%;
+  }
+  100% {
+    width: 76%;
+  }
+}
+
+@keyframes graphDash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes graphDashLight {
+  to {
+    stroke-dashoffset: 48;
+  }
+}
+
+@keyframes softNodePulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes readyHalo {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(102, 122, 96, 0.18);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(102, 122, 96, 0);
+  }
+}
+
+@keyframes slowOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scanAcross {
+  from {
+    transform: translateX(-140%);
+  }
+  to {
+    transform: translateX(680%);
+  }
+}
+
+@keyframes pipelinePulse {
+  0%,
+  100% {
+    filter: saturate(0.9);
+  }
+  50% {
+    filter: saturate(1.25) drop-shadow(0 0 5px rgba(215, 92, 63, 0.24));
+  }
+}
+
+/* AppLoader: the mark turns slowly while its squares light up in turn. */
+.rm-loader {
+  animation: rmLoaderTurn 2.4s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.rm-loader-sq {
+  opacity: 0.25;
+  animation: rmLoaderChase 1.2s ease-in-out infinite;
+}
+
+.rm-loader-sq:nth-of-type(2) {
+  animation-delay: 0.3s;
+}
+
+.rm-loader-sq:nth-of-type(3) {
+  animation-delay: 0.6s;
+}
+
+.rm-loader-sq:nth-of-type(4) {
+  animation-delay: 0.9s;
+}
+
+.rm-loader-link {
+  opacity: 0.35;
+  animation: rmLoaderLink 1.2s ease-in-out infinite;
+}
+
+@keyframes rmLoaderTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rmLoaderChase {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes rmLoaderLink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.reveal {
+  animation: fadeUp 720ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.stagger-in {
+  animation: fadeUp 760ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.float-slow {
+  animation: floatDrift 12s ease-in-out infinite;
+}
+
+.pulse-bar {
+  animation: pulseBar 2.8s ease-in-out infinite;
+}
+
+.capability-visual {
+  position: relative;
+  height: 10.5rem;
+  overflow: hidden;
+  border-top: 1px solid rgba(41, 39, 33, 0.42);
+  border-bottom: 1px solid rgba(41, 39, 33, 0.42);
+  background: rgba(234, 226, 210, 0.7);
+  transition: transform 500ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 500ms ease;
+}
+
+.capability-card:hover .capability-visual,
+.capability-card:focus-within .capability-visual {
+  transform: translateY(-2px);
+  border-color: #292721;
+}
+
+.capability-accent {
+  width: 0;
+  transition: width 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.capability-card:hover .capability-accent,
+.capability-card:focus-within .capability-accent {
+  width: 3rem;
+}
+
+.capability-layer {
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 450ms ease;
+}
+
+.capability-card:hover .capability-layer:nth-child(1),
+.capability-card:focus-within .capability-layer:nth-child(1) {
+  transform: translateX(4px);
+}
+
+.capability-card:hover .capability-layer:nth-child(2),
+.capability-card:focus-within .capability-layer:nth-child(2) {
+  transform: translateX(9px);
+  background: #f0d9cf;
+}
+
+.capability-card:hover .capability-layer:nth-child(3),
+.capability-card:focus-within .capability-layer:nth-child(3) {
+  transform: translateX(2px);
+}
+
+.motion-dash {
+  stroke-dasharray: 7 8;
+  animation: graphDash 8s linear infinite;
+}
+
+.motion-dash-light {
+  stroke-dasharray: 6 9;
+  animation: graphDashLight 9s linear infinite;
+}
+
+.motion-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: softNodePulse 3.8s ease-in-out infinite;
+}
+
+.motion-node-delay {
+  animation-delay: -1.9s;
+}
+
+.status-pulse {
+  animation: readyHalo 2.6s ease-in-out infinite;
+}
+
+.route-pulse {
+  box-shadow: 0 0 0 4px rgba(215, 92, 63, 0.12);
+  transition: box-shadow 450ms ease, transform 450ms ease;
+}
+
+.capability-card:hover .route-pulse,
+.capability-card:focus-within .route-pulse {
+  box-shadow: 0 0 0 7px rgba(215, 92, 63, 0.08);
+  transform: scale(1.08);
+}
+
+.scan-orbit {
+  animation: slowOrbit 16s linear infinite;
+}
+
+.scan-beam {
+  animation: scanAcross 7s ease-in-out infinite;
+}
+
+.signal-grow {
+  transform: scaleX(0.18);
+  transform-origin: left;
+  transition: transform 800ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.capability-card:hover .signal-grow,
+.capability-card:focus-within .signal-grow {
+  transform: scaleX(1);
+}
+
+.pipeline-pulse {
+  animation: pipelinePulse 3.2s ease-in-out infinite;
+}
+
+.analyze-card {
+  position: relative;
+}
+
+.analyze-card::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  content: "";
+  box-shadow: inset 0 0 0 0 rgba(215, 92, 63, 0);
+  transition: box-shadow 450ms ease;
+}
+
+.analyze-card:focus-within::after {
+  box-shadow: inset 0 0 0 2px rgba(215, 92, 63, 0.14);
+}
+
+.analyze-button {
+  position: relative;
+  isolation: isolate;
+}
+
+.analyze-button::before {
+  position: absolute;
+  inset: -20% auto -20% -35%;
+  width: 28%;
+  transform: skewX(-18deg);
+  background: rgba(255, 255, 255, 0.13);
+  content: "";
+  transition: left 650ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.analyze-button:hover::before,
+.analyze-button:focus-visible::before {
+  left: 112%;
+}
+
+.motion-ready [data-scroll-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 680ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 680ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.motion-ready [data-scroll-reveal][data-reveal-order="1"] {
+  transition-delay: 90ms;
+}
+
+.motion-ready [data-scroll-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.dashboard-markdown > * + * {
+  margin-top: 0.85rem;
+}
+
+.dashboard-markdown h1,
+.dashboard-markdown h2,
+.dashboard-markdown h3 {
+  color: #292721;
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  margin-top: 1.5rem;
+}
+
+.dashboard-markdown h2 {
+  font-size: 1.55rem;
+}
+
+.dashboard-markdown h3 {
+  font-size: 1.25rem;
+}
+
+.dashboard-markdown ul,
+.dashboard-markdown ol {
+  padding-left: 1.25rem;
+}
+
+.dashboard-markdown ul {
+  list-style: disc;
+}
+
+.dashboard-markdown ol {
+  list-style: decimal;
+}
+
+.dashboard-markdown code {
+  border: 1px solid rgba(41, 39, 33, 0.24);
+  background: #e8dfcf;
+  color: #292721;
+  font-family: var(--font-geist-mono);
+  font-size: 0.82em;
+  padding: 0.12rem 0.3rem;
+}
+
+.dashboard-markdown pre {
+  overflow-x: auto;
+  border: 1px solid #292721;
+  background: #292721;
+  color: #f5f0e5;
+  padding: 1rem;
+}
+
+.dashboard-markdown pre code {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+
+@media print {
+  .marketing-grid {
+    display: none !important;
+  }
+
+  details > * {
+    display: block !important;
+  }
+
+  section,
+  article,
+  details {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-dash,
+  .motion-dash-light,
+  .motion-node,
+  .status-pulse,
+  .scan-orbit,
+  .scan-beam,
+  .pipeline-pulse {
+    animation: none !important;
+  }
+
+  .capability-accent,
+  .capability-layer,
+  .capability-visual,
+  .signal-grow,
+  .route-pulse,
+  .analyze-card,
+  .analyze-button::before,
+  .motion-ready [data-scroll-reveal] {
+    transition: none !important;
+  }
+
+  .signal-grow {
+    transform: scaleX(1) !important;
+  }
+
+  .motion-ready [data-scroll-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ── 404 (02 §10.5, RM-0801): dark, like the rest of the site ── */
+.rm-notfound {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100svh; padding: 24px; overflow: hidden;
+  background: #000; color: #f3eee6; font-family: var(--rm-font-sans); color-scheme: dark;
+}
+.rm-notfound::before {
+  content: "404"; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -54%); z-index: 0; pointer-events: none;
+  font-size: clamp(200px, 38vw, 520px); font-weight: 500; letter-spacing: -0.07em; line-height: 1;
+  background: linear-gradient(180deg, rgb(243 238 230 / 0.07), rgb(243 238 230 / 0.01)); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rm-notfound-card { position: relative; z-index: 1; width: min(100%, 540px); text-align: center; animation: rm-rise .9s cubic-bezier(.22,1,.36,1) both; }
+.rm-notfound-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: 19px; letter-spacing: -0.035em; color: #f3eee6; text-decoration: none; }
+.rm-notfound-mark { width: 24px; height: 24px; color: #fff; }
+.rm-notfound-code { margin: 48px 0 0; font-family: var(--rm-font-mono); font-size: 11.5px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: #eca587; }
+.rm-notfound h1 { margin: 14px 0 0; overflow-wrap: break-word; font-family: var(--font-brand-serif), Georgia, serif; font-weight: 400; font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.08; letter-spacing: -0.02em; }
+.rm-notfound-text { margin: 18px auto 32px; max-width: 440px; font-size: 16px; line-height: 1.6; color: #d2cbc0; }
+.rm-notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 14px; margin: 32px 0 0; font-size: 14.5px; color: #3a3632; }
+.rm-notfound-links a { color: #f3eee6; text-decoration: underline; text-decoration-color: #3a3632; text-underline-offset: 4px; }
+.rm-notfound-links a:hover { text-decoration-color: #d97757; }
+@keyframes rm-rise { from { opacity: 0; transform: translateY(20px); } }
+@media (prefers-reduced-motion: reduce) { .rm-notfound-card { animation: none; } }
+
+/* The site is dark unless the visitor chose Light in Settings (body carries .rm-dark-default),
+   including the canvas behind it: overscroll, the scrollbar gutter, and form controls. */
+:root:not([data-theme="light"]) { background: #000; color-scheme: dark; }

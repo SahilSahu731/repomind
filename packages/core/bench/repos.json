@@ -1,0 +1,145 @@
+{
+  "$comment": "20 public repositories pinned to commit SHAs for the accuracy benchmark (RM-0211). Pinned 2026-11-29. Change a pin only together with bench/golden.json.",
+  "repos": [
+    {
+      "owner": "vercel",
+      "repo": "commerce",
+      "category": "next-app",
+      "ref": "main",
+      "sha": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21"
+    },
+    {
+      "owner": "shadcn-ui",
+      "repo": "taxonomy",
+      "category": "next-app",
+      "ref": "main",
+      "sha": "298a8857c7128a0d121e7f699dfd729f23b3966d"
+    },
+    {
+      "owner": "alan2207",
+      "repo": "bulletproof-react",
+      "category": "vite-app",
+      "ref": "master",
+      "sha": "9506629ed003a561c6627735480cce4994244bb4"
+    },
+    {
+      "owner": "excalidraw",
+      "repo": "excalidraw",
+      "category": "vite-app",
+      "ref": "master",
+      "sha": "a0d99e7191a5a0c6c08268c7a3742a36bb5c0fe6"
+    },
+    {
+      "owner": "trpc",
+      "repo": "trpc",
+      "category": "pnpm-monorepo",
+      "ref": "main",
+      "sha": "07180f3a07094649340d864db9f5cb4a22dfbe7b"
+    },
+    {
+      "owner": "vitest-dev",
+      "repo": "vitest",
+      "category": "pnpm-monorepo",
+      "ref": "main",
+      "sha": "c08e4db58db1bfbcdb2f9a46a33ba02b3ea158ad"
+    },
+    {
+      "owner": "TanStack",
+      "repo": "query",
+      "category": "pnpm-monorepo",
+      "ref": "main",
+      "sha": "e7916a9e2eb695531fe3aa7bc9983e3bc734889a"
+    },
+    {
+      "owner": "jaredpalmer",
+      "repo": "formik",
+      "category": "yarn-workspaces",
+      "ref": "main",
+      "sha": "91475adbf33579561e580eceea0c031f4ec2e992"
+    },
+    {
+      "owner": "npm",
+      "repo": "cli",
+      "category": "npm-workspaces",
+      "ref": "latest",
+      "sha": "787f1520fa412e91a5792468f1c7f25b166867a6"
+    },
+    {
+      "owner": "tj",
+      "repo": "commander.js",
+      "category": "node-cli-cjs",
+      "ref": "master",
+      "sha": "a5a7dc084d4d2b7932e85ca049c5204e50a2c721"
+    },
+    {
+      "owner": "expressjs",
+      "repo": "express",
+      "category": "node-cli-cjs",
+      "ref": "master",
+      "sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6"
+    },
+    {
+      "owner": "sindresorhus",
+      "repo": "ky",
+      "category": "library-exports",
+      "ref": "main",
+      "sha": "3541888878c4d303a8bc2ad61815f4e048f55a5d"
+    },
+    {
+      "owner": "colinhacks",
+      "repo": "zod",
+      "category": "library-exports",
+      "ref": "main",
+      "sha": "d40c329910436e528d3c26cb1b9179e05abebf05"
+    },
+    {
+      "owner": "honojs",
+      "repo": "hono",
+      "category": "library-exports",
+      "ref": "main",
+      "sha": "717dc17cb80bff270ddc557614fe3c3e1b916a1f"
+    },
+    {
+      "owner": "t3-oss",
+      "repo": "create-t3-app",
+      "category": "paths-aliases",
+      "ref": "main",
+      "sha": "4709861f7e67a15564c0460c13e7b4b6cfcae40d"
+    },
+    {
+      "owner": "shadcn-ui",
+      "repo": "ui",
+      "category": "paths-aliases",
+      "ref": "main",
+      "sha": "0e5b2e621a9ee4cf6a604bbe6c5c0d5b70561eb4"
+    },
+    {
+      "owner": "axios",
+      "repo": "axios",
+      "category": "mixed-js-ts",
+      "ref": "v1.x",
+      "sha": "a1383048173f3f790a3ec5d35dccad653b241bd4"
+    },
+    {
+      "owner": "nodejs",
+      "repo": "undici",
+      "category": "mixed-js-ts",
+      "ref": "main",
+      "sha": "2bcc4b81828a45b257e870ae00fa851eda9579fd"
+    },
+    {
+      "owner": "microsoft",
+      "repo": "vscode",
+      "category": "large",
+      "ref": "main",
+      "sha": "6d819674258f6de6e5c918cc58e8ebc1664e91df"
+    },
+    {
+      "owner": "vercel",
+      "repo": "next.js",
+      "category": "large",
+      "ref": "canary",
+      "sha": "fd0e5c285ba34dd2819c742ed1da5aa156d3e00f"
+    }
+  ]
+}

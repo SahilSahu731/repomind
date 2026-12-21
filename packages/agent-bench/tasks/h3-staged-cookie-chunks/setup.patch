@@ -1,0 +1,225 @@
+diff --git b/src/utils/cookie.ts a/src/utils/cookie.ts
+index f2d62a7..8dacd0e 100644
+--- b/src/utils/cookie.ts
++++ a/src/utils/cookie.ts
+@@ -213,12 +213,15 @@ export function setChunkedCookie(
+   }
+ 
+   // delete any prior left over chunks if the cookie is updated
+-  const previousChunkCount = getPreviousChunkCount(event, name);
+-  // Number of chunk cookies (`name.N`) written for the new value. Values that
+-  // fit in a single cookie are stored unchunked, so no chunks are written.
+-  const newChunkCount = chunkCount <= 1 ? 0 : chunkCount;
+-  for (let i = newChunkCount + 1; i <= previousChunkCount; i++) {
+-    deleteCookie(event, chunkCookieName(name, i), options);
++  const previousCookie = getCookie(event, name);
++  if (previousCookie?.startsWith(CHUNKED_COOKIE)) {
++    const previousChunkCount = getChunkedCookieCount(previousCookie);
++    // Number of chunk cookies (`name.N`) written for the new value. Values that
++    // fit in a single cookie are stored unchunked, so no chunks are written.
++    const newChunkCount = chunkCount <= 1 ? 0 : chunkCount;
++    for (let i = newChunkCount + 1; i <= previousChunkCount; i++) {
++      deleteCookie(event, chunkCookieName(name, i), options);
++    }
+   }
+ 
+   if (chunkCount <= 1) {
+@@ -250,11 +253,14 @@ export function deleteChunkedCookie(
+   name: string,
+   serializeOptions?: CookieSerializeOptions,
+ ): void {
+-  const chunksCount = getPreviousChunkCount(event, name);
++  const mainCookie = getCookie(event, name);
+   deleteCookie(event, name, serializeOptions);
+ 
+-  for (let i = 1; i <= chunksCount; i++) {
+-    deleteCookie(event, chunkCookieName(name, i), serializeOptions);
++  const chunksCount = getChunkedCookieCount(mainCookie);
++  if (chunksCount >= 0) {
++    for (let i = 0; i < chunksCount; i++) {
++      deleteCookie(event, chunkCookieName(name, i + 1), serializeOptions);
++    }
+   }
+ }
+ 
+@@ -289,25 +295,6 @@ function getChunkedCookieCount(cookie: string | undefined): number {
+   return count;
+ }
+ 
+-/**
+- * Number of `name.N` chunks that may exist for `name`: those the client sent
+- * and those already staged on the response earlier in the same request.
+- */
+-function getPreviousChunkCount(event: H3Event, name: string): number {
+-  let count = getChunkedCookieCount(getCookie(event, name)) || 0;
+-  const prefix = `${name}.`;
+-  for (const cookie of event.res.headers.getSetCookie()) {
+-    if (cookie.startsWith(prefix)) {
+-      const index = cookie.slice(prefix.length, cookie.indexOf("="));
+-      const chunk = /^\d+$/.test(index) ? Number(index) : 0;
+-      if (chunk > count && chunk <= MAX_CHUNKED_COOKIE_COUNT) {
+-        count = chunk;
+-      }
+-    }
+-  }
+-  return count;
+-}
+-
+ /**
+  * Split `value` so that each chunk *as serialized* (after `encode`) fits in
+  * `maxLength`: percent-encoding can triple (or, for non-ASCII, multiply by
+diff --git b/test/cookies.test.ts a/test/cookies.test.ts
+index 4b0b91f..d92cd81 100644
+--- b/test/cookies.test.ts
++++ a/test/cookies.test.ts
+@@ -705,122 +705,9 @@ describeMatrix("cookies", (t, { it, expect, describe }) => {
+         ]);
+         expect(await result.text()).toBe("200");
+       });
+-
+-      it("removes chunks set earlier in the same request", async () => {
+-        t.app.get("/", (event) => {
+-          setChunkedCookie(event, "session", "AABBCCDDEE", { chunkMaxLength: 4 });
+-          setChunkedCookie(event, "session", "FFGGHH", { chunkMaxLength: 4 });
+-          return "200";
+-        });
+-        const result = await t.fetch("/");
+-        expect(result.headers.getSetCookie()).toEqual([
+-          "session.3=; Max-Age=0; Path=/",
+-          "session=__chunked__2; Path=/",
+-          "session.1=FFGG; Path=/",
+-          "session.2=HH; Path=/",
+-        ]);
+-      });
+-
+-      it("removes chunks set earlier in the same request when the new value is unchunked", async () => {
+-        t.app.get("/", (event) => {
+-          setChunkedCookie(event, "session", "AABBCCDD", { chunkMaxLength: 4 });
+-          setChunkedCookie(event, "session", "tiny", { chunkMaxLength: 4 });
+-          return "200";
+-        });
+-        const result = await t.fetch("/");
+-        expect(result.headers.getSetCookie()).toEqual([
+-          "session.1=; Max-Age=0; Path=/",
+-          "session.2=; Max-Age=0; Path=/",
+-          "session=tiny; Path=/",
+-        ]);
+-      });
+-
+-      it("removes chunks set earlier in the same request with a custom encoder", async () => {
+-        t.app.get("/", (event) => {
+-          setChunkedCookie(event, "session", "AABBCCDDEEFF", { chunkMaxLength: 8, encode: btoa });
+-          setChunkedCookie(event, "session", "ti", { chunkMaxLength: 8, encode: btoa });
+-          return "200";
+-        });
+-        const result = await t.fetch("/");
+-        expect(result.headers.getSetCookie().map((c) => c.split(";")[0])).toEqual([
+-          "session.1=",
+-          "session.2=",
+-          `session=${btoa("ti")}`,
+-        ]);
+-      });
+-
+-      it("removes chunks from both the request and the same response", async () => {
+-        t.app.get("/", (event) => {
+-          setChunkedCookie(event, "session", "AABBCCDD", { chunkMaxLength: 4 });
+-          setChunkedCookie(event, "session", "tiny", { chunkMaxLength: 4 });
+-          return "200";
+-        });
+-        const result = await t.fetch("/", {
+-          headers: {
+-            Cookie: [
+-              `session=${CHUNKED_COOKIE}3`,
+-              "session.1=aaa",
+-              "session.2=bbb",
+-              "session.3=ccc",
+-            ].join("; "),
+-          },
+-        });
+-        expect(result.headers.getSetCookie()).toEqual([
+-          "session.1=; Max-Age=0; Path=/",
+-          "session.2=; Max-Age=0; Path=/",
+-          "session.3=; Max-Age=0; Path=/",
+-          "session=tiny; Path=/",
+-        ]);
+-      });
+     });
+ 
+     describe("deleteChunkedCookie", () => {
+-      it("deletes chunks set earlier in the same request", async () => {
+-        t.app.get("/", (event) => {
+-          setChunkedCookie(event, "session", "AABBCCDD", { chunkMaxLength: 4 });
+-          deleteChunkedCookie(event, "session");
+-          return "200";
+-        });
+-        const result = await t.fetch("/");
+-        expect(result.headers.getSetCookie()).toEqual([
+-          "session=; Max-Age=0; Path=/",
+-          "session.1=; Max-Age=0; Path=/",
+-          "session.2=; Max-Age=0; Path=/",
+-        ]);
+-      });
+-
+-      it("deletes staged chunks after the main cookie was overwritten", async () => {
+-        t.app.get("/", (event) => {
+-          setChunkedCookie(event, "session", "AABBCCDD", { chunkMaxLength: 4 });
+-          setCookie(event, "session", "plain");
+-          deleteChunkedCookie(event, "session");
+-          return "200";
+-        });
+-        const result = await t.fetch("/");
+-        expect(result.headers.getSetCookie()).toEqual([
+-          "session=; Max-Age=0; Path=/",
+-          "session.1=; Max-Age=0; Path=/",
+-          "session.2=; Max-Age=0; Path=/",
+-        ]);
+-      });
+-
+-      it("ignores other cookies whose name starts with the same prefix", async () => {
+-        t.app.get("/", (event) => {
+-          setCookie(event, "session-id", `${CHUNKED_COOKIE}2`);
+-          setCookie(event, "session.x", "1");
+-          setCookie(event, "session.999", "1");
+-          deleteChunkedCookie(event, "session");
+-          return "200";
+-        });
+-        const result = await t.fetch("/");
+-        expect(result.headers.getSetCookie()).toEqual([
+-          `session-id=${CHUNKED_COOKIE}2; Path=/`,
+-          "session.x=1; Path=/",
+-          "session.999=1; Path=/",
+-          "session=; Max-Age=0; Path=/",
+-        ]);
+-      });
+-
+       it("deletes all chunks of a chunked cookie", async () => {
+         t.app.get("/", (event) => {
+           deleteChunkedCookie(event, "session");
+diff --git b/test/session.test.ts a/test/session.test.ts
+index 84f6f07..df3befc 100644
+--- b/test/session.test.ts
++++ a/test/session.test.ts
+@@ -670,23 +670,6 @@ describeMatrix("session", (t, { it, expect }) => {
+     expect(body.session.data.token).toBe(token);
+   });
+ 
+-  it("clearSession deletes chunks written earlier in the same request", async () => {
+-    const config: SessionConfig = { name: "h3-chunk-clear", password: sessionConfig.password };
+-    t.app.get("/chunk-clear", async (event) => {
+-      await updateSession(event, config, { big: "x".repeat(5000) });
+-      await clearSession(event, config);
+-      return "ok";
+-    });
+-    const res = await t.fetch("/chunk-clear");
+-    const cookies = res.headers.getSetCookie();
+-    expect(cookies.map((c) => c.split("=")[0])).toEqual([
+-      "h3-chunk-clear",
+-      "h3-chunk-clear.1",
+-      "h3-chunk-clear.2",
+-    ]);
+-    expect(cookies.every((c) => c.includes("Max-Age=0"))).toBe(true);
+-  });
+-
+   it("keeps loaded session data prototype-free", async () => {
+     t.app.post("/proto", async (event) => {
+       const session = await getSession(event, sessionConfig);

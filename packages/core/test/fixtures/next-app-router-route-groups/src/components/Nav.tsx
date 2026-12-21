@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function Nav() { return <Link href="/">Home</Link>; }

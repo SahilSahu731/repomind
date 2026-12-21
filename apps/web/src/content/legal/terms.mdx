@@ -1,0 +1,46 @@
+import { ContactLink } from "@/components/legal/ContactLink";
+
+These terms cover your use of RepoMind, the website and the hosted service that maps GitHub repositories. By using RepoMind you agree to them. If you don't agree, please don't use the service.
+
+## The service
+
+RepoMind reads a repository's import statements and draws a map of which files depend on which. The map is computed by a parser, not guessed, but the parser has known limits (see [Accuracy and limits](/-/docs/accuracy-and-limits)). Treat a map as an aid to understanding code, not as a guarantee about it.
+
+RepoMind is free for public repositories. The analysis engine is open source.
+
+## Fair use
+
+To keep the service fast for everyone, please don't:
+
+- send automated traffic that starts analyses, or scrape maps in bulk (the public API has rate limits; respect them and the `Retry-After` header);
+- try to get around rate limits, size limits, or blocks;
+- submit repositories built to attack the analyzer, or try to reach other users' data;
+- use RepoMind to break GitHub's terms or anyone else's rights.
+
+Hosted analysis has limits on repository size, file count, and time. They are listed in [Accuracy and limits](/-/docs/accuracy-and-limits). We may block a repository, an IP address, or an account that abuses the service.
+
+## Your account
+
+You sign in with GitHub. You are responsible for activity under your account. You can delete your account at any time from [Settings](/settings).
+
+## Content and takedowns
+
+Maps describe structure: file paths and imports. They don't contain source code. Repository content belongs to its owners under its own license.
+
+If you own a public repository and want its maps removed, contact <ContactLink />. We'll block the repository from being mapped and delete its stored maps.
+
+## No warranty
+
+RepoMind is provided "as is" and "as available", without warranties of any kind, to the extent the law allows. Maps can be incomplete or wrong, and the service can be slow or unavailable.
+
+## Limitation of liability
+
+To the extent the law allows, RepoMind and its maintainers are not liable for indirect, incidental, or consequential losses arising from your use of the service, including decisions made using a map.
+
+## Changes
+
+We may change these terms. When we do, the date at the top changes too, and material changes are announced on the [GitHub repository](https://github.com/SahilSahu731/repomind). Continuing to use RepoMind after a change means you accept the new terms.
+
+## Contact
+
+Questions about these terms: <ContactLink />.

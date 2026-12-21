@@ -1,0 +1,17 @@
+name: Feature idea
+description: Suggest an improvement.
+labels: [idea]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks! We ask one question of every idea: does it make the map more accurate, faster, or show up where developers already work?"
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea

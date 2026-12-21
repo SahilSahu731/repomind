@@ -1,0 +1,48 @@
+name: RepoMind structure check
+description: Fails a pull request that adds an import cycle or a broken import, and summarizes what it changed structurally.
+author: RepoMind
+branding:
+  icon: git-pull-request
+  color: yellow
+
+inputs:
+  base:
+    description: Git ref to compare with. Needs its history, so check out with fetch-depth 0.
+    default: ""
+  directory:
+    description: Folder to check.
+    default: "."
+  max-findings:
+    description: Fail only when there are more errors than this.
+    default: "0"
+  summary:
+    description: Write the structure changes, with a diagram, to the job summary ("true" or "false").
+    default: "true"
+  version:
+    description: Version of the repomind npm package to run.
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    # Inputs reach the shell as environment variables only, never pasted into the script.
+    - name: Structure summary
+      if: inputs.summary == 'true'
+      continue-on-error: true
+      shell: bash
+      env:
+        BASE: ${{ inputs.base || (github.base_ref && format('origin/{0}', github.base_ref)) || 'HEAD~1' }}
+        DIRECTORY: ${{ inputs.directory }}
+        VERSION: ${{ inputs.version }}
+      run: npx -y "repomind@$VERSION" diff "$BASE" --dir "$DIRECTORY" --format markdown >> "$GITHUB_STEP_SUMMARY"
+    - name: Structure check
+      shell: bash
+      env:
+        BASE: ${{ inputs.base || (github.base_ref && format('origin/{0}', github.base_ref)) || 'HEAD~1' }}
+        DIRECTORY: ${{ inputs.directory }}
+        MAX_FINDINGS: ${{ inputs.max-findings }}
+        VERSION: ${{ inputs.version }}
+      run: npx -y "repomind@$VERSION" check "$DIRECTORY" --base "$BASE" --format github --max-findings "$MAX_FINDINGS"

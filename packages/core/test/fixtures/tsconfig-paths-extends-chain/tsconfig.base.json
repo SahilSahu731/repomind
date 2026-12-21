@@ -1,0 +1,1 @@
+{ "compilerOptions": { "baseUrl": ".", "paths": { "@shared/*": ["shared/src/*", "shared/legacy/*"], "@config": ["config/index.ts"] } } }

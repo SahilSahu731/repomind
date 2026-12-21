@@ -1,0 +1,27 @@
+# tsconfig-paths-extends-chain
+6 files · 6 source · 13 lines · ts 100%
+
+## Layers (bottom → top; each imports only from layers below it)
+L0: config, shared
+L1: packages
+
+## Areas (files, lines, what they import)
+packages — 3 files, 10 lines; imports shared (2), config (1)
+shared — 2 files, 2 lines
+config — 1 file, 1 line
+
+## Core files (most imported)
+config/index.ts — 1 importer
+packages/tool/src/util/thing.ts — 1 importer
+shared/legacy/old.ts — 1 importer
+shared/src/helper.ts — 1 importer
+
+## Entry points
+2 files nothing imports (scripts, tests, dead code?)
+
+## Packages (source files importing them)
+external-dep (1)
+node built-ins: fs
+
+## Unresolved imports
+UNRESOLVED_ALIAS 1
