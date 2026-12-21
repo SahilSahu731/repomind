@@ -1,6 +1,6 @@
 {
   "name": "@repomind/render",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Static renderers for RepoMind graphs: SVG, Mermaid, DOT, PNG, and badges.",
   "type": "module",
   "sideEffects": false,

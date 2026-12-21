@@ -1,6 +1,6 @@
 {
   "name": "@repomind/layout",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Folder aggregation and ELK layout for RepoMind graphs (browser and Node).",
   "type": "module",
   "sideEffects": false,
