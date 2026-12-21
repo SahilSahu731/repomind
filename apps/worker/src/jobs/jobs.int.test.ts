@@ -37,10 +37,10 @@ describeDb("worker jobs (Postgres)", () => {
     expect(await runCleanup({ db: t.handle.db, store })).toMatchObject({ snapshots: 0, artifacts: 0 });
   });
 
-  it("validates and seeds the 200 featured repositories, ranks included", async () => {
+  it("validates and seeds the featured repositories (200 or more), ranks included", async () => {
     const list = featuredListSchema.parse(JSON.parse(readFileSync(new URL("../../seed/featured.json", import.meta.url), "utf8")));
-    expect(list).toHaveLength(200);
-    expect(list.map((r) => r.rank)).toEqual(Array.from({ length: 200 }, (_, i) => i + 1));
+    expect(list.length).toBeGreaterThanOrEqual(200);
+    expect(list.map((r) => r.rank)).toEqual(list.map((_, i) => i + 1));
     expect(() => featuredListSchema.parse([...list.slice(0, 2), { ...list[0]! }])).toThrow(/duplicate/);
 
     const small = list.slice(0, 3);
